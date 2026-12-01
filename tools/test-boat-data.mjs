@@ -1,0 +1,55 @@
+// اختبار boat-data.js من غير متصفح:  node tools/test-boat-data.mjs
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+vm.runInThisContext(fs.readFileSync(new URL('../boat-data.js',import.meta.url),'utf8'));
+const B=globalThis.BoatData;let ok=0;const t=async(name,fn)=>{await fn();ok++;console.log('ok  '+name)};
+
+await t('الجزء 1: نفس الرحلة بنفس الأرقام كل مرة',()=>{
+  const a=B.demoTrip(1),b=B.demoTrip(1),c=B.demoTrip(2);
+  assert.deepEqual(a.points,b.points);assert.notDeepEqual(a.points.slice(0,50),c.points.slice(0,50));
+  assert.equal(B.demoTrip(1,{t0:5000}).points[3].t,5000+3*2000)});
+await t('الجزء 1: نقطة كل ثانيتين وفيها كل الحقول',()=>{
+  for(const seed of [1,2,3]){const tr=B.demoTrip(seed),p=tr.points;
+    assert.ok(p.length>4000&&p.length<20000,'طول الرحلة '+p.length);
+    for(let i=0;i<p.length;i++){const q=p[i];
+      if(i)assert.equal(q.t-p[i-1].t,2000);
+      assert.ok(q.lat>27&&q.lat<27.5&&q.lon>33.8&&q.lon<34.2,'برّه الغردقة');
+      assert.ok(q.depth===null||q.depth>=0);assert.ok(q.temp>20&&q.temp<28);assert.ok(q.sog>=0&&q.sog<12);assert.ok(q.cog>=0&&q.cog<360)}
+    const end=B._geo.dist(p[p.length-1],B.HOME);assert.ok(end<400,'الرحلة مارجعتش: '+end);
+    const far=Math.max(...p.filter(q=>!q.g).map(q=>B._geo.dist(q,B.HOME)));assert.ok(far>5000,'ماخرجتش: '+far)}});
+await t('الجزء 1: القفزات الغلط موجودة ومتعلّمة',()=>{
+  const p=B.demoTrip(1).points,cnt=g=>p.filter(q=>q.g===g).length;
+  assert.ok(cnt(1)>=5,'عمق بيقفز '+cnt(1));assert.ok(cnt(2)>=1,'موقع بيقفز '+cnt(2));assert.ok(cnt(3)>=2,'مفيش عمق '+cnt(3));
+  assert.ok(cnt(0)/p.length>.98);
+  // القراية السليمة ماتبعدش عن اللي قبلها أكتر من حركة ثانيتين، والقفزة بتبعد
+  let maxGood=0,minJump=1e9;for(let i=1;i<p.length;i++){const d=B._geo.dist(p[i-1],p[i]);
+    if(p[i].g===2)minJump=Math.min(minJump,d);else if(p[i-1].g!==2)maxGood=Math.max(maxGood,d)}
+  assert.ok(maxGood<20,'حركة سليمة كبيرة '+maxGood);assert.ok(minJump>250,'قفزة صغيرة '+minJump);
+  assert.ok(p.filter(q=>q.g===3).every(q=>q.depth===null))});
+
+await t('الجزء 3: المصدر التجريبي بيبعت قرايات بالشكل المتفق عليه',async()=>{
+  B.rate=400;const got=[],st=[];
+  const c=B.sources.demo.open({onPoint:p=>got.push(p),onStatus:s=>st.push(s)});
+  await new Promise(r=>setTimeout(r,200));c.close();const n=got.length;await new Promise(r=>setTimeout(r,60));
+  assert.equal(got.length,n,'القفل مابيوقفش');assert.ok(n>5);assert.deepEqual(st,['connecting','on']);
+  assert.deepEqual(Object.keys(got[0]),['t','lat','lon','depth','temp','sog','cog']);
+  assert.ok(Math.abs(got[0].t-Date.now())<5000);assert.ok(c.trip.demo&&c.trip.id.startsWith('demo-'));
+  assert.equal(B.sources.device.ready().ok,false)});
+
+await t('الجزء 4: الحفظ في حزم والرفع لما النت ييجي',async()=>{
+  const store=B.memStore(),rec=B.makeRecorder(store,{chunk:30}),pts=B.demoTrip(1).points.slice(0,100);
+  await rec.start({id:'t1',t0:pts[0].t,demo:true});for(const p of pts)await rec.add(p);
+  let s=await store.stats();assert.deepEqual(s,{trips:1,chunks:3,pending:3,points:90});
+  await rec.stop();s=await store.stats();assert.deepEqual(s,{trips:1,chunks:4,pending:4,points:100});
+  const ch=await store.chunks('t1');assert.deepEqual(ch.map(c=>c.seq),[0,1,2,3]);assert.equal(ch[3].n,10);
+  assert.deepEqual(ch[0].pts[0],[pts[0].t,pts[0].lat,pts[0].lon,pts[0].depth,pts[0].temp,pts[0].sog,pts[0].cog]);
+  assert.equal((await store.trips())[0].n,100);
+  let net=false;const sent=[];const sync=B.makeSync(store,{online:()=>net});
+  assert.equal((await sync.run()).res,'no-server');
+  const real=async c=>{sent.push(c.id)};sync.setSender(real);
+  assert.equal((await sync.run()).res,'offline');assert.equal(sent.length,0);
+  net=true;let r=await sync.run();assert.deepEqual(r,{res:'ok',n:0});assert.equal(sent.length,0,'رحلة تجريبية اتبعتت لسيرفر حقيقي');
+  let fail=2;const demo=async c=>{if(c.seq===fail)throw new Error('boom');sent.push(c.id)};demo.demo=true;sync.setSender(demo);
+  r=await sync.run();assert.equal(r.res,'error');assert.equal(r.n,2);assert.equal((await store.stats()).pending,2);
+  fail=-1;r=await sync.run();assert.deepEqual(r,{res:'ok',n:2});assert.deepEqual(sent,['t1:0','t1:1','t1:2','t1:3']);
+  assert.equal((await store.stats()).pending,0);assert.equal((await sync.run()).n,0)});
+console.log(ok+' اختبارات عدّت');
