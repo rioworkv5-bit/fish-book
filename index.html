@@ -2120,7 +2120,9 @@ function adSlot(i){if(can('noads'))return '';const a=ADS[i%ADS.length];
 function labsBar(){if(!labs())return '';
   return `<div class="labs"><div class="lbt"><b>وضع التجربة</b><span>ظاهر ليك إنت بس</span></div>
   <div class="seg s4" role="group" aria-label="الباقة التجريبية">${PLAN_ORDER.map(k=>`<button data-act="plantest" data-p="${k}" aria-pressed="${testPlan===k}">${PLANS[k].short||PLANS[k].name}</button>`).join('')}</div>
-  <div class="lbn">${[['plans','الباقات'],['safety','الأمان والدليل'],['biz','إدارة المركب'],['partner','مهام الشريك']].map(x=>`<button data-act="labgo" data-v="${x[0]}" aria-pressed="${view===x[0]||(view==='manage'&&mtab===x[0])}">${x[1]}</button>`).join('')}${view==='home'&&canSay()?'<button data-act="sayhome">اسمع حالة الجو</button>':''}</div></div>`}
+  <div class="lbn">${[['plans','الباقات'],['safety','الأمان والدليل'],['biz','إدارة المركب'],['boatdata','بيانات المركب'],['partner','مهام الشريك']].map(x=>`<button data-act="labgo" data-v="${x[0]}" aria-pressed="${view===x[0]||(view==='manage'&&mtab===x[0])}">${x[1]}</button>`).join('')}${view==='home'&&canSay()?'<button data-act="sayhome">اسمع حالة الجو</button>':''}</div></div>`}
+/* بيانات المركب (وضع التجربة بس): الكود كله في boat-data.js، وبيتحمل أول مرة الشاشة تتفتح */
+let bdLoad=0;function boatDataView(){if(window.BoatData)return BoatData.view();if(!bdLoad){bdLoad=1;const s=document.createElement('script');s.src='boat-data.js?v=1';s.onload=()=>{if(view==='boatdata')render()};s.onerror=()=>{bdLoad=0};document.head.appendChild(s)}return '<div class="card"><p class="muted">بيحمّل…</p></div>'}
 function plansView(){
   const card=k=>{const p=PLANS[k],cur=testPlan===k;
     return `<div class="card plan${k==='pro'?' hot':''}"><div class="ph"><h2>${p.name}</h2>${cur?'<span class="chip">باقتك دلوقتي</span>':p.soon?'<span class="chip">قريب</span>':k==='pro'?'<span class="chip">الأنسب للصياد</span>':''}</div>
@@ -3333,8 +3335,8 @@ function render(){
   $('#hAcct').innerHTML=acctChip();const nc=$('#navCom');if(nc)nc.textContent=COM();enSync();
   const isMap=view==='map';$('#main').hidden=isMap;$('#mapWrap').hidden=!isMap;
   if(isMap){$('#main').innerHTML='';document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});showMap();return}
-  if(['plans','safety','biz'].includes(view)&&!labs())view='home';
-  $('#main').innerHTML=labsBar()+(view==='home'?home():view==='plans'?plansView():view==='safety'?safetyView():view==='biz'?(can('biz')?bizView():lockCard('biz','إدارة المركب','الطاقم ومصاريف كل رحلة وحصص البحرية وتقرير المكسب.')):view==='trips'?tripsView():view==='ask'?(can('ask')?askView():lockCard('ask','اسأل فيش بوك','اسأل عن أحسن أيام الصيد وخطط لشهر قدام.')):view==='log'?logView():view==='community'?communityView():manageView());
+  if(['plans','safety','biz','boatdata'].includes(view)&&!labs())view='home';
+  $('#main').innerHTML=labsBar()+(view==='home'?home():view==='plans'?plansView():view==='safety'?safetyView():view==='boatdata'?boatDataView():view==='biz'?(can('biz')?bizView():lockCard('biz','إدارة المركب','الطاقم ومصاريف كل رحلة وحصص البحرية وتقرير المكسب.')):view==='trips'?tripsView():view==='ask'?(can('ask')?askView():lockCard('ask','اسأل فيش بوك','اسأل عن أحسن أيام الصيد وخطط لشهر قدام.')):view==='log'?logView():view==='community'?communityView():manageView());
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(view==='home'){const be=$('#bars');if(be){if(barScroll!==null)be.scrollLeft=barScroll;
     if(reveal){const el=be.querySelector('[aria-pressed="true"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest',inline:'center'});reveal=false}}}
