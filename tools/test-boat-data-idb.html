@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>اختبار التخزين الحقيقي</title>
+<!-- اختبار الحفظ الحقيقي على الموبايل (IndexedDB) في متصفح:  node tools/browser-test.mjs tools/test-boat-data-idb.html -->
+<body><div id="out">running</div><script>window.onerror=m=>{document.getElementById('out').textContent='ERR '+m}</script>
+<script src="../boat-data.js"></script>
+<script>
+setTimeout(async()=>{const o=[],S=BoatData.store,eq=(a,b,w)=>{if(a!==b)throw w+': '+a+' بدل '+b};try{
+  eq(typeof indexedDB,'object','IndexedDB');await S.clear();
+  const rec=BoatData.makeRecorder(S,{chunk:30}),tr=BoatData.demoTrip(2);
+  await rec.start({id:tr.id,t0:tr.t0,demo:true});for(const p of tr.points.slice(0,95))await rec.add(p);await rec.stop();
+  let s=await S.stats();o.push(JSON.stringify(s));eq(s.points,95,'قرايات');eq(s.chunks,4,'حزم');eq(s.pending,4,'مستني');eq(s.trips,1,'رحلات');
+  const pend=await S.pending();eq(pend[0].seq,0,'ترتيب');await S.markSent(pend[0].id);eq((await S.stats()).pending,3,'بعد الرفع');
+  const ch=await S.chunks(tr.id);eq(ch.length,4,'حزم الرحلة');eq(ch[3].n,5,'آخر حزمة');eq(ch[1].pts[0][0],tr.points[30].t,'الوقت');
+  eq((await S.trips())[0].n,95,'عدد الرحلة');
+  const sync=BoatData.makeSync(S,{online:()=>true}),snd=c=>Promise.resolve();snd.demo=true;sync.setSender(snd);
+  eq((await sync.run()).n,3,'الطابور');eq((await S.stats()).pending,0,'بعد الطابور');
+  await S.clear();s=await S.stats();eq(s.points+s.chunks+s.trips,0,'المسح');o.push('PASS')}
+  catch(e){o.push('FAIL '+e)}document.getElementById('out').textContent=o.join(' | ')},10);
+</script>
