@@ -135,15 +135,15 @@ function castFrom(ring){const p=ring[ring.length-1];if(!p)return null;let d=p.de
    الوقفة: سرعة أقل من 1.2 عقدة لمدة 5 دقايق أو أكتر، ومداها من 10% لـ90% من أعماقها. */
 const pct=(a,q)=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.max(0,Math.round(q*(b.length-1))))]};
 function tripSummary(pts){const k=[];let tot=0,mv=0;
-  for(const p of pts){const q={t:p[0],lat:p[1],lon:p[2],depth:p[3],sog:p[5]};if(q.lat==null||q.lon==null)continue;
+  for(const p of pts){const q={t:p[0],lat:p[1],lon:p[2],depth:p[3],temp:p[4],sog:p[5]};if(q.lat==null||q.lon==null)continue;
     const l=k[k.length-1];if(l){const d=dist(l,q),s=(q.t-l.t)/1000;if(s<=0||d/s>25)continue;tot+=d;if(q.sog!=null&&q.sog>=1.2)mv+=q.t-l.t}k.push(q)}
   if(!k.length)return null;
-  const deps=k.map(q=>q.depth).filter(d=>d!=null),stops=[];let run=[];
+  const deps=k.map(q=>q.depth).filter(d=>d!=null),temps=k.map(q=>q.temp).filter(d=>d!=null),stops=[];let run=[];
   const close=()=>{if(run.length&&run[run.length-1].t-run[0].t>=300000){const d=run.map(q=>q.depth).filter(x=>x!=null);
       stops.push({t0:run[0].t,t1:run[run.length-1].t,lat:run.reduce((s,q)=>s+q.lat,0)/run.length,lon:run.reduce((s,q)=>s+q.lon,0)/run.length,dLo:pct(d,.1),dHi:pct(d,.9)})}run=[]};
   for(const q of k){if(q.sog!=null&&q.sog<1.2)run.push(q);else close()}close();
   const step=Math.max(1,Math.ceil(k.length/400)),track=k.filter((q,i)=>i%step===0||i===k.length-1).map(q=>[q.lat,q.lon]);
-  return{t0:k[0].t,t1:k[k.length-1].t,dur:k[k.length-1].t-k[0].t,km:tot/1000,moveMs:mv,maxDepth:pct(deps,.98),stops,track}}
+  return{t0:k[0].t,t1:k[k.length-1].t,dur:k[k.length-1].t-k[0].t,km:tot/1000,moveMs:mv,maxDepth:pct(deps,.98),tLo:pct(temps,.05),tHi:pct(temps,.95),stops,track}}
 
 /* صاحب المركب: مجموع الرحلات (العدد، المسافة، ساعات البحر، ساعات الحركة) والأماكن اللي المركب بيقف فيها كتير.
    المكان هنا مجرد تجميع للوقفات اللي قريبة من بعض (1.5 كم)، مش حدود مناطق رسمية ولا أسماء. */
@@ -155,7 +155,26 @@ function ownerStats(sums){const o={trips:0,km:0,sea:0,moving:0,zones:[]};
       if(x.dLo!=null)z.dLo=z.dLo==null?x.dLo:Math.min(z.dLo,x.dLo);if(x.dHi!=null)z.dHi=z.dHi==null?x.dHi:Math.max(z.dHi,x.dHi)}}
   o.zones.sort((a,b)=>b.mins-a.mins);return o}
 
-const api={demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,ownerStats,DT,HOME,_geo:{dist,bearing,move}};
+/* ملخص الرحلة للصيادين (المنظم): كلام بس، من غير أماكن الوقفات ولا الطرحات ولا مسار، عشان دول لصاحب المركب والريس بس. */
+function anglerText(trip,sm){if(!sm)return '';const d=new Date(sm.t0);
+  const lo=Math.min(...sm.stops.map(x=>x.dLo).filter(v=>v!=null)),hi=Math.max(...sm.stops.map(x=>x.dHi).filter(v=>v!=null));
+  const r=v=>Math.round(v),dep=isFinite(lo)&&isFinite(hi)?(r(lo)===r(hi)?'على عمق حوالي '+r(lo)+' متر':'على عمق من '+r(lo)+' لـ'+r(hi)+' متر'):'';
+  const tmp=sm.tLo!=null?(sm.tLo.toFixed(1)===sm.tHi.toFixed(1)?'حرارة المية حوالي '+sm.tLo.toFixed(1)+' درجة':'حرارة المية من '+sm.tLo.toFixed(1)+' لـ'+sm.tHi.toFixed(1)+' درجة'):'';
+  const stops=sm.stops.length?(sm.stops.length===1?'وقفنا نصطاد مرة واحدة':'وقفنا نصطاد '+(sm.stops.length===2?'مرتين':sm.stops.length+' مرات'))+(dep?' '+dep:''):'';
+  return ['ملخص رحلة '+d.getDate()+'/'+(d.getMonth()+1)+(trip&&trip.demo?' (تجريبية)':''),
+    'طلعنا '+clockHM(sm.t0)+' ورجعنا '+clockHM(sm.t1)+'، يعني '+fmtDurPlain(sm.dur)+' في البحر، ومشينا حوالي '+Math.round(sm.km)+' كيلو.',
+    stops?stops+'.':'',tmp?tmp+'.':''].filter(Boolean).join('\n')}
+const clockHM=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getHours())+':'+z(d.getMinutes())};
+let fmtDurPlain=ms=>Math.round(ms/60000)+' دقيقة';   /* بتتبدل بنسخة الشاشة لما الشاشة تتحمل */
+
+/* لينك الأهل: رمز عشوائي طويل، صالح لحد آخر اليوم اللي بعد الرحلة. الأهل يشوفوا الحالة بس (في البحر / رجع وآخر تحديث)، من غير مكان. */
+function makeFamilyToken(rand){const b=new Uint8Array(18);(rand||(a=>{for(let i=0;i<a.length;i++)a[i]=Math.floor(Math.random()*256)}))(b);
+  return Array.from(b,x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')}
+function familyStatus(lastT,ended,now){if(lastT==null)return{state:'none',word:'لسه مفيش أخبار من المركب'};
+  if(ended)return{state:'back',word:'المركب رجع'};
+  return now-lastT<=15*60000?{state:'sea',word:'المركب في البحر، وآخر خبر من شوية'}:{state:'sea-old',word:'المركب في البحر، وآخر خبر من بدري (غالبًا مفيش شبكة)'}}
+
+const api={demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,ownerStats,anglerText,makeFamilyToken,familyStatus,DT,HOME,_geo:{dist,bearing,move}};
 Object.defineProperty(api,'rate',{get:()=>rate,set:v=>{rate=Math.max(.1,Number(v)||1)}});
 root.BoatData=api;
 if(!hasDom)return;
@@ -299,20 +318,45 @@ function ownerHtml(){const o=S.own;
     ${o.zones.length?`<ol class="bd-casts">${o.zones.slice(0,8).map(z=>`<li><b>${z.visits===1?'مرة واحدة':cnt(z.visits,'مرة','مرتين','مرات','مرة')}</b> · ${hrs(z.mins*60000)} · عمق ${z.dLo==null?'مش معروف':fmtM(z.dLo)+' لـ'+fmtM(z.dHi)+' متر'}<br><span class="muted" dir="ltr">${z.lat.toFixed(4)}, ${z.lon.toFixed(4)}</span></li>`).join('')}</ol>`:'<p class="muted">مفيش وقفات لسه.</p>'}
     <p class="muted">دي وقفات قريبة من بعض متجمعة مع بعض، مش حدود مناطق رسمية. الأماكن دي لصاحب المركب والريس بس.</p></div>`:''}`}
 
-const TABS=[['dev','الجهاز'],['cap','الريس'],['trips','الرحلات'],['owner','صاحب المركب']];
+/* قسم المنظم (باقة أصحاب المراكب): ملخص لأي رحلة يتبعت للصيادين، ولينك للأهل. */
+fmtDurPlain=fmtDur;
+function loadOrg(){return store.trips().then(T=>{S.trips=T;const t=T.find(x=>x.id===S.orgTrip)||T[0];S.orgTrip=t?t.id:null;
+  return t?tripSum(t).then(sm=>{S.orgSum=sm}):(S.orgSum=null)}).then(()=>{if(S.tab==='org')paint()}).catch(storeFail)}
+function orgHtml(){const T=S.trips,t=T&&T.find(x=>x.id===S.orgTrip),txt=t?anglerText(t,S.orgSum):'',fl=S.family;
+  return `<div class="card"><h2>ملخص الرحلة للصيادين <span class="chip">باقة أصحاب المراكب</span></h2>
+    ${T==null?'<p class="muted">بيحمّل…</p>':!T.length?'<p class="muted">لسه مفيش رحلات محفوظة. ضيف رحلة تجريبية من قسم «الرحلات».</p>':`
+    <select class="bd-sel" id="bdOrgTrip" aria-label="الرحلة">${T.map(x=>`<option value="${esc(x.id)}"${x.id===S.orgTrip?' selected':''}>${fmtDate(x.t0)} · ${fmtDur((x.t1||x.t0)-x.t0)}${x.demo?' · تجريبية':''}</option>`).join('')}</select>
+    ${txt?`<div class="bd-sum" id="bdSumTxt">${esc(txt).replace(/\n/g,'<br>')}</div>
+    <div class="rowbtns"><button class="btn" data-bd="sumshare">ابعت الملخص</button><button class="btn bd-2" data-bd="sumcopy">انسخ</button></div>
+    ${S.sumMsg?`<p class="bd-ok" role="status">${esc(S.sumMsg)}</p>`:''}`:'<p class="muted">الرحلة دي مفيهاش قرايات كفاية لملخص.</p>'}
+    <p class="muted">الملخص مافيهوش أماكن الوقفات ولا الطرحات ولا المسار. دول لصاحب المركب والريس بس.</p>`}</div>
+  <div class="card"><h2>لينك الأهل</h2>
+    <p>لينك تبعته لأهل الصيادين عشان يطمنوا: بيقول المركب في البحر ولا رجع، وآخر خبر جه منه إمتى. <b>مابيبينش مكان المركب.</b></p>
+    ${fl?`<div class="bd-sum" dir="ltr">${esc(fl.url)}</div><p class="muted">صالح لحد ${fl.untilTxt}.</p>
+      <div class="rowbtns"><button class="btn bd-2" data-bd="famcopy">انسخ اللينك</button><button class="btn bd-2" data-bd="famoff">الغي اللينك</button></div>
+      <p class="muted">اللي هيشوفه الأهل دلوقتي: «${esc(familyStatus(S.last&&S.conn?S.last.t:null,false,Date.now()).word)}».</p>`
+    :`<div class="rowbtns"><button class="btn" data-bd="famnew">اعمل لينك للأهل</button></div>`}
+    <p class="muted"><b>لسه مش شغال:</b> اللينك محتاج السيرفر يتوصل (مسودة SQL جاهزة وأحمد هو اللي يشغلها). دلوقتي ده شكل الشاشة بس.</p></div>`}
+function copyTxt(t,ok){const done=()=>{S.sumMsg=ok;paint()};
+  try{navigator.clipboard.writeText(t).then(done,()=>{S.sumMsg='النسخ ماشتغلش. علّم على الكلام وانسخه بإيدك.';paint()})}catch(e){S.sumMsg='النسخ ماشتغلش. علّم على الكلام وانسخه بإيدك.';paint()}}
+function newFamily(){const tok=makeFamilyToken(a=>crypto.getRandomValues(a)),until=new Date();until.setDate(until.getDate()+1);until.setHours(23,59,0,0);
+  S.family={token:tok,url:location.origin+location.pathname.replace(/[^/]*$/,'')+'?family='+tok,until:+until,untilTxt:'آخر يوم '+until.getDate()+'/'+(until.getMonth()+1)};S.sumMsg='';paint()}
+
+const TABS=[['dev','الجهاز'],['cap','الريس'],['trips','الرحلات'],['owner','صاحب المركب'],['org','المنظم']];
 function html(){const st=ST[S.status],on=!!S.conn;
-  return `<style>.bd-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px}.bd-tabs button{flex:1 0 auto;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-tabs button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+  return `<style>.bd-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.bd-tabs button{flex:1 0 auto;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-tabs button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
   .bd-bigs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}.bd-big{background:var(--soft);border-radius:16px;padding:12px 14px;text-align:center}.bd-big span,.bd-big i{display:block;font-size:15px;font-style:normal;color:var(--muted);font-weight:700}.bd-big b{display:block;font-size:54px;line-height:1.15;direction:ltr}
   .bd-cast{width:100%;min-height:76px;font-size:24px;border-radius:18px}.bd-cast[disabled]{opacity:.45}.bd-mini{min-height:36px;padding:0 14px;margin-inline-start:auto}.bd-ok{color:#1f9d55;font-weight:800;font-size:17px}.bd-casts{margin:6px 0 10px;padding-inline-start:22px;line-height:1.9}
   .bd-list{display:grid;gap:8px;margin:8px 0}.bd-list button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:start;font:inherit}.bd-list span{color:var(--muted);font-size:14px}
   .bd-map{width:100%;height:auto;background:var(--soft);border-radius:14px;margin-top:8px}.bd-key{font-size:13px;margin-top:6px}
+  .bd-sum{background:var(--soft);border-radius:14px;padding:12px 14px;line-height:1.8;margin:8px 0 10px}.bd-sum[dir=ltr]{word-break:break-all;text-align:left}
   .bd-sw{display:flex;flex-direction:row;gap:10px;align-items:flex-start;font-size:16px;font-weight:700;margin:10px 0;line-height:1.5}.bd-sw input{width:22px;height:22px;min-height:0;padding:0;flex:none;margin:3px 0 0}
 `+`.bd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.bd-t{background:var(--soft);border-radius:14px;padding:12px 14px}.bd-t span,.bd-t i{display:block;font-size:13px;font-style:normal;color:var(--muted)}.bd-t b{display:block;font-size:28px;line-height:1.3;direction:ltr;text-align:right}
   .bd-st{display:flex;align-items:center;gap:8px;font-weight:800;margin:8px 0}.bd-st u{width:12px;height:12px;border-radius:50%;display:inline-block}.bd-src{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.bd-src button{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-src button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
   .bd-2{background:var(--soft);color:inherit}.bd-err{color:#c0392b;font-weight:700}.bd-pos{margin-top:10px}.bd-sel{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 12px;margin-bottom:10px;font:inherit}</style>
   <div class="card"><h2>بيانات المركب <span class="chip">تجربة</span></h2><p class="muted">الشاشة دي لسه بتتبني. كل الأرقام هنا تجريبية ومش جاية من جهاز حقيقي.</p></div>
   <div class="bd-tabs" role="group" aria-label="أقسام بيانات المركب">${TABS.map(x=>`<button data-bd="tab" data-v="${x[0]}" aria-pressed="${S.tab===x[0]}">${x[1]}</button>`).join('')}</div>
-  ${S.tab==='cap'?capHtml():S.tab==='trips'?tripsHtml():S.tab==='owner'?ownerHtml():devHtml()}`}
+  ${S.tab==='cap'?capHtml():S.tab==='trips'?tripsHtml():S.tab==='owner'?ownerHtml():S.tab==='org'?orgHtml():devHtml()}`}
 function devHtml(){const st=ST[S.status],on=!!S.conn;
   return `<div class="card"><h2>ربط الجهاز</h2>
     <div class="bd-st"><u style="background:${st[1]}"></u><span>${st[0]}${on&&S.src==='demo'?' (تجريبي)':''}</span></div>
@@ -329,10 +373,16 @@ api.connect=connect;api.disconnect=disconnect;
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-bd]');if(!a||!$('#bdRoot'))return;const act=a.dataset.bd;
   if(act==='on')connect();
   else if(act==='off')disconnect();
-  else if(act==='tab'){S.tab=a.dataset.v;S.open=null;if(S.tab==='trips')loadTrips();if(S.tab==='owner')loadOwner();paint()}
+  else if(act==='tab'){S.tab=a.dataset.v;S.open=null;if(S.tab==='trips')loadTrips();if(S.tab==='owner')loadOwner();if(S.tab==='org'){S.sumMsg='';loadOrg()}paint()}
   else if(act==='trip')openTrip(a.dataset.v);
   else if(act==='tripback'){S.open=null;paint()}
   else if(act==='demofull')addDemoFull();
+  else if(act==='sumcopy'){const t=$('#bdSumTxt');if(t)copyTxt(t.innerText||t.textContent,'الملخص اتنسخ. الزقه في جروب الرحلة.')}
+  else if(act==='sumshare'){const t=$('#bdSumTxt'),x=t&&(t.innerText||t.textContent);if(!x)return;
+    if(navigator.share)navigator.share({text:x}).catch(()=>{});else copyTxt(x,'الملخص اتنسخ. الزقه في جروب الرحلة.')}
+  else if(act==='famnew')newFamily();
+  else if(act==='famcopy'&&S.family)copyTxt(S.family.url,'اللينك اتنسخ.');
+  else if(act==='famoff'){S.family=null;S.sumMsg='اللينك اتلغى.';paint()}
   else if(act==='cast')addCast();
   else if(act==='uncast')undoCast();
   else if(act==='src'){if(!S.conn){S.src=a.dataset.v;const k=sources[S.src].ready();S.msg=k.ok?'':k.why;paint()}}
@@ -343,6 +393,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
     if(confirm('تمسح كل القرايات التجريبية المحفوظة على الموبايل ده؟'))store.clear().then(()=>{S.syncMsg='اتمسحت.';S.last=null;S.n=0;S.casts=[];S.castMsg='';S.trips=null;S.open=null;S.own=null;sumCache.clear();statsSoon();paint()}).catch(storeFail)}
 });
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='bdSeed'&&!S.conn)demoSeed=Number(e.target.value)||1;
+  if(e.target&&e.target.id==='bdOrgTrip'){S.orgTrip=e.target.value;S.sumMsg='';S.orgSum=null;loadOrg()}
   if(e.target&&e.target.id==='bdShare'){lsS('fishbook-boat-share',e.target.checked?'1':'0');paint()}});
 window.addEventListener('online',()=>{sync.run().then(statsSoon);storeCard()});
 window.addEventListener('offline',storeCard);

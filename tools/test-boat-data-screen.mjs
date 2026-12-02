@@ -6,7 +6,7 @@ const els={},ev={};const el=id=>els[id]||(els[id]={innerHTML:''});
 globalThis.window=globalThis;window.addEventListener=(k,f)=>{(ev['w:'+k]=ev['w:'+k]||[]).push(f)};
 globalThis.document={hidden:false,querySelector:s=>s[0]==='#'&&els[s.slice(1)]||null,addEventListener:(k,f)=>{(ev[k]=ev[k]||[]).push(f)}};
 let net=true;Object.defineProperty(globalThis,'navigator',{value:{get onLine(){return net}},configurable:true});
-globalThis.confirm=()=>true;
+globalThis.confirm=()=>true;globalThis.location={origin:'https://example.test',pathname:'/app/index.html'};
 const ls={};globalThis.localStorage={getItem:k=>k in ls?ls[k]:null,setItem:(k,v)=>{ls[k]=String(v)}};
 vm.runInThisContext(fs.readFileSync(new URL('../boat-data.js',import.meta.url),'utf8'));
 const B=globalThis.BoatData,wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -66,5 +66,13 @@ await t('الجزء 7: صاحب المركب: المكان مقفول لحد م�
   el('bdOwnLoc');await wait(100);assert.ok(els.bdOwnLoc.innerHTML.includes('آخر مكان'),'المكان ماظهرش بعد الموافقة');
   ev.change.forEach(fn=>fn({target:{id:'bdShare',checked:false}}));h=els.bdRoot.innerHTML;assert.ok(h.includes('المكان مقفول')&&!h.includes('آخر مكان'));
   assert.ok(!/undefined|NaN|\[object/.test(h));click('off');await wait(300);click('tab','dev')});
+await t('الجزء 8: المنظم: ملخص الرحلة للصيادين ولينك الأهل',async()=>{
+  click('tab','org');for(let i=0;i<60&&!B.state.orgSum;i++)await wait(50);let h=els.bdRoot.innerHTML;
+  for(const w of ['ملخص الرحلة للصيادين','باقة أصحاب المراكب','id="bdOrgTrip"','ملخص رحلة','ابعت الملخص','انسخ','مافيهوش أماكن الوقفات','لينك الأهل','مابيبينش مكان المركب','اعمل لينك للأهل','لسه مش شغال'])assert.ok(h.includes(w),'ناقص: '+w);
+  assert.ok(!/2[67]\.\d{4}/.test(els.bdRoot.innerHTML.replace(/<option[^]*?<\/option>/g,'')),'فيه إحداثيات في شاشة المنظم');
+  click('famnew');h=els.bdRoot.innerHTML;assert.match(h,/https:\/\/example\.test\/app\/\?family=[a-z2-9]{18}/);assert.ok(h.includes('صالح لحد')&&h.includes('الغي اللينك'));
+  click('famoff');assert.ok(els.bdRoot.innerHTML.includes('اعمل لينك للأهل'));
+  click('sumcopy');await wait(20);assert.ok(B.state.sumMsg.length>0);
+  assert.ok(!/undefined|NaN|\[object/.test(els.bdRoot.innerHTML));click('tab','dev')});
 await t('المسح بيفضّي المحفوظ',async()=>{click('clear');await wait(300);const s=await B.store.stats();assert.equal(s.points,0);assert.equal(s.trips,0)});
 console.log(ok+' اختبارات عدّت');process.exit(0);

@@ -79,4 +79,13 @@ await t('الجزء 7: صاحب المركب: المجموع والأماكن ا
   assert.equal(o.zones.reduce((a,z)=>a+z.visits,0),8,'كل الوقفات');assert.ok(o.zones[0].visits>=2,'الرحلة المتكررة ماتجمعتش');
   for(let i=1;i<o.zones.length;i++)assert.ok(o.zones[i-1].mins>=o.zones[i].mins);
   assert.deepEqual(B.ownerStats([]),{trips:0,km:0,sea:0,moving:0,zones:[]})});
+await t('الجزء 8: ملخص الصيادين من غير أماكن',()=>{
+  for(const n of [1,2,3]){const tr=B.demoTrip(n),sm=B.tripSummary(tr.points.map(p=>[p.t,p.lat,p.lon,p.depth,p.temp,p.sog,p.cog])),x=B.anglerText(tr,sm);
+    for(const w of ['ملخص رحلة','(تجريبية)','في البحر','كيلو','وقفنا نصطاد مرتين','على عمق من','حرارة المية'])assert.ok(x.includes(w),'ناقص: '+w+'\n'+x);
+    assert.ok(!/2[67]\.\d{3}|3[34]\.\d{3}/.test(x),'فيه إحداثيات:\n'+x);assert.ok(!x.includes('طرحة'));assert.ok(!/undefined|NaN|Infinity/.test(x))}
+  assert.equal(B.anglerText(null,null),'')});
+await t('الجزء 8: رمز لينك الأهل طويل وعشوائي، والحالة من غير مكان',()=>{
+  const seen=new Set();for(let i=0;i<500;i++){const k=B.makeFamilyToken();assert.match(k,/^[a-z2-9]{18}$/);assert.ok(!/[lo01]/.test(k));seen.add(k)}assert.equal(seen.size,500);
+  assert.equal(B.familyStatus(null,false,0).state,'none');assert.equal(B.familyStatus(0,true,0).state,'back');
+  assert.equal(B.familyStatus(0,false,10*60000).state,'sea');assert.equal(B.familyStatus(0,false,20*60000).state,'sea-old')});
 console.log(ok+' اختبارات عدّت');
