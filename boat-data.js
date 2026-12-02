@@ -130,7 +130,22 @@ function castFrom(ring){const p=ring[ring.length-1];if(!p)return null;let d=p.de
   if(d==null)for(let i=ring.length-2;i>=0;i--){if(p.t-ring[i].t>10000)break;if(ring[i].depth!=null){d=ring[i].depth;age=p.t-ring[i].t;break}}
   return{t:p.t,lat:p.lat,lon:p.lon,depth:d,temp:p.temp,depthAge:age}}
 
-const api={demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,DT,HOME,_geo:{dist,bearing,move}};
+/* ملخص رحلة قديمة من القرايات المحفوظة (pts بنفس شكل الحزم). القفزات في الموقع بتترمي (أسرع من 25 متر في الثانية)،
+   وأقصى عمق بياخد 98% من القرايات عشان قفزات العمق الغلط ماتبوظوش (التنضيف الحقيقي في الجزء 13).
+   الوقفة: سرعة أقل من 1.2 عقدة لمدة 5 دقايق أو أكتر، ومداها من 10% لـ90% من أعماقها. */
+const pct=(a,q)=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.max(0,Math.round(q*(b.length-1))))]};
+function tripSummary(pts){const k=[];let tot=0;
+  for(const p of pts){const q={t:p[0],lat:p[1],lon:p[2],depth:p[3],sog:p[5]};if(q.lat==null||q.lon==null)continue;
+    const l=k[k.length-1];if(l){const d=dist(l,q),s=(q.t-l.t)/1000;if(s<=0||d/s>25)continue;tot+=d}k.push(q)}
+  if(!k.length)return null;
+  const deps=k.map(q=>q.depth).filter(d=>d!=null),stops=[];let run=[];
+  const close=()=>{if(run.length&&run[run.length-1].t-run[0].t>=300000){const d=run.map(q=>q.depth).filter(x=>x!=null);
+      stops.push({t0:run[0].t,t1:run[run.length-1].t,lat:run.reduce((s,q)=>s+q.lat,0)/run.length,lon:run.reduce((s,q)=>s+q.lon,0)/run.length,dLo:pct(d,.1),dHi:pct(d,.9)})}run=[]};
+  for(const q of k){if(q.sog!=null&&q.sog<1.2)run.push(q);else close()}close();
+  const step=Math.max(1,Math.ceil(k.length/400)),track=k.filter((q,i)=>i%step===0||i===k.length-1).map(q=>[q.lat,q.lon]);
+  return{t0:k[0].t,t1:k[k.length-1].t,dur:k[k.length-1].t-k[0].t,km:tot/1000,maxDepth:pct(deps,.98),stops,track}}
+
+const api={demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,DT,HOME,_geo:{dist,bearing,move}};
 Object.defineProperty(api,'rate',{get:()=>rate,set:v=>{rate=Math.max(.1,Number(v)||1)}});
 root.BoatData=api;
 if(!hasDom)return;
@@ -203,17 +218,63 @@ function storeHtml(){const s=S.stats;
   ${S.syncMsg?`<p><b>${esc(S.syncMsg)}</b></p>`:''}
   <div class="rowbtns"><button class="btn" data-bd="trysync">جرّب الرفع (وهمي)</button><button class="btn bd-2" data-bd="clear">امسح البيانات التجريبية</button></div>`}
 function storeCard(){const el=$('#bdStore');if(el)el.innerHTML=storeHtml()}
-const TABS=[['dev','الجهاز'],['cap','الريس']];
+/* الرحلات القديمة: مسار كل رحلة، ووقف يصطاد فين وعلى عمق قد إيه، وطرحاتها. من الموبايل ده بس، ومن غير خريطة تحت المسار لسه. */
+const fmtDate=t=>{const d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)+' '+clock(t).slice(0,5)};
+const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:n<=10?n+' '+few:n+' '+many;
+const fmtDur=ms=>{const m=Math.round(ms/60000),h=Math.floor(m/60),r=m%60,mm=x=>cnt(x,'دقيقة','دقيقتين','دقايق','دقيقة');
+  return m<1?'أقل من دقيقة':m<60?mm(m):cnt(h,'ساعة','ساعتين','ساعات','ساعة')+(r?' و'+mm(r):'')};
+const fmtM=d=>d==null?'—':d.toFixed(d<10?1:0);
+function trackSvg(sm,casts){const P=sm.track.concat(sm.stops.map(x=>[x.lat,x.lon]),casts.map(c=>[c.lat,c.lon]));
+  const la=P.map(p=>p[0]),lo=P.map(p=>p[1]),c0=Math.cos((Math.min(...la)+Math.max(...la))/2*Math.PI/180);
+  const x0=Math.min(...lo)*c0,x1=Math.max(...lo)*c0,y0=Math.min(...la),y1=Math.max(...la),W=340,H=230,pad=18;
+  const sc=Math.min((W-2*pad)/Math.max(x1-x0,1e-6),(H-2*pad)/Math.max(y1-y0,1e-6)),ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
+  const xy=p=>[+(ox+(p[1]*c0-x0)*sc).toFixed(1),+(H-oy-(p[0]-y0)*sc).toFixed(1)];
+  const line=sm.track.map(p=>xy(p).join(',')).join(' '),st=xy(sm.track[0]);
+  return `<svg class="bd-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="مسار الرحلة"><polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="${st[0]}" cy="${st[1]}" r="6" fill="#1f9d55" stroke="#fff" stroke-width="2"/>
+  ${casts.map(c=>{const q=xy([c.lat,c.lon]);return `<rect x="${q[0]-4.5}" y="${q[1]-4.5}" width="9" height="9" transform="rotate(45 ${q[0]} ${q[1]})" fill="#e67e22" stroke="#fff" stroke-width="1.5"/>`}).join('')}
+  ${sm.stops.map((x,i)=>{const q=xy([x.lat,x.lon]);return `<g><circle cx="${q[0]}" cy="${q[1]}" r="11" fill="#0b4f6c" stroke="#fff" stroke-width="2"/><text x="${q[0]}" y="${q[1]+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${i+1}</text></g>`}).join('')}</svg>
+  <p class="muted bd-key"><span style="color:#1f9d55">●</span> البداية · <span style="color:#0b4f6c">●</span> وقفة صيد · <span style="color:#e67e22">◆</span> طرحة</p>`}
+function tripsHtml(){const T=S.trips;
+  if(S.open){const o=S.open,sm=o.sum;
+    return `<div class="card"><button class="btn bd-2 bd-mini" data-bd="tripback">رجوع للرحلات</button>
+      <h2 style="margin-top:10px">رحلة ${fmtDate(o.trip.t0)}${o.trip.demo?' <span class="chip">تجريبية</span>':''}</h2>
+      ${sm?`<p>المدة <b>${fmtDur(sm.dur)}</b> · المسافة <b>${sm.km.toFixed(1)} كم</b> · أعمق نقطة تقريبًا <b>${fmtM(sm.maxDepth)} متر</b></p>${trackSvg(sm,o.casts)}`:'<p class="muted">الرحلة دي مفيهاش قرايات محفوظة.</p>'}</div>
+    ${sm?`<div class="card"><h2>كان صايد فين (${sm.stops.length})</h2>
+      ${sm.stops.length?`<ol class="bd-casts">${sm.stops.map(x=>`<li>من ${clock(x.t0).slice(0,5)} لـ${clock(x.t1).slice(0,5)} (${fmtDur(x.t1-x.t0)}) · عمق ${x.dLo==null?'مش معروف':fmtM(x.dLo)+' لـ'+fmtM(x.dHi)+' متر'}</li>`).join('')}</ol>`:'<p class="muted">المركب ماوقفش 5 دقايق في أي حتة.</p>'}
+      <p class="muted">الوقفة هي أي مكان المركب مشي فيه أبطأ من عقدة وشوية لمدة 5 دقايق أو أكتر.</p></div>
+    <div class="card"><h2>الطرحات (${o.casts.length})</h2>${o.casts.length?`<ol class="bd-casts">${o.casts.map(c=>`<li>${clock(c.t).slice(0,5)} · ${c.depth==null?'من غير عمق':fmtM(c.depth)+' متر'}</li>`).join('')}</ol>`:'<p class="muted">مفيش طرحات متسجلة في الرحلة دي.</p>'}</div>`:''}`}
+  return `<div class="card"><h2>رحلاتي القديمة</h2>
+    ${T==null?'<p class="muted">بيحمّل…</p>':T.length?`<div class="bd-list">${T.map(t=>`<button data-bd="trip" data-v="${esc(t.id)}"><b>${fmtDate(t.t0)}</b><span>${fmtDur((t.t1||t.t0)-t.t0)} · ${t.n||0} قراية${t.demo?' · تجريبية':''}</span></button>`).join('')}</div>`:'<p class="muted">لسه مفيش رحلات محفوظة على الموبايل ده.</p>'}
+    <p class="muted">الرحلات محفوظة على الموبايل ده بس. لو عايز تشوف شكلها من غير ما تستنى رحلة كاملة، ضيف رحلة تجريبية.</p>
+    <div class="rowbtns"><button class="btn bd-2" data-bd="demofull"${S.conn||S.busy?' disabled':''}>${S.busy?'بيضيف…':'ضيف رحلة تجريبية كاملة'}</button></div></div>`}
+function loadTrips(){return store.trips().then(t=>{S.trips=t;if(S.tab==='trips')paint()}).catch(storeFail)}
+function openTrip(id){const trip=(S.trips||[]).find(t=>t.id===id);if(!trip)return Promise.resolve();
+  return Promise.all([store.chunks(id),store.casts(id)]).then(([ch,casts])=>{const pts=[].concat(...ch.map(c=>c.pts));
+    S.open={trip,casts,sum:tripSummary(pts)};paint()}).catch(storeFail)}
+/* رحلة تجريبية كاملة بتتكتب مرة واحدة، ومعاها طرحتين تجريبيتين في نص كل وقفة */
+async function addDemoFull(){if(S.conn||S.busy)return;S.busy=1;paint();
+  try{const n=((S.trips||[]).filter(t=>t.demo).length%3)+1,tr=demoTrip(n,{t0:Date.now()-6*3600000-n*86400000}),r=makeRecorder(store,{chunk:30});
+    await r.start({id:tr.id,t0:tr.t0,src:'demo',demo:true});for(const p of tr.points)await r.add(p);await r.stop();
+    const sm=tripSummary(tr.points.map(p=>[p.t,p.lat,p.lon,p.depth,p.temp,p.sog,p.cog]));
+    for(const x of (sm?sm.stops:[]))for(const f of [.3,.7]){const at=x.t0+(x.t1-x.t0)*f,i=tr.points.findIndex(p=>p.t>=at);
+      const c=castFrom(tr.points.slice(Math.max(0,i-5),i+1));if(c)await store.putCast(Object.assign({id:tr.id+':c'+c.t,trip:tr.id,demo:1},c))}}
+  catch(e){storeFail(e)}S.busy=0;statsSoon();await loadTrips();paint()}
+api.addDemoFull=addDemoFull;api.openTrip=openTrip;
+
+const TABS=[['dev','الجهاز'],['cap','الريس'],['trips','الرحلات']];
 function html(){const st=ST[S.status],on=!!S.conn;
   return `<style>.bd-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px}.bd-tabs button{flex:1 0 auto;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-tabs button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
   .bd-bigs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}.bd-big{background:var(--soft);border-radius:16px;padding:12px 14px;text-align:center}.bd-big span,.bd-big i{display:block;font-size:15px;font-style:normal;color:var(--muted);font-weight:700}.bd-big b{display:block;font-size:54px;line-height:1.15;direction:ltr}
   .bd-cast{width:100%;min-height:76px;font-size:24px;border-radius:18px}.bd-cast[disabled]{opacity:.45}.bd-mini{min-height:36px;padding:0 14px;margin-inline-start:auto}.bd-ok{color:#1f9d55;font-weight:800;font-size:17px}.bd-casts{margin:6px 0 10px;padding-inline-start:22px;line-height:1.9}
+  .bd-list{display:grid;gap:8px;margin:8px 0}.bd-list button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:start;font:inherit}.bd-list span{color:var(--muted);font-size:14px}
+  .bd-map{width:100%;height:auto;background:var(--soft);border-radius:14px;margin-top:8px}.bd-key{font-size:13px;margin-top:6px}
 `+`.bd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.bd-t{background:var(--soft);border-radius:14px;padding:12px 14px}.bd-t span,.bd-t i{display:block;font-size:13px;font-style:normal;color:var(--muted)}.bd-t b{display:block;font-size:28px;line-height:1.3;direction:ltr;text-align:right}
   .bd-st{display:flex;align-items:center;gap:8px;font-weight:800;margin:8px 0}.bd-st u{width:12px;height:12px;border-radius:50%;display:inline-block}.bd-src{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.bd-src button{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-src button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
   .bd-2{background:var(--soft);color:inherit}.bd-err{color:#c0392b;font-weight:700}.bd-pos{margin-top:10px}.bd-sel{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 12px;margin-bottom:10px;font:inherit}</style>
   <div class="card"><h2>بيانات المركب <span class="chip">تجربة</span></h2><p class="muted">الشاشة دي لسه بتتبني. كل الأرقام هنا تجريبية ومش جاية من جهاز حقيقي.</p></div>
   <div class="bd-tabs" role="group" aria-label="أقسام بيانات المركب">${TABS.map(x=>`<button data-bd="tab" data-v="${x[0]}" aria-pressed="${S.tab===x[0]}">${x[1]}</button>`).join('')}</div>
-  ${S.tab==='cap'?capHtml():devHtml()}`}
+  ${S.tab==='cap'?capHtml():S.tab==='trips'?tripsHtml():devHtml()}`}
 function devHtml(){const st=ST[S.status],on=!!S.conn;
   return `<div class="card"><h2>ربط الجهاز</h2>
     <div class="bd-st"><u style="background:${st[1]}"></u><span>${st[0]}${on&&S.src==='demo'?' (تجريبي)':''}</span></div>
@@ -230,7 +291,10 @@ api.connect=connect;api.disconnect=disconnect;
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-bd]');if(!a||!$('#bdRoot'))return;const act=a.dataset.bd;
   if(act==='on')connect();
   else if(act==='off')disconnect();
-  else if(act==='tab'){S.tab=a.dataset.v;paint()}
+  else if(act==='tab'){S.tab=a.dataset.v;S.open=null;if(S.tab==='trips')loadTrips();paint()}
+  else if(act==='trip')openTrip(a.dataset.v);
+  else if(act==='tripback'){S.open=null;paint()}
+  else if(act==='demofull')addDemoFull();
   else if(act==='cast')addCast();
   else if(act==='uncast')undoCast();
   else if(act==='src'){if(!S.conn){S.src=a.dataset.v;const k=sources[S.src].ready();S.msg=k.ok?'':k.why;paint()}}
@@ -238,7 +302,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
     sync.setSender(fake);S.syncMsg='بيجرب…';storeCard();
     sync.run().then(r=>{sync.setSender(null);S.syncMsg=r.res==='ok'?(r.n?'الطابور اشتغل: '+r.n+' حزمة اتعلّمت إنها اترفعت (وهمي).':'مفيش حاجة مستنية.'):r.res==='offline'?'مفيش نت. الحزم فضلت مستنية.':r.res==='busy'?'الطابور شغال دلوقتي.':'حصل خطأ والحزم فضلت مستنية.';statsSoon()})}
   else if(act==='clear'){if(S.conn){S.syncMsg='افصل الأول وبعدين امسح.';storeCard();return}
-    if(confirm('تمسح كل القرايات التجريبية المحفوظة على الموبايل ده؟'))store.clear().then(()=>{S.syncMsg='اتمسحت.';S.last=null;S.n=0;S.casts=[];S.castMsg='';statsSoon();paint()}).catch(storeFail)}
+    if(confirm('تمسح كل القرايات التجريبية المحفوظة على الموبايل ده؟'))store.clear().then(()=>{S.syncMsg='اتمسحت.';S.last=null;S.n=0;S.casts=[];S.castMsg='';S.trips=null;S.open=null;statsSoon();paint()}).catch(storeFail)}
 });
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='bdSeed'&&!S.conn)demoSeed=Number(e.target.value)||1});
 window.addEventListener('online',()=>{sync.run().then(statsSoon);storeCard()});

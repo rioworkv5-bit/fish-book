@@ -48,5 +48,13 @@ await t('الجزء 5: شاشة الريس بأرقام كبيرة وزرار ا
   click('uncast');await wait(50);assert.equal(B.state.casts.length,n-1);assert.equal((await B.store.casts(B.state.trip.id)).length,n-1);
   assert.ok(!/undefined|NaN|\[object/.test(els.bdRoot.innerHTML));
   click('off');await wait(300);click('tab','dev')});
+await t('الجزء 6: الرحلات القديمة: قايمة، ورحلة تجريبية كاملة، ومسارها ووقفاتها',async()=>{
+  click('tab','trips');await wait(50);let h=els.bdRoot.innerHTML;assert.ok(h.includes('رحلاتي القديمة'));
+  const before=(await B.store.trips()).length;click('demofull');for(let i=0;i<100&&B.state.busy!==0;i++)await wait(100);
+  const trips=await B.store.trips();assert.equal(trips.length,before+1);const tr=trips.find(x=>x.demo&&x.n>4000);assert.ok(tr,'الرحلة الكاملة');
+  h=els.bdRoot.innerHTML;assert.ok(h.includes('data-bd="trip"'));
+  await B.openTrip(tr.id);h=els.bdRoot.innerHTML;
+  for(const w of ['رجوع للرحلات','المدة','المسافة','أعمق نقطة','<svg','<polyline','كان صايد فين (2)','الطرحات (4)'])assert.ok(h.includes(w),'ناقص: '+w);
+  assert.ok(!/undefined|NaN|\[object/.test(h));click('tripback');assert.ok(els.bdRoot.innerHTML.includes('رحلاتي القديمة'));click('tab','dev')});
 await t('المسح بيفضّي المحفوظ',async()=>{click('clear');await wait(300);const s=await B.store.stats();assert.equal(s.points,0);assert.equal(s.trips,0)});
 console.log(ok+' اختبارات عدّت');process.exit(0);

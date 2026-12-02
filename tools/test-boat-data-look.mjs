@@ -11,7 +11,8 @@ const page=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta
 <script src="${pathToFileURL(path.join(root,'boat-data.js')).href}"></script>
 <script>const B=BoatData,cl=(a,v)=>{const b=document.createElement('button');b.dataset.bd=a;if(v)b.dataset.v=v;document.getElementById('main').appendChild(b);b.click();b.remove()};
 B.rate=40;document.getElementById('main').innerHTML=B.view();cl('tab',${JSON.stringify(tab)});cl('on');
-setTimeout(()=>{${acts};setTimeout(()=>{document.getElementById('out').textContent='PASS'},700)},2500);</script>`;
+/* الخطوات تقدر تحط window.wait=1 وتشيلها لما تخلص، والصورة بتستنى لحد كده (بحد أقصى 25 ثانية) */
+let w0=Date.now();setTimeout(()=>{${acts};const iv=setInterval(()=>{if(!window.wait||Date.now()-w0>25000){clearInterval(iv);setTimeout(()=>{document.getElementById('out').textContent='PASS'},700)}},200)},2500);</script>`;
 const tmp=path.join(os.tmpdir(),'bd-look-'+process.pid+'.html');fs.writeFileSync(tmp,page);
 try{console.log(execFileSync('node',[path.join(here,'browser-test.mjs'),tmp,path.resolve(shot)],{encoding:'utf8'}).trim())}
 finally{fs.rmSync(tmp,{force:true})}

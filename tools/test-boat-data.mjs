@@ -63,4 +63,13 @@ await t('الجزء 5: الطرحات بتتحفظ وتتمسح لوحدها',as
   assert.deepEqual((await st.casts('a')).map(c=>c.id),['a:c1','a:c3']);assert.equal((await st.casts()).length,3);
   await st.delCast('a:c1');assert.equal((await st.casts('a')).length,1);assert.equal((await st.pending()).length,0,'الطرحة دخلت الطابور');
   await st.clear();assert.equal((await st.casts()).length,0)});
+await t('الجزء 6: ملخص الرحلة القديمة: وقفتين، ومسافة، وأعمق نقطة',()=>{
+  for(const n of [1,2,3]){const tr=B.demoTrip(n),pts=tr.points.map(p=>[p.t,p.lat,p.lon,p.depth,p.temp,p.sog,p.cog]),sm=B.tripSummary(pts);
+    assert.equal(sm.stops.length,2,'عدد الوقفات');assert.ok(sm.km>10&&sm.km<60,'المسافة '+sm.km);
+    assert.ok(sm.track.length<=401&&sm.track.length>50);assert.ok(sm.maxDepth>0&&sm.maxDepth<=180);
+    for(const x of sm.stops){assert.ok(x.t1-x.t0>=300000);assert.ok(x.dLo<=x.dHi);assert.ok(B._geo.dist(x,tr.spots[0])<4000||B._geo.dist(x,tr.spots[1])<4000,'الوقفة بعيدة عن مكان الصيد')}}
+  assert.equal(B.tripSummary([]),null)});
+await t('الجزء 6: قفزة غلط في الموقع مابتزودش المسافة',()=>{
+  const p=(i,lat)=>[i*2000,lat,33.9,10,24,.5,0],a=[p(0,27.2),p(1,27.20001),p(2,27.20002)],b=[p(0,27.2),p(1,27.25),p(2,27.20002)];
+  const ka=B.tripSummary(a).km,kb=B.tripSummary(b).km;assert.ok(Math.abs(ka-kb)<.01,ka+' '+kb)});
 console.log(ok+' اختبارات عدّت');
