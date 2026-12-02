@@ -33,5 +33,20 @@ await t('الطابور: من غير نت الحزم تستنى، ولما ال�
   net=true;click('trysync');await wait(100+before*60);
   assert.equal((await B.store.stats()).pending,0);assert.ok(B.state.syncMsg.includes('اتعلّمت'),B.state.syncMsg);
   assert.equal(B.sync.hasSender(),false,'السيرفر الوهمي فضل متركب')});
+await t('الجزء 5: شاشة الريس بأرقام كبيرة وزرار الطرحة',async()=>{
+  click('tab','cap');let h=els.bdRoot.innerHTML;
+  for(const w of ['شاشة الريس','باقة أصحاب المراكب','العمق','حرارة المية','سجّل طرحة هنا','لسه مفيش طرحات'])assert.ok(h.includes(w),'ناقص: '+w);
+  assert.ok(/data-bd="cast" disabled/.test(h),'الزرار شغال وهو مش متصل');
+  click('cast');assert.equal(B.state.casts.length,0);
+  click('on');await wait(800);assert.equal(B.state.status,'on');el('bdCap');
+  click('cast');assert.equal(B.state.casts.length,1);h=els.bdRoot.innerHTML;
+  assert.ok(B.state.castMsg.startsWith('طرحة 1 اتسجلت'),B.state.castMsg);assert.ok(h.includes('طرحات الرحلة دي (1)'));
+  await wait(300);click('cast');await wait(100);
+  const n=B.state.casts.length;assert.ok(n>=1&&n<=2);
+  const c=B.state.casts[0];assert.ok(c.depth===null||c.depth>0);assert.ok(c.lat>27&&c.lon>33.8);
+  assert.equal((await B.store.casts(B.state.trip.id)).length,n,'الطرحات ماتحفظتش');
+  click('uncast');await wait(50);assert.equal(B.state.casts.length,n-1);assert.equal((await B.store.casts(B.state.trip.id)).length,n-1);
+  assert.ok(!/undefined|NaN|\[object/.test(els.bdRoot.innerHTML));
+  click('off');await wait(300);click('tab','dev')});
 await t('المسح بيفضّي المحفوظ',async()=>{click('clear');await wait(300);const s=await B.store.stats();assert.equal(s.points,0);assert.equal(s.trips,0)});
 console.log(ok+' اختبارات عدّت');process.exit(0);

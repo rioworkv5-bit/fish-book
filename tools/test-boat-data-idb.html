@@ -4,7 +4,13 @@
 <script src="../boat-data.js"></script>
 <script>
 setTimeout(async()=>{const o=[],S=BoatData.store,eq=(a,b,w)=>{if(a!==b)throw w+': '+a+' بدل '+b};try{
-  eq(typeof indexedDB,'object','IndexedDB');await S.clear();
+  eq(typeof indexedDB,'object','IndexedDB');
+  /* نسخة امبارح من التخزين (1) لازم تترقى للنسخة 2 (فيها الطرحات) من غير ما القديم يضيع */
+  await new Promise((res,rej)=>{const q=indexedDB.open('fishbook-boat',1);q.onupgradeneeded=()=>{const d=q.result,c=d.createObjectStore('chunks',{keyPath:'id'});c.createIndex('sent','sent');c.createIndex('trip','trip');d.createObjectStore('trips',{keyPath:'id'}).put({id:'old',t0:1,n:7})};q.onsuccess=()=>{q.result.close();res()};q.onerror=rej});
+  eq((await S.trips())[0].id,'old','القديم ضاع بعد الترقية');await S.clear();
+  await S.putCast({id:'x:c1',trip:'x',t:5,depth:12});await S.putCast({id:'y:c2',trip:'y',t:6,depth:null});await S.putCast({id:'x:c3',trip:'x',t:7,depth:9});
+  eq((await S.casts('x')).map(c=>c.id).join(),'x:c1,x:c3','طرحات الرحلة');await S.delCast('x:c1');eq((await S.casts()).length,2,'مسح طرحة');
+  eq((await S.stats()).pending,0,'الطرحة دخلت الطابور');await S.clear();eq((await S.casts()).length,0,'مسح الطرحات');
   const rec=BoatData.makeRecorder(S,{chunk:30}),tr=BoatData.demoTrip(2);
   await rec.start({id:tr.id,t0:tr.t0,demo:true});for(const p of tr.points.slice(0,95))await rec.add(p);await rec.stop();
   let s=await S.stats();o.push(JSON.stringify(s));eq(s.points,95,'قرايات');eq(s.chunks,4,'حزم');eq(s.pending,4,'مستني');eq(s.trips,1,'رحلات');

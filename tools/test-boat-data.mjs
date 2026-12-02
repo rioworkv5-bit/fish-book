@@ -52,4 +52,15 @@ await t('الجزء 4: الحفظ في حزم والرفع لما النت يي�
   r=await sync.run();assert.equal(r.res,'error');assert.equal(r.n,2);assert.equal((await store.stats()).pending,2);
   fail=-1;r=await sync.run();assert.deepEqual(r,{res:'ok',n:2});assert.deepEqual(sent,['t1:0','t1:1','t1:2','t1:3']);
   assert.equal((await store.stats()).pending,0);assert.equal((await sync.run()).n,0)});
+await t('الجزء 5: الطرحة بتاخد عمق آخر قراية، أو آخر عمق في 10 ثواني',()=>{
+  const p=(t,depth)=>({t,lat:27.2,lon:33.9,depth,temp:24,sog:.4,cog:10});
+  assert.equal(B.castFrom([]),null);
+  assert.equal(B.castFrom([p(0,12),p(2000,13.5)]).depth,13.5);
+  const c=B.castFrom([p(0,12),p(2000,14),p(4000,null),p(6000,null)]);assert.equal(c.depth,14);assert.equal(c.depthAge,4000);assert.equal(c.t,6000);
+  assert.equal(B.castFrom([p(0,14),p(12000,null)]).depth,null,'عمق قديم أكتر من 10 ثواني')});
+await t('الجزء 5: الطرحات بتتحفظ وتتمسح لوحدها',async()=>{const st=B.memStore();
+  await st.putCast({id:'a:c1',trip:'a',t:1});await st.putCast({id:'b:c2',trip:'b',t:2});await st.putCast({id:'a:c3',trip:'a',t:3});
+  assert.deepEqual((await st.casts('a')).map(c=>c.id),['a:c1','a:c3']);assert.equal((await st.casts()).length,3);
+  await st.delCast('a:c1');assert.equal((await st.casts('a')).length,1);assert.equal((await st.pending()).length,0,'الطرحة دخلت الطابور');
+  await st.clear();assert.equal((await st.casts()).length,0)});
 console.log(ok+' اختبارات عدّت');

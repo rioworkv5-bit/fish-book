@@ -70,21 +70,25 @@ addSource('device',{label:'جهاز المركب',ready:()=>({ok:false,why:'ال
 /* ---------- 3) التخزين على الموبايل وطابور الرفع ----------
    القرايات بتتجمع في حزم (30 قراية = دقيقة) وكل حزمة بتتحفظ على الموبايل وتستنى الرفع.
    الحزمة: {id:'رحلة:رقم', trip, seq, t0, t1, n, pts:[[t,lat,lon,depth,temp,sog,cog]...], sent:0|1, demo:0|1} */
-function memStore(){const ch=new Map(),tr=new Map();return{
+function memStore(){const ch=new Map(),tr=new Map(),cs=new Map();return{
   putChunk:async c=>{ch.set(c.id,JSON.parse(JSON.stringify(c)))},putTrip:async t=>{tr.set(t.id,Object.assign({},t))},
   pending:async lim=>[...ch.values()].filter(c=>!c.sent).sort(bySeq).slice(0,lim||1000),
   markSent:async id=>{const c=ch.get(id);if(c)c.sent=1},
   trips:async()=>[...tr.values()].sort((a,b)=>b.t0-a.t0),
   chunks:async trip=>[...ch.values()].filter(c=>c.trip===trip).sort(bySeq),
   stats:async()=>({trips:tr.size,chunks:ch.size,pending:[...ch.values()].filter(c=>!c.sent).length,points:[...ch.values()].reduce((s,c)=>s+c.n,0)}),
-  clear:async()=>{ch.clear();tr.clear()}}}
+  putCast:async c=>{cs.set(c.id,Object.assign({},c))},delCast:async id=>{cs.delete(id)},
+  casts:async trip=>[...cs.values()].filter(c=>!trip||c.trip===trip).sort((a,b)=>a.t-b.t),
+  clear:async()=>{ch.clear();tr.clear();cs.clear()}}}
 const bySeq=(a,b)=>a.trip<b.trip?-1:a.trip>b.trip?1:a.seq-b.seq;
 function idbStore(){let dbp=null;
-  const open=()=>dbp||(dbp=new Promise((res,rej)=>{const q=indexedDB.open('fishbook-boat',1);
-    q.onupgradeneeded=()=>{const d=q.result,c=d.createObjectStore('chunks',{keyPath:'id'});c.createIndex('sent','sent');c.createIndex('trip','trip');d.createObjectStore('trips',{keyPath:'id'})};
+  const open=()=>dbp||(dbp=new Promise((res,rej)=>{const q=indexedDB.open('fishbook-boat',2);
+    q.onupgradeneeded=e=>{const d=q.result;
+      if(e.oldVersion<1){const c=d.createObjectStore('chunks',{keyPath:'id'});c.createIndex('sent','sent');c.createIndex('trip','trip');d.createObjectStore('trips',{keyPath:'id'})}
+      if(e.oldVersion<2)d.createObjectStore('casts',{keyPath:'id'}).createIndex('trip','trip')};
     q.onsuccess=()=>res(q.result);q.onerror=()=>{dbp=null;rej(q.error)}}));
-  const tx=(mode,fn)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction(['chunks','trips'],mode);let out;
-    t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error);fn(t.objectStore('chunks'),t.objectStore('trips'),v=>{out=v})}));
+  const tx=(mode,fn)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction(['chunks','trips','casts'],mode);let out;
+    t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error);fn(t.objectStore('chunks'),t.objectStore('trips'),v=>{out=v},t.objectStore('casts'))}));
   return{
     putChunk:c=>tx('readwrite',ch=>{ch.put(c)}),putTrip:t=>tx('readwrite',(ch,tr)=>{tr.put(t)}),
     pending:lim=>tx('readonly',(ch,tr,set)=>{const q=ch.index('sent').getAll(0,lim||1000);q.onsuccess=()=>set(q.result.sort(bySeq))}),
@@ -94,7 +98,9 @@ function idbStore(){let dbp=null;
     stats:()=>tx('readonly',(ch,tr,set)=>{const o={trips:0,chunks:0,pending:0,points:0};set(o);
       tr.getAll().onsuccess=e=>{o.trips=e.target.result.length;o.points=e.target.result.reduce((s,t)=>s+(t.n||0),0)};
       ch.count().onsuccess=e=>{o.chunks=e.target.result};ch.index('sent').count(0).onsuccess=e=>{o.pending=e.target.result}}),
-    clear:()=>tx('readwrite',(ch,tr)=>{ch.clear();tr.clear()})}}
+    putCast:c=>tx('readwrite',(ch,tr,set,cs)=>{cs.put(c)}),delCast:id=>tx('readwrite',(ch,tr,set,cs)=>{cs.delete(id)}),
+    casts:trip=>tx('readonly',(ch,tr,set,cs)=>{const q=trip?cs.index('trip').getAll(trip):cs.getAll();q.onsuccess=()=>set(q.result.sort((a,b)=>a.t-b.t))}),
+    clear:()=>tx('readwrite',(ch,tr,set,cs)=>{ch.clear();tr.clear();cs.clear()})}}
 
 function makeRecorder(store,o){o=o||{};const size=o.chunk||30;let trip=null,buf=[],seq=0,n=0;
   function cut(){if(!trip||!buf.length)return Promise.resolve();const pts=buf;buf=[];
@@ -118,7 +124,13 @@ function makeSync(store,o){let busy=false,sender=o.sender||null,err='';
     finally{busy=false}}
   return{run,setSender(s){sender=s},hasSender:()=>!!sender,lastError:()=>err,busy:()=>busy}}
 
-const api={demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,DT,HOME,_geo:{dist,bearing,move}};
+/* الطرحة: مكان ووقت وعمق آخر قراية. لو آخر قراية من غير عمق بياخد آخر عمق في آخر 10 ثواني، ولو مفيش بتتسجل من غير عمق.
+   الطرحات بتتحفظ على الموبايل بس (مابتدخلش طابور الرفع). */
+function castFrom(ring){const p=ring[ring.length-1];if(!p)return null;let d=p.depth,age=0;
+  if(d==null)for(let i=ring.length-2;i>=0;i--){if(p.t-ring[i].t>10000)break;if(ring[i].depth!=null){d=ring[i].depth;age=p.t-ring[i].t;break}}
+  return{t:p.t,lat:p.lat,lon:p.lon,depth:d,temp:p.temp,depthAge:age}}
+
+const api={demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,DT,HOME,_geo:{dist,bearing,move}};
 Object.defineProperty(api,'rate',{get:()=>rate,set:v=>{rate=Math.max(.1,Number(v)||1)}});
 root.BoatData=api;
 if(!hasDom)return;
@@ -128,19 +140,20 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=s=>document.querySelector(s);
 const online=()=>navigator.onLine!==false;
 let store;try{store=root.indexedDB?idbStore():memStore()}catch(e){store=memStore()}
-const S={src:'demo',status:'off',conn:null,last:null,n:0,msg:'',stats:null,syncMsg:'',storeErr:''};
+const S={src:'demo',status:'off',conn:null,last:null,n:0,msg:'',stats:null,syncMsg:'',storeErr:'',tab:'dev',ring:[],trip:null,casts:[],castMsg:''};
 const rec=makeRecorder(store,{onChunk:()=>{statsSoon();sync.run().then(statsSoon)}});
 const sync=makeSync(store,{online});      /* السيرفر الحقيقي لسه مش متوصل: مفيش sender */
 let staleT=null,statsT=null;
 api.store=store;api.state=S;api.sync=sync;
 
 function connect(){if(S.conn)return;const def=sources[S.src],ok=def&&def.ready();if(!ok||!ok.ok){S.msg=(ok&&ok.why)||'المصدر مش جاهز';paint();return}
-  S.msg='';S.n=0;S.last=null;
+  S.msg='';S.n=0;S.last=null;S.ring=[];S.casts=[];S.castMsg='';
   S.conn=def.open({
     onStatus:s=>{S.status=s;paint()},
-    onPoint:p=>{S.last=p;S.lastAt=Date.now();S.n++;if(S.status!=='on'){S.status='on';paint()}else tiles();rec.add(p).catch(storeFail)},
+    onPoint:p=>{S.last=p;S.lastAt=Date.now();S.n++;S.ring.push(p);if(S.ring.length>8)S.ring.shift();
+      if(S.status!=='on'){S.status='on';paint()}else live();rec.add(p).catch(storeFail)},
     onEnd:()=>{disconnect('الرحلة التجريبية خلصت.')}});
-  rec.start(Object.assign({src:S.src},S.conn.trip)).catch(storeFail);
+  S.trip=S.conn.trip;rec.start(Object.assign({src:S.src},S.conn.trip)).catch(storeFail);
   staleT=setInterval(()=>{if(S.status==='on'&&S.last&&Date.now()-S.lastAt>10000){S.status='lost';paint()}},3000);
   paint()}
 function disconnect(msg){if(S.conn){try{S.conn.close()}catch(e){}S.conn=null}clearInterval(staleT);S.status='off';S.msg=msg||'';
@@ -157,6 +170,30 @@ function tilesHtml(){const p=S.last,t=(k,v,u)=>`<div class="bd-t"><span>${k}</sp
   return `<div class="bd-grid">${t('العمق',p.depth==null?'—':p.depth.toFixed(1),p.depth==null?'مفيش قراية':'متر')}${t('حرارة المية',p.temp.toFixed(1),'درجة')}${t('السرعة',p.sog.toFixed(1),'عقدة')}${t('الاتجاه',p.cog+'°',dirWord(p.cog))}</div>
   <p class="muted bd-pos" dir="ltr">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</p><p class="muted">آخر قراية ${clock(p.t)} · عدد القرايات ${S.n}</p>`}
 function tiles(){const el=$('#bdTiles');if(el)el.innerHTML=tilesHtml()}
+function live(){tiles();const el=$('#bdCap');if(el)el.innerHTML=capLiveHtml()}
+
+/* شاشة الريس (باقة أصحاب المراكب): أرقام كبيرة تتقري في الشمس، وزرار واحد يسجل الطرحة بعمقها */
+function capLiveHtml(){const p=S.last,on=S.status==='on';
+  const big=(k,v,u)=>`<div class="bd-big"><span>${k}</span><b>${v}</b><i>${u}</i></div>`;
+  return `<div class="bd-bigs">${big('العمق',p&&p.depth!=null?p.depth.toFixed(1):'—',p&&p.depth==null?'مفيش قراية دلوقتي':'متر')}${big('حرارة المية',p?p.temp.toFixed(1):'—','درجة')}</div>
+  <button class="btn bd-cast" data-bd="cast"${on&&p?'':' disabled'}>سجّل طرحة هنا</button>
+  ${on?'':'<p class="muted">الزرار بيشتغل لما الجهاز يكون متصل.</p>'}`}
+function capHtml(){const st=ST[S.status],n=S.casts.length,last=S.casts[n-1];
+  return `<div class="card"><h2>شاشة الريس <span class="chip">باقة أصحاب المراكب</span></h2>
+    <div class="bd-st"><u style="background:${st[1]}"></u><span>${st[0]}</span>${S.conn?'':' <button class="btn bd-mini" data-bd="on">اتصل</button>'}</div>
+    <div id="bdCap">${capLiveHtml()}</div>
+    ${S.castMsg?`<p class="bd-ok" role="status">${esc(S.castMsg)}</p>`:''}</div>
+  <div class="card"><h2>طرحات الرحلة دي (${n})</h2>
+    ${n?`<ol class="bd-casts">${S.casts.map((c,i)=>`<li><b>طرحة ${i+1}</b> · ${clock(c.t)} · ${c.depth==null?'من غير عمق':c.depth.toFixed(1)+' متر'}</li>`).join('')}</ol>
+      <div class="rowbtns"><button class="btn bd-2" data-bd="uncast">امسح آخر طرحة</button></div>`:'<p class="muted">لسه مفيش طرحات. لما ترمي، اضغط «سجّل طرحة هنا».</p>'}
+    <p class="muted">الطرحات بتتحفظ على الموبايل ده بس، ومحدش بيشوفها غيرك وغير صاحب المركب.</p></div>`}
+function addCast(){const c=castFrom(S.ring);if(!c||!S.trip||S.status!=='on')return;
+  const cast=Object.assign({id:S.trip.id+':c'+c.t,trip:S.trip.id,demo:S.trip.demo?1:0},c);
+  if(S.casts.some(x=>x.id===cast.id))return;S.casts.push(cast);
+  S.castMsg='طرحة '+S.casts.length+' اتسجلت'+(cast.depth==null?' من غير عمق (الجهاز مابعتش عمق).':' على عمق '+cast.depth.toFixed(1)+' متر.');
+  if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+  store.putCast(cast).catch(storeFail);paint()}
+function undoCast(){const c=S.casts.pop();if(!c)return;S.castMsg='طرحة '+(S.casts.length+1)+' اتمسحت.';store.delCast(c.id).catch(storeFail);paint()}
 function storeHtml(){const s=S.stats;
   return `<h2>التخزين والرفع</h2>
   ${S.storeErr?`<p class="bd-err">${esc(S.storeErr)}</p>`:''}
@@ -166,12 +203,19 @@ function storeHtml(){const s=S.stats;
   ${S.syncMsg?`<p><b>${esc(S.syncMsg)}</b></p>`:''}
   <div class="rowbtns"><button class="btn" data-bd="trysync">جرّب الرفع (وهمي)</button><button class="btn bd-2" data-bd="clear">امسح البيانات التجريبية</button></div>`}
 function storeCard(){const el=$('#bdStore');if(el)el.innerHTML=storeHtml()}
+const TABS=[['dev','الجهاز'],['cap','الريس']];
 function html(){const st=ST[S.status],on=!!S.conn;
-  return `<style>.bd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.bd-t{background:var(--soft);border-radius:14px;padding:12px 14px}.bd-t span,.bd-t i{display:block;font-size:13px;font-style:normal;color:var(--muted)}.bd-t b{display:block;font-size:28px;line-height:1.3;direction:ltr;text-align:right}
+  return `<style>.bd-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px}.bd-tabs button{flex:1 0 auto;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-tabs button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+  .bd-bigs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}.bd-big{background:var(--soft);border-radius:16px;padding:12px 14px;text-align:center}.bd-big span,.bd-big i{display:block;font-size:15px;font-style:normal;color:var(--muted);font-weight:700}.bd-big b{display:block;font-size:54px;line-height:1.15;direction:ltr}
+  .bd-cast{width:100%;min-height:76px;font-size:24px;border-radius:18px}.bd-cast[disabled]{opacity:.45}.bd-mini{min-height:36px;padding:0 14px;margin-inline-start:auto}.bd-ok{color:#1f9d55;font-weight:800;font-size:17px}.bd-casts{margin:6px 0 10px;padding-inline-start:22px;line-height:1.9}
+`+`.bd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.bd-t{background:var(--soft);border-radius:14px;padding:12px 14px}.bd-t span,.bd-t i{display:block;font-size:13px;font-style:normal;color:var(--muted)}.bd-t b{display:block;font-size:28px;line-height:1.3;direction:ltr;text-align:right}
   .bd-st{display:flex;align-items:center;gap:8px;font-weight:800;margin:8px 0}.bd-st u{width:12px;height:12px;border-radius:50%;display:inline-block}.bd-src{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.bd-src button{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-src button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
   .bd-2{background:var(--soft);color:inherit}.bd-err{color:#c0392b;font-weight:700}.bd-pos{margin-top:10px}.bd-sel{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 12px;margin-bottom:10px;font:inherit}</style>
   <div class="card"><h2>بيانات المركب <span class="chip">تجربة</span></h2><p class="muted">الشاشة دي لسه بتتبني. كل الأرقام هنا تجريبية ومش جاية من جهاز حقيقي.</p></div>
-  <div class="card"><h2>ربط الجهاز</h2>
+  <div class="bd-tabs" role="group" aria-label="أقسام بيانات المركب">${TABS.map(x=>`<button data-bd="tab" data-v="${x[0]}" aria-pressed="${S.tab===x[0]}">${x[1]}</button>`).join('')}</div>
+  ${S.tab==='cap'?capHtml():devHtml()}`}
+function devHtml(){const st=ST[S.status],on=!!S.conn;
+  return `<div class="card"><h2>ربط الجهاز</h2>
     <div class="bd-st"><u style="background:${st[1]}"></u><span>${st[0]}${on&&S.src==='demo'?' (تجريبي)':''}</span></div>
     ${S.msg?`<p class="muted">${esc(S.msg)}</p>`:''}
     <div class="bd-src" role="group" aria-label="مصدر القرايات">${Object.keys(sources).map(k=>`<button data-bd="src" data-v="${k}" aria-pressed="${S.src===k}"${on?' disabled':''}>${esc(sources[k].label)}${sources[k].ready().ok?'':' (لسه)'}</button>`).join('')}</div>
@@ -186,12 +230,15 @@ api.connect=connect;api.disconnect=disconnect;
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-bd]');if(!a||!$('#bdRoot'))return;const act=a.dataset.bd;
   if(act==='on')connect();
   else if(act==='off')disconnect();
+  else if(act==='tab'){S.tab=a.dataset.v;paint()}
+  else if(act==='cast')addCast();
+  else if(act==='uncast')undoCast();
   else if(act==='src'){if(!S.conn){S.src=a.dataset.v;const k=sources[S.src].ready();S.msg=k.ok?'':k.why;paint()}}
   else if(act==='trysync'){const fake=c=>new Promise((res,rej)=>setTimeout(()=>online()?res():rej(new Error('offline')),30));fake.demo=true;
     sync.setSender(fake);S.syncMsg='بيجرب…';storeCard();
     sync.run().then(r=>{sync.setSender(null);S.syncMsg=r.res==='ok'?(r.n?'الطابور اشتغل: '+r.n+' حزمة اتعلّمت إنها اترفعت (وهمي).':'مفيش حاجة مستنية.'):r.res==='offline'?'مفيش نت. الحزم فضلت مستنية.':r.res==='busy'?'الطابور شغال دلوقتي.':'حصل خطأ والحزم فضلت مستنية.';statsSoon()})}
   else if(act==='clear'){if(S.conn){S.syncMsg='افصل الأول وبعدين امسح.';storeCard();return}
-    if(confirm('تمسح كل القرايات التجريبية المحفوظة على الموبايل ده؟'))store.clear().then(()=>{S.syncMsg='اتمسحت.';S.last=null;S.n=0;statsSoon();paint()}).catch(storeFail)}
+    if(confirm('تمسح كل القرايات التجريبية المحفوظة على الموبايل ده؟'))store.clear().then(()=>{S.syncMsg='اتمسحت.';S.last=null;S.n=0;S.casts=[];S.castMsg='';statsSoon();paint()}).catch(storeFail)}
 });
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='bdSeed'&&!S.conn)demoSeed=Number(e.target.value)||1});
 window.addEventListener('online',()=>{sync.run().then(statsSoon);storeCard()});
