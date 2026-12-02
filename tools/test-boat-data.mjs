@@ -72,4 +72,11 @@ await t('الجزء 6: ملخص الرحلة القديمة: وقفتين، وم
 await t('الجزء 6: قفزة غلط في الموقع مابتزودش المسافة',()=>{
   const p=(i,lat)=>[i*2000,lat,33.9,10,24,.5,0],a=[p(0,27.2),p(1,27.20001),p(2,27.20002)],b=[p(0,27.2),p(1,27.25),p(2,27.20002)];
   const ka=B.tripSummary(a).km,kb=B.tripSummary(b).km;assert.ok(Math.abs(ka-kb)<.01,ka+' '+kb)});
+await t('الجزء 7: صاحب المركب: المجموع والأماكن المتكررة',()=>{
+  const sums=[1,2,3,1].map(n=>B.tripSummary(B.demoTrip(n).points.map(p=>[p.t,p.lat,p.lon,p.depth,p.temp,p.sog,p.cog])));
+  const o=B.ownerStats(sums.concat([null]));assert.equal(o.trips,4);
+  assert.ok(Math.abs(o.km-sums.reduce((a,x)=>a+x.km,0))<1e-9);assert.ok(o.moving>0&&o.moving<o.sea);
+  assert.equal(o.zones.reduce((a,z)=>a+z.visits,0),8,'كل الوقفات');assert.ok(o.zones[0].visits>=2,'الرحلة المتكررة ماتجمعتش');
+  for(let i=1;i<o.zones.length;i++)assert.ok(o.zones[i-1].mins>=o.zones[i].mins);
+  assert.deepEqual(B.ownerStats([]),{trips:0,km:0,sea:0,moving:0,zones:[]})});
 console.log(ok+' اختبارات عدّت');

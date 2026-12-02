@@ -7,6 +7,7 @@ globalThis.window=globalThis;window.addEventListener=(k,f)=>{(ev['w:'+k]=ev['w:'
 globalThis.document={hidden:false,querySelector:s=>s[0]==='#'&&els[s.slice(1)]||null,addEventListener:(k,f)=>{(ev[k]=ev[k]||[]).push(f)}};
 let net=true;Object.defineProperty(globalThis,'navigator',{value:{get onLine(){return net}},configurable:true});
 globalThis.confirm=()=>true;
+const ls={};globalThis.localStorage={getItem:k=>k in ls?ls[k]:null,setItem:(k,v)=>{ls[k]=String(v)}};
 vm.runInThisContext(fs.readFileSync(new URL('../boat-data.js',import.meta.url),'utf8'));
 const B=globalThis.BoatData,wait=ms=>new Promise(r=>setTimeout(r,ms));
 const click=(act,v)=>ev.click.forEach(f=>f({target:{closest:()=>({dataset:{bd:act,v}})}}));
@@ -56,5 +57,14 @@ await t('الجزء 6: الرحلات القديمة: قايمة، ورحلة ت
   await B.openTrip(tr.id);h=els.bdRoot.innerHTML;
   for(const w of ['رجوع للرحلات','المدة','المسافة','أعمق نقطة','<svg','<polyline','كان صايد فين (2)','الطرحات (4)'])assert.ok(h.includes(w),'ناقص: '+w);
   assert.ok(!/undefined|NaN|\[object/.test(h));click('tripback');assert.ok(els.bdRoot.innerHTML.includes('رحلاتي القديمة'));click('tab','dev')});
+await t('الجزء 7: صاحب المركب: المكان مقفول لحد ما يوافق، والمجموع والأماكن',async()=>{
+  click('tab','owner');for(let i=0;i<50&&!B.state.own;i++)await wait(50);let h=els.bdRoot.innerHTML;
+  for(const w of ['مكان المركب دلوقتي','باقة أصحاب المراكب','المكان مقفول','وقت الاستغاثة','شغل المركب','الرحلات','في البحر','وهو ماشي','الأماكن اللي المركب بيقف فيها','مش حدود مناطق رسمية'])assert.ok(h.includes(w),'ناقص: '+w);
+  assert.ok(!h.includes('آخر مكان'));
+  click('on');await wait(800);assert.ok(!els.bdRoot.innerHTML.includes('آخر مكان'),'المكان ظهر من غير موافقة');
+  ev.change.forEach(fn=>fn({target:{id:'bdShare',checked:true}}));assert.equal(ls['fishbook-boat-share'],'1');
+  el('bdOwnLoc');await wait(100);assert.ok(els.bdOwnLoc.innerHTML.includes('آخر مكان'),'المكان ماظهرش بعد الموافقة');
+  ev.change.forEach(fn=>fn({target:{id:'bdShare',checked:false}}));h=els.bdRoot.innerHTML;assert.ok(h.includes('المكان مقفول')&&!h.includes('آخر مكان'));
+  assert.ok(!/undefined|NaN|\[object/.test(h));click('off');await wait(300);click('tab','dev')});
 await t('المسح بيفضّي المحفوظ',async()=>{click('clear');await wait(300);const s=await B.store.stats();assert.equal(s.points,0);assert.equal(s.trips,0)});
 console.log(ok+' اختبارات عدّت');process.exit(0);

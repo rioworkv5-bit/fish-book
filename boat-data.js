@@ -134,18 +134,28 @@ function castFrom(ring){const p=ring[ring.length-1];if(!p)return null;let d=p.de
    وأقصى عمق بياخد 98% من القرايات عشان قفزات العمق الغلط ماتبوظوش (التنضيف الحقيقي في الجزء 13).
    الوقفة: سرعة أقل من 1.2 عقدة لمدة 5 دقايق أو أكتر، ومداها من 10% لـ90% من أعماقها. */
 const pct=(a,q)=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.max(0,Math.round(q*(b.length-1))))]};
-function tripSummary(pts){const k=[];let tot=0;
+function tripSummary(pts){const k=[];let tot=0,mv=0;
   for(const p of pts){const q={t:p[0],lat:p[1],lon:p[2],depth:p[3],sog:p[5]};if(q.lat==null||q.lon==null)continue;
-    const l=k[k.length-1];if(l){const d=dist(l,q),s=(q.t-l.t)/1000;if(s<=0||d/s>25)continue;tot+=d}k.push(q)}
+    const l=k[k.length-1];if(l){const d=dist(l,q),s=(q.t-l.t)/1000;if(s<=0||d/s>25)continue;tot+=d;if(q.sog!=null&&q.sog>=1.2)mv+=q.t-l.t}k.push(q)}
   if(!k.length)return null;
   const deps=k.map(q=>q.depth).filter(d=>d!=null),stops=[];let run=[];
   const close=()=>{if(run.length&&run[run.length-1].t-run[0].t>=300000){const d=run.map(q=>q.depth).filter(x=>x!=null);
       stops.push({t0:run[0].t,t1:run[run.length-1].t,lat:run.reduce((s,q)=>s+q.lat,0)/run.length,lon:run.reduce((s,q)=>s+q.lon,0)/run.length,dLo:pct(d,.1),dHi:pct(d,.9)})}run=[]};
   for(const q of k){if(q.sog!=null&&q.sog<1.2)run.push(q);else close()}close();
   const step=Math.max(1,Math.ceil(k.length/400)),track=k.filter((q,i)=>i%step===0||i===k.length-1).map(q=>[q.lat,q.lon]);
-  return{t0:k[0].t,t1:k[k.length-1].t,dur:k[k.length-1].t-k[0].t,km:tot/1000,maxDepth:pct(deps,.98),stops,track}}
+  return{t0:k[0].t,t1:k[k.length-1].t,dur:k[k.length-1].t-k[0].t,km:tot/1000,moveMs:mv,maxDepth:pct(deps,.98),stops,track}}
 
-const api={demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,DT,HOME,_geo:{dist,bearing,move}};
+/* صاحب المركب: مجموع الرحلات (العدد، المسافة، ساعات البحر، ساعات الحركة) والأماكن اللي المركب بيقف فيها كتير.
+   المكان هنا مجرد تجميع للوقفات اللي قريبة من بعض (1.5 كم)، مش حدود مناطق رسمية ولا أسماء. */
+function ownerStats(sums){const o={trips:0,km:0,sea:0,moving:0,zones:[]};
+  for(const sm of sums){if(!sm)continue;o.trips++;o.km+=sm.km;o.sea+=sm.dur;o.moving+=sm.moveMs||0;
+    for(const x of sm.stops){const mins=(x.t1-x.t0)/60000;let z=o.zones.find(z=>dist(z,x)<1500);
+      if(!z){z={lat:x.lat,lon:x.lon,visits:0,mins:0,dLo:x.dLo,dHi:x.dHi};o.zones.push(z)}
+      const w=z.mins/(z.mins+mins);z.lat=z.lat*w+x.lat*(1-w);z.lon=z.lon*w+x.lon*(1-w);z.visits++;z.mins+=mins;
+      if(x.dLo!=null)z.dLo=z.dLo==null?x.dLo:Math.min(z.dLo,x.dLo);if(x.dHi!=null)z.dHi=z.dHi==null?x.dHi:Math.max(z.dHi,x.dHi)}}
+  o.zones.sort((a,b)=>b.mins-a.mins);return o}
+
+const api={demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,ownerStats,DT,HOME,_geo:{dist,bearing,move}};
 Object.defineProperty(api,'rate',{get:()=>rate,set:v=>{rate=Math.max(.1,Number(v)||1)}});
 root.BoatData=api;
 if(!hasDom)return;
@@ -185,7 +195,7 @@ function tilesHtml(){const p=S.last,t=(k,v,u)=>`<div class="bd-t"><span>${k}</sp
   return `<div class="bd-grid">${t('العمق',p.depth==null?'—':p.depth.toFixed(1),p.depth==null?'مفيش قراية':'متر')}${t('حرارة المية',p.temp.toFixed(1),'درجة')}${t('السرعة',p.sog.toFixed(1),'عقدة')}${t('الاتجاه',p.cog+'°',dirWord(p.cog))}</div>
   <p class="muted bd-pos" dir="ltr">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</p><p class="muted">آخر قراية ${clock(p.t)} · عدد القرايات ${S.n}</p>`}
 function tiles(){const el=$('#bdTiles');if(el)el.innerHTML=tilesHtml()}
-function live(){tiles();const el=$('#bdCap');if(el)el.innerHTML=capLiveHtml()}
+function live(){tiles();const ol=$('#bdOwnLoc');if(ol)ol.innerHTML=ownLocHtml();const el=$('#bdCap');if(el)el.innerHTML=capLiveHtml()}
 
 /* شاشة الريس (باقة أصحاب المراكب): أرقام كبيرة تتقري في الشمس، وزرار واحد يسجل الطرحة بعمقها */
 function capLiveHtml(){const p=S.last,on=S.status==='on';
@@ -262,19 +272,47 @@ async function addDemoFull(){if(S.conn||S.busy)return;S.busy=1;paint();
   catch(e){storeFail(e)}S.busy=0;statsSoon();await loadTrips();paint()}
 api.addDemoFull=addDemoFull;api.openTrip=openTrip;
 
-const TABS=[['dev','الجهاز'],['cap','الريس'],['trips','الرحلات']];
+/* قسم صاحب المركب (باقة أصحاب المراكب). مشاركة المكان اللايف مقفولة من الأول، ومابتتفتحش غير بموافقته.
+   الموافقة محفوظة على الموبايل ده بس لحد ما السيرفر يتوصل. */
+const lsG=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
+const lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const sumCache=new Map();
+function tripSum(t){const key=t.id+':'+t.n;if(sumCache.has(key))return Promise.resolve(sumCache.get(key));
+  return store.chunks(t.id).then(ch=>{const sm=tripSummary([].concat(...ch.map(c=>c.pts)));sumCache.set(key,sm);return sm})}
+function loadOwner(){S.own=null;return store.trips().then(T=>{S.trips=T;return Promise.all(T.map(tripSum))}).then(sums=>{S.own=ownerStats(sums);if(S.tab==='owner')paint()}).catch(storeFail)}
+const hrs=ms=>{const h=ms/3600000;return h<1?fmtDur(ms):(Math.round(h*10)/10)+' ساعة'};
+const shareOn=()=>lsG('fishbook-boat-share','0')==='1';
+function ownLocHtml(){const p=S.last;
+  return shareOn()?(p&&S.conn?`<p>آخر مكان: <b dir="ltr">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</b><br><span class="muted">${clock(p.t)} · ${p.sog<1.2?'واقف أو بينجرف':'ماشي '+p.sog.toFixed(1)+' عقدة'}</span></p>`:'<p class="muted">المركب مش متصل دلوقتي، فمفيش مكان لايف.</p>')
+      :'<p class="muted">المكان مقفول. محدش بيشوف مكان المركب وهو في البحر لحد ما توافق.</p>'}
+function ownerHtml(){const o=S.own;
+  return `<div class="card"><h2>مكان المركب دلوقتي <span class="chip">باقة أصحاب المراكب</span></h2>
+    <label class="bd-sw"><input type="checkbox" id="bdShare"${shareOn()?' checked':''}> <span>أوافق إن مكان المركب اللايف يظهر لي في التطبيق</span></label>
+    <div id="bdOwnLoc">${ownLocHtml()}</div>
+    <p class="muted">وقت الاستغاثة بس المكان بيتبعت للإنقاذ حتى لو مقفول. الموافقة دي محفوظة على الموبايل ده بس لحد دلوقتي.</p></div>
+  <div class="card"><h2>شغل المركب</h2>
+    ${o==null?'<p class="muted">بيحسب…</p>':o.trips?`<div class="bd-grid">
+      <div class="bd-t"><span>الرحلات</span><b>${o.trips}</b><i>رحلة</i></div><div class="bd-t"><span>المسافة</span><b>${o.km.toFixed(1)}</b><i>كيلو</i></div>
+      <div class="bd-t"><span>في البحر</span><b>${(o.sea/3600000).toFixed(1)}</b><i>ساعة</i></div><div class="bd-t"><span>وهو ماشي</span><b>${(o.moving/3600000).toFixed(1)}</b><i>ساعة</i></div></div>
+      <p class="muted">«وهو ماشي» يعني أسرع من عقدة وشوية. ده تقريب لساعات تشغيل الموتور، مش عداد الموتور نفسه.</p>`:'<p class="muted">لسه مفيش رحلات محفوظة على الموبايل ده.</p>'}</div>
+  ${o&&o.trips?`<div class="card"><h2>الأماكن اللي المركب بيقف فيها</h2>
+    ${o.zones.length?`<ol class="bd-casts">${o.zones.slice(0,8).map(z=>`<li><b>${z.visits===1?'مرة واحدة':cnt(z.visits,'مرة','مرتين','مرات','مرة')}</b> · ${hrs(z.mins*60000)} · عمق ${z.dLo==null?'مش معروف':fmtM(z.dLo)+' لـ'+fmtM(z.dHi)+' متر'}<br><span class="muted" dir="ltr">${z.lat.toFixed(4)}, ${z.lon.toFixed(4)}</span></li>`).join('')}</ol>`:'<p class="muted">مفيش وقفات لسه.</p>'}
+    <p class="muted">دي وقفات قريبة من بعض متجمعة مع بعض، مش حدود مناطق رسمية. الأماكن دي لصاحب المركب والريس بس.</p></div>`:''}`}
+
+const TABS=[['dev','الجهاز'],['cap','الريس'],['trips','الرحلات'],['owner','صاحب المركب']];
 function html(){const st=ST[S.status],on=!!S.conn;
   return `<style>.bd-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px}.bd-tabs button{flex:1 0 auto;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-tabs button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
   .bd-bigs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}.bd-big{background:var(--soft);border-radius:16px;padding:12px 14px;text-align:center}.bd-big span,.bd-big i{display:block;font-size:15px;font-style:normal;color:var(--muted);font-weight:700}.bd-big b{display:block;font-size:54px;line-height:1.15;direction:ltr}
   .bd-cast{width:100%;min-height:76px;font-size:24px;border-radius:18px}.bd-cast[disabled]{opacity:.45}.bd-mini{min-height:36px;padding:0 14px;margin-inline-start:auto}.bd-ok{color:#1f9d55;font-weight:800;font-size:17px}.bd-casts{margin:6px 0 10px;padding-inline-start:22px;line-height:1.9}
   .bd-list{display:grid;gap:8px;margin:8px 0}.bd-list button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:start;font:inherit}.bd-list span{color:var(--muted);font-size:14px}
   .bd-map{width:100%;height:auto;background:var(--soft);border-radius:14px;margin-top:8px}.bd-key{font-size:13px;margin-top:6px}
+  .bd-sw{display:flex;flex-direction:row;gap:10px;align-items:flex-start;font-size:16px;font-weight:700;margin:10px 0;line-height:1.5}.bd-sw input{width:22px;height:22px;min-height:0;padding:0;flex:none;margin:3px 0 0}
 `+`.bd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.bd-t{background:var(--soft);border-radius:14px;padding:12px 14px}.bd-t span,.bd-t i{display:block;font-size:13px;font-style:normal;color:var(--muted)}.bd-t b{display:block;font-size:28px;line-height:1.3;direction:ltr;text-align:right}
   .bd-st{display:flex;align-items:center;gap:8px;font-weight:800;margin:8px 0}.bd-st u{width:12px;height:12px;border-radius:50%;display:inline-block}.bd-src{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.bd-src button{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-src button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
   .bd-2{background:var(--soft);color:inherit}.bd-err{color:#c0392b;font-weight:700}.bd-pos{margin-top:10px}.bd-sel{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 12px;margin-bottom:10px;font:inherit}</style>
   <div class="card"><h2>بيانات المركب <span class="chip">تجربة</span></h2><p class="muted">الشاشة دي لسه بتتبني. كل الأرقام هنا تجريبية ومش جاية من جهاز حقيقي.</p></div>
   <div class="bd-tabs" role="group" aria-label="أقسام بيانات المركب">${TABS.map(x=>`<button data-bd="tab" data-v="${x[0]}" aria-pressed="${S.tab===x[0]}">${x[1]}</button>`).join('')}</div>
-  ${S.tab==='cap'?capHtml():S.tab==='trips'?tripsHtml():devHtml()}`}
+  ${S.tab==='cap'?capHtml():S.tab==='trips'?tripsHtml():S.tab==='owner'?ownerHtml():devHtml()}`}
 function devHtml(){const st=ST[S.status],on=!!S.conn;
   return `<div class="card"><h2>ربط الجهاز</h2>
     <div class="bd-st"><u style="background:${st[1]}"></u><span>${st[0]}${on&&S.src==='demo'?' (تجريبي)':''}</span></div>
@@ -291,7 +329,7 @@ api.connect=connect;api.disconnect=disconnect;
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-bd]');if(!a||!$('#bdRoot'))return;const act=a.dataset.bd;
   if(act==='on')connect();
   else if(act==='off')disconnect();
-  else if(act==='tab'){S.tab=a.dataset.v;S.open=null;if(S.tab==='trips')loadTrips();paint()}
+  else if(act==='tab'){S.tab=a.dataset.v;S.open=null;if(S.tab==='trips')loadTrips();if(S.tab==='owner')loadOwner();paint()}
   else if(act==='trip')openTrip(a.dataset.v);
   else if(act==='tripback'){S.open=null;paint()}
   else if(act==='demofull')addDemoFull();
@@ -302,9 +340,10 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
     sync.setSender(fake);S.syncMsg='بيجرب…';storeCard();
     sync.run().then(r=>{sync.setSender(null);S.syncMsg=r.res==='ok'?(r.n?'الطابور اشتغل: '+r.n+' حزمة اتعلّمت إنها اترفعت (وهمي).':'مفيش حاجة مستنية.'):r.res==='offline'?'مفيش نت. الحزم فضلت مستنية.':r.res==='busy'?'الطابور شغال دلوقتي.':'حصل خطأ والحزم فضلت مستنية.';statsSoon()})}
   else if(act==='clear'){if(S.conn){S.syncMsg='افصل الأول وبعدين امسح.';storeCard();return}
-    if(confirm('تمسح كل القرايات التجريبية المحفوظة على الموبايل ده؟'))store.clear().then(()=>{S.syncMsg='اتمسحت.';S.last=null;S.n=0;S.casts=[];S.castMsg='';S.trips=null;S.open=null;statsSoon();paint()}).catch(storeFail)}
+    if(confirm('تمسح كل القرايات التجريبية المحفوظة على الموبايل ده؟'))store.clear().then(()=>{S.syncMsg='اتمسحت.';S.last=null;S.n=0;S.casts=[];S.castMsg='';S.trips=null;S.open=null;S.own=null;sumCache.clear();statsSoon();paint()}).catch(storeFail)}
 });
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='bdSeed'&&!S.conn)demoSeed=Number(e.target.value)||1});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='bdSeed'&&!S.conn)demoSeed=Number(e.target.value)||1;
+  if(e.target&&e.target.id==='bdShare'){lsS('fishbook-boat-share',e.target.checked?'1':'0');paint()}});
 window.addEventListener('online',()=>{sync.run().then(statsSoon);storeCard()});
 window.addEventListener('offline',storeCard);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec.active())rec.flush().catch(()=>{})});
