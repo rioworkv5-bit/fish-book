@@ -106,7 +106,7 @@
 
   window.pricesView = function () {
     const s = statusHtml();
-    const head = `<div class="sec"><div class="prh"><h2>أسعار سمك البحر النهارده</h2>${P.st === 'ok' && P.day ? '<button class="btn ghost sm" data-act="prshare">ابعتها واتساب</button>' : ''}</div>`;
+    const head = `<div class="sec"><div class="prh"><h2>أسعار سمك البحر النهارده${window.hq?window.hq('whole'):''}</h2>${P.st === 'ok' && P.day ? '<button class="btn ghost sm" data-act="prshare">ابعتها واتساب</button>' : ''}</div>`;
     if (s) return head + s + '</div>';
     const all = P.cur.map(shown).filter(f => !f.hide);
     const list = P.grp === 'all' ? all : all.filter(f => f.grp === P.grp);

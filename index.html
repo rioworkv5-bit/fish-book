@@ -63,6 +63,9 @@ h2{font-size:17px;font-weight:800;margin:0;text-wrap:balance}
 .muted{color:var(--muted);font-size:13px}
 .tbl{padding:6px 0}
 .row{display:grid;grid-template-columns:48px 1fr 60px 56px;align-items:center;gap:10px;padding:7px 18px}
+.tbl.p5 .row{grid-template-columns:42px 1fr 44px 54px 44px;gap:7px}
+.row .pr{font-size:13px;white-space:nowrap}.row .pr small{display:block;font-size:15px;line-height:1;font-weight:800;color:var(--muted)}
+.prs{padding:10px 18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
 .row.h{font-size:12px;font-weight:700;color:var(--muted);padding-bottom:4px}
 .row>span{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 /* جدول الساعات: لون الرياح بيبدأ من ناحية الوقت ويفتح لحد الأبيض. تحت كل صف شريط بطول سرعة الرياح، والجزء الفاتح منه هبّات */
@@ -553,6 +556,38 @@ html[dir=ltr] .fchip::first-letter{text-transform:uppercase}
 html[dir=ltr] .mcalh .btn{transform:scaleX(-1)}
 html[dir=ltr] svg[style*="scaleX(-1)"]{transform:none!important}
 html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 48%)}
+/* فهم التطبيق من أول مرة (وضع التجربة): الجولة، علامة ؟، ابدأ صح، الأمثلة، ياسر يشرح */
+.hq{display:inline-grid;place-items:center;width:22px;height:22px;min-height:0;padding:0;margin-inline-start:6px;border-radius:50%;border:1.5px solid var(--accent);background:var(--card);color:var(--accent);font:800 13px/1 var(--font);vertical-align:middle;cursor:pointer;flex:none}
+.notif .hq{border-color:rgba(255,255,255,.7);background:transparent;color:#fff}
+.hlp{margin:0 0 8px;line-height:1.8}
+.xpl{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--soft);color:var(--accent);font:700 13px var(--font);cursor:pointer}
+.xplw{margin:12px 20px 0;display:flex;justify-content:flex-start}
+.xpll{margin:4px 0 10px;padding-inline-start:20px;line-height:1.8}.xpll li{margin-bottom:4px}
+.card.start{display:flex;flex-direction:column;gap:8px}.card.start .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.card.start h2{margin:0}
+.card.start.done{background:var(--soft);border-color:var(--teal)}
+.stbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.stbar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.strow{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.strow b{display:block;font-size:15px}.strow .muted{font-size:12px}
+.strow.ok b{text-decoration:line-through;text-decoration-color:var(--teal);opacity:.75}
+.stc{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;font-weight:800;color:#fff}
+.strow.ok .stc{background:var(--accent);border-color:var(--accent)}
+.lnk{background:none;border:0;padding:4px 0;min-height:0;color:var(--accent);font:700 13px var(--font);text-decoration:underline;cursor:pointer;align-self:flex-start}
+.areas{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.trip.ex{border:1.5px dashed var(--teal);background:var(--soft);opacity:.9}
+.chip.exc{background:var(--teal);color:#fff;font-weight:800;align-self:flex-start}
+.exm{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--muted)}
+.flash{animation:flash 1.6s ease-in-out 1}
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 transparent}30%,70%{box-shadow:0 0 0 4px var(--teal)}}
+#tour{position:fixed;inset:0;z-index:9000}
+#tour .tdim{position:fixed;background:rgba(6,18,30,.68)}
+#tour .thole{position:fixed;border-radius:18px;outline:3px solid var(--teal);outline-offset:0;box-shadow:0 0 0 6px rgba(34,184,196,.25);transition:left .3s,top .3s,width .3s,height .3s;pointer-events:none}
+#tour .tbub{position:fixed;background:var(--card);color:var(--ink);border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);border-top:4px solid var(--teal);transition:top .3s,left .3s}
+#tour .tbub p{margin:4px 0 10px;font-weight:700;line-height:1.7}
+#tour .tcnt{font-size:12px;color:var(--muted);font-weight:700}
+#tour .rowbtns{flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){#tour .thole,#tour .tbub{transition:none}}
+.plb[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.flash{animation:none;outline:3px solid var(--teal)}}
 </style>
 </head>
 <body>
@@ -868,7 +903,7 @@ function tideCard(d){
   const dots=ev.filter(e=>e.t+SLACK_LAG<t1).map(e=>`<circle cx="${X(e.t+SLACK_LAG).toFixed(1)}" cy="${Y(e.t+SLACK_LAG).toFixed(1)}" r="5" fill="#0B2A3F" stroke="#fff" stroke-width="2"><title>توقيفة ${tm(e.t+SLACK_LAG)}</title></circle>`).join('');
   const ticks=[[0,'12 ص'],[6,'6 ص'],[12,'12 م'],[18,'6 م'],[24,'12 ص']].map(x=>`<text x="${enOn?x[0]/24*W:W-x[0]/24*W}" y="94" font-size="10" fill="#44566A" text-anchor="${x[0]===0?(enOn?'start':'end'):x[0]===24?(enOn?'end':'start'):'middle'}" direction="${enOn?'ltr':'rtl'}">${x[1]}</text>`).join('');
   const now=Date.now(),nowLine=(now>=t0&&now<t1)?`<line x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="4" y2="80" stroke="#B84E0A" stroke-width="2"/><text x="${X(now).toFixed(1)}" y="3" font-size="10" font-weight="700" fill="#0B2A3F" text-anchor="middle" dominant-baseline="hanging" dx="${X(now)<30?16:X(now)>290?-16:0}">دلوقتي</text>`:'';
-  return `<div class="card tide"><h2>المد والجزر وأوقات التوقيفة</h2>
+  return `<div class="card tide"><h2>المد والجزر وأوقات التوقيفة${hq('slack')}</h2>
   <svg viewBox="0 0 ${W} 98" role="img" aria-label="منحنى المد والجزر على مدار اليوم"><line x1="0" x2="${W}" y1="80" y2="80" stroke="#DFE7EC"/><line x1="0" x2="${W}" y1="42" y2="42" stroke="#DFE7EC" stroke-dasharray="3 4"/><path d="${path}" fill="none" stroke="#2F7FB5" stroke-width="2" stroke-linejoin="round"/>${dots}${nowLine}${ticks}</svg>
   <div class="muted">النقط على المنحنى هي أوقات التوقيفة.</div>
   ${ev.map(e=>`<div class="trow"><span>${e.high?'أعلى مد':'أقل جزر'} <b>${tm(e.t)}</b>${real?` <span style="white-space:nowrap"><span class="muted" dir="ltr">${e.h>0?'+':''}${Math.round(e.h*100)}</span><span class="muted"> سم</span></span>`:''}</span><span>التوقيفة حوالي <b>${tm(e.t+SLACK_LAG)}</b></span></div>`).join('')}
@@ -1181,7 +1216,7 @@ function logView(){
     <div class="trip"><strong>أرقامي القياسية</strong><span>${Object.keys(rec).sort((a,b)=>rec[b]-rec[a]).map(k=>'<span class="chip">'+esc(k)+' '+rec[k]+' كجم</span>').join(' ')}</span></div>`}
   const nowT=new Date(),hhmm=String(nowT.getHours()).padStart(2,'0')+':'+String(nowT.getMinutes()).padStart(2,'0');
   const bks=myBk();
-  return `<div class="sec"><h2>سجل صيدي</h2>${ins}</div>${labs()?lastYearHtml()+diaryHtml():''}
+  return `${labs()?`<div class="xplw">${explainBtn('log')}</div>`:''}<div class="sec"><h2>سجل صيدي</h2>${ins}</div>${labs()?lastYearHtml()+diaryHtml():''}
   <div class="card"><form id="logForm" novalidate><h2>سجّل صيدة</h2>
     <label for="lImg">صوّر السمكة أو اختار صورة<input id="lImg" type="file" accept="image/*" style="padding:10px 12px"></label>
     <div class="muted" id="lAi" aria-live="polite">من الصورة التطبيق بيحدد النوع واليوم والساعة، وإنت تراجعهم.</div>
@@ -1198,7 +1233,7 @@ function logView(){
     <button class="btn" type="submit">سجّل</button></form></div>
   <div class="sec"><h2>صيداتي (${n})</h2>${n?logs.slice().sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?1:-1).map(e=>{const c=cond(e.date),d=fromIso(e.date);
     return `<div class="trip" style="gap:4px"><div class="top"><div><strong>${esc(e.species)} · ${e.kg} كجم</strong><div class="muted">${gDate(d)} ${d.getFullYear()}${e.time?' · الساعة '+esc(e.time):''} · ${c.h.day} ${HM[c.h.month]}</div></div><button class="btn ghost sm" data-act="dellog" data-id="${e.id}">امسح</button></div>
-    <div><span class="chip">${c.fas?'فساد':'حمل'}</span> <span class="chip">رياح ${c.aw} عقدة${c.real?'':' (تقريبي)'}</span>${seasonChip(e)}${e.bait?' <span class="chip">طُعم: '+esc(e.bait)+'</span>':''}${e.spot?' <span class="chip">'+esc(e.spot)+'</span>':''}${typeof e.lat==='number'?` <button class="rate" data-act="logmap" data-id="${e.id}">مكانها على الخريطة</button>`:''}</div>${e.trip?'<span class="muted">رحلة: '+esc(e.trip)+'</span>':''}${shots[e.id]?`<img class="shot" src="${shots[e.id]}" alt="صورة ${esc(e.species)}">`:''}</div>`}).join(''):'<span class="muted">لسه مسجلتش حاجة.</span>'}</div>
+    <div><span class="chip">${c.fas?'فساد':'حمل'}</span> <span class="chip">رياح ${c.aw} عقدة${c.real?'':' (تقريبي)'}</span>${seasonChip(e)}${e.bait?' <span class="chip">طُعم: '+esc(e.bait)+'</span>':''}${e.spot?' <span class="chip">'+esc(e.spot)+'</span>':''}${typeof e.lat==='number'?` <button class="rate" data-act="logmap" data-id="${e.id}">مكانها على الخريطة</button>`:''}</div>${e.trip?'<span class="muted">رحلة: '+esc(e.trip)+'</span>':''}${shots[e.id]?`<img class="shot" src="${shots[e.id]}" alt="صورة ${esc(e.species)}">`:''}</div>`}).join(''):labs()?exLog():'<span class="muted">لسه مسجلتش حاجة.</span>'}</div>
   <div class="sec">
   <span class="muted">الرياح مع كل صيدة حقيقية لو يومها في آخر شهر، والأقدم من كده تقريبي. ${logSrv?'الصيدات والرحلات محفوظة على حسابك. الصور لسه بتروح لما تقفل الصفحة.':'الصيدات محفوظة على الجهاز ده بس، والصور والرحلات بتروح لما تقفل الصفحة.'+(srvOn()?' ادخل بحسابك من الإدارة عشان تتحفظ على حسابك.':'')}</span></div>`;
 }
@@ -1737,8 +1772,115 @@ function durFilter(){
 const MAX_CROWN='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z"/></svg>';
 function maxHello(){if(!labs()||testPlan!=='max')return '';const nm=String((me&&me.name)||'').trim().split(' ')[0];
   return `<div class="card maxhi"><span class="mxc">${MAX_CROWN}</span><div><strong>أهلاً بيك${nm?' يا '+esc(nm):''}، إنت عضو ماكس</strong><span class="muted">كل مميزات فيش بوك مفتوحالك، من غير إعلانات.</span></div></div>`}
+/* ---------- فهم التطبيق من أول مرة (وضع التجربة بس) ----------
+   1) جولة على الشاشة نفسها (startTour): بتضلّم الصفحة وتنوّر حاجة واحدة وتحتها سطر. بتظهر مرة واحدة (fishbook-tour)، وتتعاد من الحساب أو من «ابدأ صح».
+   2) علامة «؟» جنب الكلمات الصعبة (hq): بتفتح شرح في سطرين من GLOSSARY. الشرح من نفس الحسبة اللي في score() وisFasad وbestHours وmoonInfo.
+   3) كارت «ابدأ صح» (startCard): 4 خطوات بتتعلّم لوحدها من حالة التطبيق.
+   4) الشاشات الفاضية بتورّي «مثال» وزرار للخطوة الأولى (exLog, exTrips, exMarks).
+   5) «ياسر يشرح الشاشة دي» (explainBtn): شرح الشاشة في 3–4 سطور ومعاه «اسمع». */
+/* الضغط: مؤشر الصيد بيدّي درجة الضغط الكاملة لو اتغير 2 مليبار أو أقل في اليوم، وصفر لو 6 أو أكتر (score). الباقي خبرة صيادين مش علم مؤكد */
+function presNote(w){const p=w.pres,a=p[0],b=p[p.length-1],dp=b-a,ch=Math.max(...p)-Math.min(...p),ad=Math.abs(dp);
+  const st=ad<=2&&ch<=3?'ok':ad>=6||ch>=6?'bad':'mid';
+  const dir=ad<=2?'ثابت تقريبًا':dp<0?'بينزل':'بيطلع';
+  const say={ok:'وده أحسن حاجة للصيد في مؤشرنا.',mid:'بيتغير شوية، فدرجته في المؤشر أقل.',bad:'بيتغير كتير النهارده، وده غالبًا معناه جو بيتقلب.'}[st];
+  const tip=st==='bad'&&dp<0?' الضغط اللي بينزل بسرعة غالبًا بيجيب رياح، فخلي بالك.':st==='bad'&&dp>0?' بعد ما الضغط يطلع بسرعة، صيادين كتير بيلاقوا السمك أكله أقل يوم ولا اتنين.':'';
+  return `<div class="prs"><strong>الضغط النهارده ${dir}: من ${a} لـ${b} مليبار${hq('pres')}</strong><span class="muted">${say}${tip}</span></div>`}
+const GLOSSARY={
+  score:{t:'مؤشر الصيد',p:['رقم من 100 بيقولك اليوم مناسب للصيد قد إيه. بيتحسب من الرياح (35 درجة)، والتيار (30)، والموج (20)، وثبات الضغط (10)، والحرارة (5).','80% وأكتر يوم ممتاز، من 70 كويس، من 50 متوسط، وأقل من كده ضعيف. الأيام البعيدة اللي لسه مفيش ليها توقعات جو بتتحسب من التيار بس.']},
+  fasad:{t:'حمل وفساد',p:['بيتحسبوا من يوم الشهر الهجري. الفساد من يوم 5 لـ11 ومن يوم 19 لـ26، وتياره أهدى غالبًا. باقي أيام الشهر حمل، وتياره أقوى غالبًا.','التيار الأهدى بياخد درجة أعلى في مؤشر الصيد. و«يوم تحول» هي الأيام اللي على حدود الحمل والفساد.']},
+  slack:{t:'التوقيفة',p:['التوقيفة هي الوقت اللي المية بتهدى فيه بعد أعلى مد أو أقل جزر. التطبيق بيحسبها بعد كل أعلى مد وأقل جزر بنص ساعة تقريبًا.','في «أحسن ساعات» التطبيق بياخد من نص ساعة لساعتين بعد التوقيفة، ومعاهم الفجر والمغرب.']},
+  knot:{t:'العقدة',p:['العقدة هي وحدة سرعة الرياح في البحر، والعقدة الواحدة حوالي 1.85 كيلو في الساعة.','لحد 8 عقدة الرياح بتاخد الدرجة كاملة في مؤشر الصيد، وبتقل بالتدريج لحد 22 عقدة اللي بتاخد صفر.']},
+  wave:{t:'الموج',p:['ارتفاع الموج بالمتر في منطقتك.','أقل من 0.4 متر (40 سنتي) هادي وبياخد الدرجة كاملة، ومن متر ونص وأكتر بياخد صفر في مؤشر الصيد.']},
+  moon:{t:'القمر والليل',p:['شكل القمر بيتحسب بالفلك لكل ليلة في منطقتك.','«ليلة ضلمة» يعني القمر منوّر أقل من 10% أو طالع أقل من ساعة بالليل. «ليلة مقمرة» يعني نصه منوّر على الأقل وطالع نص الليل أو أكتر. وغير كده «قمر جزء من الليل».']},
+  pres:{t:'الضغط الجوي',p:['الضغط بالمليبار في منطقتك. الرقم نفسه بيتغير مع الموسم، فالمهم مش الرقم، المهم بيتغير قد إيه في اليوم.','لو اتغير 2 مليبار أو أقل في اليوم، بياخد الدرجة كاملة في مؤشر الصيد (10 درجات)، ولو اتغير 6 أو أكتر بياخد صفر.','الضغط اللي بينزل بسرعة غالبًا بيجيب رياح. وصيادين كتير بيقولوا إن السمك بياكل أقل بعد ما الضغط يطلع بسرعة. ده من خبرة الصيادين، مش علم مؤكد.']},
+  whole:{t:'سعر الجملة',p:['جملة يعني سعر الكيلو في المزاد الصبح في سوق العبور بالقاهرة، اللي التجار بيشتروا بيه.','سعر المحلات وسعر الغردقة أعلى من كده.']}};
+const hq=k=>labs()&&GLOSSARY[k]?`<button type="button" class="hq" data-act="help" data-k="${k}" aria-label="إيه معنى ${GLOSSARY[k].t}؟">؟</button>`:'';
+window.hq=hq;
+function helpSheet(k){const g=GLOSSARY[k];if(!g)return;
+  $('#sheet').innerHTML=`<h2>${g.t}</h2>${g.p.map(x=>`<p class="hlp">${x}</p>`).join('')}
+  <div class="rowbtns">${sayBtn('help-'+k,'اسمع')}<button class="btn ghost" type="button" data-act="close">تمام</button></div>`;$('#ovl').hidden=false}
+/* زرار سماع بيشغّل ويوقّف (نفس voiceKey/sayK) */
+const sayBtn=(vk,label)=>`<button type="button" class="btn ghost sm" data-act="saytext" data-vkey="${vk}" data-vlabel="${label}">${SPK_ICON()}<span class="vl">${voiceKey()===vk?'وقّف الصوت':label}</span></button>`;
+const SAY_TEXT={};
+const sayTextOf=vk=>{if(SAY_TEXT[vk])return SAY_TEXT[vk];const[a,b]=vk.split(/-(.+)/);
+  if(a==='help'&&GLOSSARY[b])return GLOSSARY[b].t+'. '+GLOSSARY[b].p.join(' ');
+  if(a==='explain'&&EXPLAIN[b])return EXPLAIN[b].p.join(' ');
+  if(a==='tour'&&TOUR[b])return TOUR[b].c;return ''};
+/* الشرح متسجّل بصوت ياسر في audio/explain/<vk>.mp3 (tools/voice-explain-list.mjs)، ولو الملف ما اشتغلش بيكمّل بصوت الموبايل */
+const VOICE_EX=new Set(['help-score','help-fasad','help-slack','help-knot','help-wave','help-moon','help-whole','explain-home','explain-trips','explain-map','explain-ask','explain-log','tour-0','tour-1','tour-2','tour-3','tour-4','tour-5']);
+
+/* ياسر يشرح الشاشة دي */
+const EXPLAIN={
+  home:{t:'الرئيسية',p:['هنا تعرف تطلع البحر إمتى. كارت الصبح بيقولك تطلع النهارده ولا تخلي بالك ولا بلاش، وليه.','أعمدة «أفضل أيام الصيد» فيها مؤشر الصيد لكل يوم، ولون العمود هو الرياح في النهار.','دوس على أي يوم تشوف الرياح والموج ساعة بساعة، والمد والجزر والتوقيفة والقمر.','وتحت خالص الرحلات اللي بتبدأ في اليوم اللي اخترته.']},
+  trips:{t:'الرحلات',p:['هنا كل الرحلات اللي فيها أماكن فاضية من النهارده ولقدام.','تقدر تختار مدة الرحلة من فوق.','دوس على الرحلة تشوف تفاصيلها، واحجز مكان أو المركب كلها.','لو مفيش رحلات، فعّل إشعار الصبح ويجيلك تنبيه بالأيام الحلوة اللي فيها أماكن.']},
+  map:{t:'الخريطة',p:['دي خريطة البحر في منطقتك.','دوس على أي مكان في البحر تشوف إحداثياته وعمقه التقريبي، وتحفظه نقطة صيد.','النقط اللي بتحفظها بتفضل خاصة بيك.','الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.']},
+  ask:{t:'اسأل',p:['هنا أسئلة جاهزة عن أحسن الأيام والحمل والفساد والرحلات، والإجابة بتطلع على طول.','وتحت تقدر تكتب سؤالك لياسر عن الطعم والعدة ومواسم السمك.','وزرار «أسعار السمك النهارده» بيوريك أسعار جملة سمك البحر في سوق العبور.']},
+  log:{t:'سجل صيدي',p:['هنا بتسجّل صيدك: صورة السمكة ونوعها ووزنها واليوم والساعة.','التطبيق بيحفظ مع كل صيدة الرياح والحمل والفساد في يومها.','لما تسجّل 3 صيدات أو أكتر بيطلعلك تحليل: بتصطاد أحسن في أنهي أيام وأنهي ظروف.']}};
+const explainBtn=s=>labs()&&EXPLAIN[s]?`<button type="button" class="xpl" data-act="explain" data-s="${s}">${SPK_ICON()}ياسر يشرح الشاشة دي</button>`:'';
+function explainSheet(s){const x=EXPLAIN[s];if(!x)return;
+  $('#sheet').innerHTML=`<h2>ياسر يشرح: ${x.t}</h2><ol class="xpll">${x.p.map(l=>`<li>${l}</li>`).join('')}</ol>
+  <div class="rowbtns">${sayBtn('explain-'+s,'اسمع من ياسر')}${s==='home'?'<button class="btn ghost" type="button" data-act="tourgo">اعرض الجولة</button>':''}<button class="btn ghost" type="button" data-act="close">تمام</button></div>`;$('#ovl').hidden=false}
+
+/* كارت «ابدأ صح» */
+function startSteps(){return[
+  {k:'area',done:lsGet('fishbook-area','')!==''||lsGet('fishbook-areaok','')==='1',t:'اختار منطقتك',s:'منطقتك دلوقتي '+area.name},
+  {k:'notif',done:!!notifOn,t:'فعّل إشعار الصبح',s:'يجيلك كل يوم الصبح: تطلع ولا لأ'},
+  {k:'log',done:logs.length>0,t:'سجّل أول صيدة',s:'صورة السمكة ووزنها'},
+  {k:'spot',done:marks.length>0,t:'احفظ أول نقطة على الخريطة',s:'مكان صيد ترجعله تاني'}]}
+function startCard(){if(!labs())return '';const st=lsGet('fishbook-start','');if(st==='hide'||st==='done')return '';
+  const S=startSteps(),n=S.filter(x=>x.done).length;
+  if(n===S.length)return `<div class="card start done"><strong>برافو، بقيت صياد فيش بوك</strong><span class="muted">خلّصت الخطوات الأربعة. كده التطبيق شغال معاك صح.</span><div class="rowbtns"><button class="btn" data-act="startok">تمام</button></div></div>`;
+  return `<div class="card start"><div class="top"><h2>ابدأ صح <span class="chip">${n} من ${S.length}</span></h2><button class="lnk" data-act="starthide">اخفيها</button></div>
+  <div class="stbar"><i style="width:${Math.round(n/S.length*100)}%"></i></div>
+  ${S.map(x=>`<button class="strow${x.done?' ok':''}" data-act="startgo" data-k="${x.k}"><span class="stc" aria-hidden="true">${x.done?'✓':''}</span><span><b>${x.t}</b><span class="muted">${x.s}</span></span></button>`).join('')}
+  <button class="lnk" data-act="tourgo">اعرض جولة التطبيق تاني</button></div>`}
+function startGo(k){
+  if(k==='area'){$('#sheet').innerHTML=`<h2>منطقتك فين؟</h2><span class="muted">الجو والمد والقمر بيتحسبوا للمنطقة دي.</span><div class="areas">${AREAS.map(a=>`<button class="q" data-act="startarea" data-id="${a.id}" aria-pressed="${a===area}">${a.name}</button>`).join('')}</div><div class="rowbtns"><button class="btn ghost" type="button" data-act="close">رجوع</button></div>`;$('#ovl').hidden=false;return}
+  if(k==='notif'){const c=$('.card.notif');if(c){c.scrollIntoView({behavior:redMo()?'auto':'smooth',block:'center'});flash(c.querySelector('[data-act="notif"]')||c)}return}
+  if(k==='log'){go('log');setTimeout(()=>{const f=$('#logForm');if(f)f.scrollIntoView({block:'start'})},60);return}
+  if(k==='spot')go('map')}
+const redMo=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function flash(el){if(!el)return;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800)}
+
+/* أمثلة للشاشات الفاضية */
+const EX='<span class="chip exc">مثال</span>';
+const exLog=()=>`<div class="trip ex" aria-label="مثال لصيدة متسجّلة">${EX}<strong>شعور · 2.5 كجم</strong><div class="muted">الجمعة · الساعة 6:30 الصبح</div><div><span class="chip">فساد</span> <span class="chip">رياح 9 عقدة</span> <span class="chip">طُعم: سبيط</span></div></div>
+  <span class="muted">صيدتك هتظهر هنا كده، ومعاها الرياح والحمل والفساد يومها.</span><button class="btn" data-act="startgo" data-k="log">سجّل أول صيدة</button>`;
+const exTrips=()=>`<div class="trip ex" aria-label="مثال لرحلة">${EX}<strong>مركب الصياد · رحلة يوم</strong><div class="muted">الخميس · 6 أماكن فاضية · السعر للفرد</div></div>
+  <span class="muted">لما منظم أو صاحب مركب ينزّل رحلة هتظهر هنا كده، وتحجز منها على طول.</span>${notifOn?'':'<button class="btn" data-act="notif">نبّهني بالأيام الحلوة اللي فيها رحلات</button>'}`;
+const exMarks=()=>labs()&&!marks.length?`<div class="exm">${EX}<span>دوس على مكان في البحر واحفظه نقطة، زي «شعبة الدنيس». نقطك بتفضل خاصة بيك.</span></div>`:'';
+
+/* الجولة */
+const TOUR=[
+  {s:'.card.sum .big',c:'ده مؤشر الصيد: كل ما الرقم يعلى، اليوم أحسن للصيد. دوس على «؟» جنب أي كلمة تفهمها.'},
+  {s:'.card.notif',c:'ده كارت الصبح: بيقولك على طول تطلع النهارده ولا تخلي بالك ولا بلاش، وليه.'},
+  {s:'#bars',c:'دي أحسن أيام الصيد. الرقم فوق العمود هو المؤشر، ولونه الرياح: أزرق هادي، وأصفر وأحمر رياح شديدة.'},
+  {s:'.card.notif [data-v="log"]',c:'من هنا تسجّل صيدتك، والتطبيق يتعلّم إنت بتصطاد أحسن إمتى.'},
+  {s:'nav button[data-view="map"]',c:'الخريطة: احفظ أماكن صيدك وشوف العمق التقريبي.'},
+  {s:'nav button[data-view="ask"]',c:'اسأل: أسئلة جاهزة، وياسر يجاوبك عن الطعم والعدة ومواسم السمك.'}];
+let tourOn=false,tourI=0,tourSteps=[];
+function startTour(){if(!labs())return;if(view!=='home'){go('home')}
+  tourSteps=TOUR.filter(x=>$(x.s));if(!tourSteps.length)return;tourOn=true;tourI=0;lsSet('fishbook-tour','1');
+  let el=$('#tour');if(!el){el=document.createElement('div');el.id='tour';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','جولة في التطبيق');document.body.appendChild(el)}
+  addEventListener('resize',tourPos);const m=$('#main');if(m)m.addEventListener('scroll',tourPos,{passive:true});tourShow()}
+function tourEnd(){tourOn=false;voiceStop();const el=$('#tour');if(el)el.remove();removeEventListener('resize',tourPos);const m=$('#main');if(m)m.removeEventListener('scroll',tourPos)}
+function tourShow(){const x=tourSteps[tourI],el=$('#tour');if(!x||!el)return tourEnd();voiceStop();const tk='tour-'+TOUR.indexOf(x);SAY_TEXT[tk]=x.c;
+  const last=tourI===tourSteps.length-1;
+  el.innerHTML=`<i class="tdim"></i><i class="tdim"></i><i class="tdim"></i><i class="tdim"></i><div class="thole"></div><div class="tbub"><div class="tcnt">${tourI+1} من ${tourSteps.length}</div><p>${x.c}</p>
+  <div class="rowbtns"><button class="btn sm" data-act="tournext">${last?'خلاص، فهمت':'التالي'}</button>${last?'':'<button class="btn ghost sm" data-act="tourend">كفاية</button>'}${sayBtn(tk,'اسمع')}</div></div>`;
+  const t=$(x.s);if(t&&!t.closest('nav'))t.scrollIntoView({behavior:redMo()?'auto':'smooth',block:'center'});
+  tourPos();setTimeout(tourPos,redMo()?0:420);const b=el.querySelector('[data-act="tournext"]');if(b)b.focus({preventScroll:true})}
+function tourPos(){if(!tourOn)return;const x=tourSteps[tourI],el=$('#tour'),t=x&&$(x.s);if(!el||!t)return;
+  const r=t.getBoundingClientRect(),p=8,h=el.querySelector('.thole'),b=el.querySelector('.tbub'),W=innerWidth,H=innerHeight;
+  const L=Math.max(0,r.left-p),T=Math.max(0,r.top-p),R=Math.min(W,r.right+p),B=Math.min(H,r.bottom+p);Object.assign(h.style,{left:L+'px',top:T+'px',width:(R-L)+'px',height:(B-T)+'px'});
+  const d=el.querySelectorAll('.tdim'),bx=(e,l,t,w,hh)=>Object.assign(e.style,{left:l+'px',top:t+'px',width:Math.max(0,w)+'px',height:Math.max(0,hh)+'px'});
+  bx(d[0],0,0,W,T);bx(d[1],0,B,W,H-B);bx(d[2],0,T,L,B-T);bx(d[3],R,T,W-R,B-T);
+  const bw=Math.min(340,W-24);b.style.width=bw+'px';b.style.left=Math.max(12,Math.min(W-bw-12,r.left+r.width/2-bw/2))+'px';
+  const bh=b.offsetHeight,below=r.bottom+p+12;
+  const above=r.top-p-12-bh,dn=r.top+r.height/2<H/2;
+  b.style.top=(dn&&below+bh<H-8?below:above>=8?above:below+bh<H-8?below:Math.max(8,H-bh-90))+'px'}
 function home(){
-  const d=fromIso(sel),w=weather(d),h=hijri(d),s=score(d),fas=isFasad(h.day),tideChips=`<span class="chip">${fas?'فساد':'حمل'}</span> <span class="chip">${curText(s.cur)}</span>${isTurn(h.day)?' <span class="chip">يوم تحول</span>':''}`;
+  const d=fromIso(sel),w=weather(d),h=hijri(d),s=score(d),fas=isFasad(h.day),tideChips=`<span class="chip">${fas?'فساد':'حمل'}</span>${hq('fasad')} <span class="chip">${curText(s.cur)}</span>${isTurn(h.day)?' <span class="chip">يوم تحول</span>':''}`;
   const vd=viewDays(),nd=fdays.slice(0,NEAR_DAYS),fv=nd.map(x=>score(x).val),mx=Math.max.apply(null,fv),bestDay=nd[fv.indexOf(mx)];
   const bars=vd.map((x,i)=>{const sc=score(x),v=sc.val,k=iso(x),hx=hijri(x),far=!sc.prelim&&isFarFc(x),mi=moonInfo(x),fs=isFasad(hx.day),ww=sc.prelim?null:weather(x).wind,aw=ww?Math.round((ww[1]+ww[2]+ww[3]+ww[4]+ww[5])/5):0;
     return `<button class="bar" data-act="day" data-d="${k}" aria-pressed="${k===sel}" title="${gDate(x)} · ${sc.prelim?"من التيار بس، من غير جو":"مؤشر"} ${v}% · ${curText(sc.cur)}${sc.prelim?"":" · رياح "+aw+" عقدة"} · ${fs?"فساد":"حمل"}${isTurn(hx.day)?" · يوم تحول":""}${far?" · "+FAR_NOTE:""}${sc.conf&&sc.conf.bad?" · التوقعات مختلفة، رياح من "+sc.conf.lo+" لـ"+sc.conf.hi:""} · ${mi.name} · ${MOON_KIND[mi.kind]}" aria-label="${gDate(x)}، ${sc.prelim?"النسبة من التيار بس من غير جو":"مؤشر"} ${v}%، ${curText(sc.cur)}${sc.prelim?"":"، رياح "+aw+" عقدة"}، ${fs?"فساد":"حمل"}، ${MOON_KIND[mi.kind]}${far?"، "+FAR_NOTE:""}"><span class="mn m${mi.kind}">${moonIcon(mi.frac,mi.wax,18)}</span><span class="bt">${(!sc.prelim&&!far&&v===mx)?'<span class="best">الأفضل</span>':''}<span class="bn">${sc.conf&&sc.conf.bad?'<i class="ud"></i>':''}${v}%</span><span class="bf ${sc.prelim?"pre":"wn"}" style="height:${Math.round(v*0.9)}px${sc.prelim?"":";background:"+(far?"repeating-linear-gradient(135deg,rgba(255,255,255,.75) 0 3px,transparent 3px 7px),":"")+"linear-gradient(to top,#fff,"+windColor(aw)+" 75%);box-shadow:inset 0 0 0 1.5px "+windBar(aw)}">${sc.prelim?'<span class="bw">تيار</span>':''}</span></span><span class="wd">${WDS[x.getDay()]}</span><b>${x.getDate()}</b><span class="hf ${fs?'fas':'hml'}">${fs?'فساد':'حمل'}</span><span class="mo">${(i===0||x.getDate()===1)?GM[x.getMonth()]:''}</span></button>`}).join('')
@@ -1749,10 +1891,12 @@ function home(){
     <div class="legend"><span style="flex-basis:100%">الرقم فوق العمود مؤشر الصيد، ولون العمود سرعة الرياح في النهار:</span><span><i style="background:${windColor(4)};border-color:${windBar(4)}"></i>هادية لحد 6 عقدة</span><span><i style="background:${windColor(9)};border-color:${windBar(9)}"></i>7 لـ 10</span><span><i style="background:${windColor(14)};border-color:${windBar(14)}"></i>11 لـ 16</span><span><i style="background:${windColor(19)};border-color:${windBar(19)}"></i>17 لـ 21</span><span><i style="background:${windColor(23)};border-color:${windBar(23)}"></i>22 لـ 25</span><span><i style="background:${windColor(28)};border-color:${windBar(28)}"></i>أكتر من 25 شديدة</span><span><i class="udl"></i>نماذج الجو مختلفة على اليوم ده</span><span><i class="farf"></i>توقع بعيد (بعد ${NEAR_DAYS} أيام)، ممكن يتغير</span><span><i class="pre"></i>عمود أبيض: لسه مفيش توقعات جو لليوم ده، فالنسبة محسوبة من التيار بس (المد والجزر والحمل والفساد)</span><span style="flex-basis:100%">فوق كل يوم شكل القمر، والخط اللي تحته:</span><span><i class="mlit"></i>ليلة مقمرة</span><span><i class="mdark"></i>ليلة ضلمة</span><span>من غير خط: قمر جزء من الليل</span></div>${liveNote()}</div>`;
   /* طول الشريط: 40 عقدة = عرض الصف كله */
   const wp=x=>Math.min(100,Math.round(x/40*100));
+  const P5=labs()&&w.pres&&w.pres.length===SLOTS.length;
   const rows=SLOTS.map((t,i)=>{const wv=w.wind[i],g=w.gust?w.gust[i]:null,c=windBar(wv),a=wp(wv),b=wp(g===null?wv:g);
     return `<div class="row wx" style="--wc:${windColor(wv)}"><span class="tm">${t}</span>
     <span class="wind"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#0B2A3F" style="flex:none;transform:rotate(${w.dir[i]}deg)"><path d="M12 2l6 18-6-4-6 4z"/></svg><span>${wv} <span class="u">عقدة · ${dirName(w.dir[i])}</span><small>${[w.lo&&w.hi[i]>w.lo[i]?'من '+w.lo[i]+' لـ'+w.hi[i]:'',g===null?'':'هبّات '+g].filter(Boolean).join(' · ')}</small></span></span>
     <span>${w.wave[i].toFixed(1)} م</span>
+    ${P5?`<span class="pr">${w.pres[i]}<small aria-label="${i?(w.pres[i]-w.pres[i-1]>=1?'بيطلع':w.pres[i-1]-w.pres[i]>=1?'بينزل':'ثابت'):''}">${i?(w.pres[i]-w.pres[i-1]>=1?'↑':w.pres[i-1]-w.pres[i]>=1?'↓':'–'):''}</small></span>`:''}
     <span class="temp" style="background:linear-gradient(to bottom,${tempColor(w.temp[i])},#fff 170%)">${w.temp[i]}°</span>
     <i class="wbar" style="background:linear-gradient(to left,${c} ${a}%,${c}66 ${a}% ${b}%,transparent ${b}%)"></i></div>`}).join('');
   /* شريط أيام فوق جدول الجو: أيام التوقعات، ومعاها اليوم المختار لو بعدها */
@@ -1768,17 +1912,17 @@ function home(){
     tripsHtml=`<div class="trip"><strong>${mode==='boat'?'مفيش مركب متاحة كاملة':'مفيش رحلات'}${dur===''?'':' '+dWord(Number(dur))} بتبدأ في اليوم ده</strong><div class="bot"><span class="muted">${alerts[sel]?'هننبهك أول ما تنزل رحلة فيه.':'نبعتلك تنبيه أول ما تنزل رحلة؟'}</span><button class="btn ghost" data-act="alert" ${alerts[sel]?'disabled':''}>${alerts[sel]?'التنبيه شغال':'نبهني'}</button></div></div>`
       +(near.length?'<span class="muted" style="font-weight:700">أقرب اختيارات متاحة</span>'+near.map(tripCard).join(''):'');
   }
-  return `${maxHello()}${morning()}${labs()?seaCard()+lastYearHtml():''}${chart}${adSlot(0)}
+  return `${maxHello()}${startCard()}${labs()?`<div class="xplw">${explainBtn('home')}</div>`:''}${morning()}${labs()?seaCard()+lastYearHtml():''}${chart}${adSlot(0)}
   ${s.prelim?`<div class="card sum"><div class="big pre"><b>${s.val}%</b><span>من التيار</span></div>
     <div><h2>${gDate(d)} ${d.getFullYear()}</h2><div class="muted">${hText(d)}</div>
     <div style="margin-top:6px">${tideChips}</div>
     <div class="muted" style="margin-top:6px"><b>النسبة دي محسوبة من التيار بس</b> (المد والجزر والحمل والفساد)، والجو مش داخل فيها. توقعات الجو بتظهر قبل اليوم بـ${FORECAST_DAYS} يوم، ووقتها النسبة بتتحسب بالجو كمان. تقدر تحجز من دلوقتي.</div>${fishLine(d)}</div></div>
   ${strip}<div class="card tbl" style="margin-top:8px">${areaPick()}</div>`:
   `<div class="card sum hasbrk"><div class="big ${sClass(s.val)}" style="--p:${s.val}"><b>${s.val}%</b><span>مؤشر الصيد</span></div>
-    <div><h2>${sWord(s.val)}</h2><div class="muted">${gDate(d)} · ${hText(d)}</div>
+    <div><h2>${sWord(s.val)}${hq('score')}</h2><div class="muted">${gDate(d)} · ${hText(d)}</div>
     <div style="margin-top:6px">${tideChips}${s.conf?(s.conf.bad?' <span class="chip warn">التوقعات مختلفة</span>':(s.conf.ok&&!isFarFc(d)?' <span class="chip okc">توقع مؤكد</span>':'')):''}</div>
     <div class="muted" style="margin-top:6px">أهدى رياح الساعة ${SLOTS[s.best]} · الضغط ${s.stable?'مستقر':'بيتغير'}</div>${s.conf&&s.conf.bad?`<div class="muted" style="margin-top:6px"><b>نماذج الجو مش متفقة:</b> رياح النهار من ${s.conf.lo} لـ${s.conf.hi} عقدة حسب النموذج. راجع الجو تاني قبل الرحلة.</div>`:''}${isFarFc(d)?`<div class="muted" style="margin-top:6px"><b>توقع بعيد (بعد ${NEAR_DAYS} أيام):</b> الرياح ممكن تتغير${w.realWave?'':'، والموج تقريبي من الرياح'}. راجعه تاني قبل الرحلة.</div>`:''}${fishLine(d)}</div></div>${breakdown(s)}${strip}
-  <div class="card tbl" style="margin-top:8px">${areaPick()}<div class="row h"><span>الوقت</span><span>الرياح</span><span>الموج</span><span style="text-align:center">الحرارة</span></div>${rows}<div class="muted" style="padding:10px 18px 4px;border-top:1px solid var(--line)">${w.lo?'رقم الرياح متوسط '+w.nm+' نماذج جو، و"من كذا لكذا" أقل وأعلى نموذج. ':''}الشريط تحت كل ساعة بطول سرعة الرياح${w.gust?'، والجزء الفاتح منه الهبّات (أعلى سرعة لحظية)':''}.</div></div>`}
+  <div class="card tbl${P5?' p5':''}" style="margin-top:8px">${areaPick()}<div class="row h"><span>الوقت</span><span>الرياح${hq('knot')}</span><span>الموج${hq('wave')}</span>${P5?`<span>الضغط${hq('pres')}<small style="display:block;font-size:10px">مليبار</small></span>`:''}<span style="text-align:center">الحرارة</span></div>${rows}${P5?presNote(w):''}<div class="muted" style="padding:10px 18px 4px;border-top:1px solid var(--line)">${w.lo?'رقم الرياح متوسط '+w.nm+' نماذج جو، و"من كذا لكذا" أقل وأعلى نموذج. ':''}الشريط تحت كل ساعة بطول سرعة الرياح${w.gust?'، والجزء الفاتح منه الهبّات (أعلى سرعة لحظية)':''}.</div></div>`}
   ${labs()?bestCard(d):''}
   ${tideCard(d)}
   ${moonCard(d)}
@@ -1786,11 +1930,11 @@ function home(){
 }
 function tripsView(){
   const list=trips.filter(t=>matchDur(t)&&t.date>=iso(today)).sort(byDate);
-  return `<div class="sec"><h2>الرحلات المتاحة</h2>${sharedMsg?'<span class="chip">'+esc(sharedMsg)+'</span>':''}${srvNote()}${durFilter()}${list.length?list.map((t,i)=>tripCard(t)+(i===1?adSlot(1):'')).join(''):'<span class="muted">مفيش حاجة متاحة بالاختيارات دي.</span>'}</div>`;
+  return `${labs()?`<div class="xplw">${explainBtn('trips')}</div>`:''}<div class="sec"><h2>الرحلات المتاحة</h2>${sharedMsg?'<span class="chip">'+esc(sharedMsg)+'</span>':''}${srvNote()}${durFilter()}${list.length?list.map((t,i)=>tripCard(t)+(i===1?adSlot(1):'')).join(''):labs()&&!trips.some(t=>t.date>=iso(today))?exTrips():'<span class="muted">مفيش حاجة متاحة بالاختيارات دي.</span>'}</div>`;
 }
 let askPr=false;
 function askView(){
-  return `<div class="sec"><h2>اسأل فيش بوك</h2>
+  return `${labs()?`<div class="xplw">${explainBtn('ask')}</div>`:''}<div class="sec"><h2>اسأل فيش بوك</h2>
   <button class="q" data-act="ask" data-q="best10">إيه أحسن 3 أيام في الـ10 أيام الجاية؟</button>
   <button class="q" data-act="ask" data-q="month">إيه أحسن أيام الشهر الجاي؟</button>
   <button class="q" data-act="ask" data-q="today">النهارده حمل ولا فساد؟</button>
@@ -2390,7 +2534,7 @@ function enStart(){
 }
 function enSync(){
   const want=lang==='en'&&labs();
-  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=9';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
+  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=10';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
   else if(!want&&enOn)location.reload();
 }
 /* نوع الحساب: في الفري التغيير مفتوح. في باقة مدفوعة، النوع اللي باقتك مش بتغطيه محتاج ترقية الأول */
@@ -2732,7 +2876,7 @@ function voiceBtns(){document.querySelectorAll('[data-vkey]').forEach(b=>{const 
 function voiceStop(){const q=voiceQ;voiceQ=null;if(q){q.dead=1;try{q.cur&&q.cur.pause()}catch(e){}}sayStop();voiceBtns()}
 function voicePlay(key,ids,text){voiceStop();const q={key,dead:0};voiceQ=q;voiceBtns();
   const end=()=>{if(voiceQ===q){voiceQ=null;voiceBtns()}};
-  const auds=ids.map(id=>{const a=new Audio('audio/rep/'+id+'.mp3?v=2');a.preload='auto';return a});
+  const auds=ids.map(id=>{const a=new Audio((id.includes('/')?'audio/'+id:'audio/rep/'+id)+'.mp3?v=2');a.preload='auto';return a});
   const next=i=>{if(q.dead)return;if(i>=auds.length)return end();const a=auds[i];q.cur=a;
     a.onended=()=>next(i+1);a.onerror=()=>{if(q.dead)return;q.cur=null;say(text,end)};
     const p=a.play();if(p&&p.catch)p.catch(()=>{if(!q.dead){q.cur=null;say(text,end)}})};
@@ -3385,7 +3529,7 @@ function mapBar(){
   if(!h&&!mapNote&&(track.length>1||meWatch!==null)){const nm=routeNm(track);
     h=`<strong>${meWatch!==null?'التتبع شغال':'أثر آخر حركة'}</strong><span class="muted">مشيت ${nm<10?nm.toFixed(1):Math.round(nm)} ميل بحري${meWatch!==null&&meSpd!==null?' · السرعة '+meSpd.toFixed(1)+' عقدة':''}${meWatch!==null&&meHead!==null?' · الاتجاه '+meHead+'°':''}</span>
     <div class="rowbtns">${meWatch!==null?'<button class="btn ghost" data-act="trackstop">وقّف التتبع</button>':''}<button class="btn ghost" data-act="trackclear" ${track.length?'':'disabled'}>امسح الأثر</button></div>`}
-  if(!h)h=`<span class="muted">${mapNote||'دوس على أي مكان في البحر عشان تشوف إحداثياته وتحفظه نقطة صيد. الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.'}</span>`;
+  if(!h)h=`<span class="muted">${mapNote||'دوس على أي مكان في البحر عشان تشوف إحداثياته وتحفظه نقطة صيد. الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.'}</span>${mapNote?'':exMarks()}${labs()?`<div>${explainBtn('map')}</div>`:''}`;
   if(labs()&&!mapSel&&!rt)h+=seaTrip?'<div class="rowbtns"><button class="btn sm" data-act="seaback">رجعت</button><button class="btn ghost sm" data-act="seapos">ابعت مكاني لأهلي</button></div>':'<div class="rowbtns"><button class="btn ghost sm" data-act="seastart">أنا في البحر</button></div>';
   el.innerHTML=h;if(bmOn())bmTop();
 }
@@ -3741,7 +3885,7 @@ function openAcct(){
   $('#sheet').innerHTML=`<div style="display:flex;align-items:center;gap:14px">${avatar(uid(),me&&me.name,'lg',me&&me.avatar)}<div style="min-width:0"><h2>${esc(nm)}</h2><div class="muted" dir="ltr" style="text-align:right;overflow-wrap:anywhere">${esc(ses.user.email)}</div>
       <div style="margin-top:6px"><span class="chip">داخل بحسابك</span> <span class="chip">${ROLE_NAME[me&&me.role]||'صياد'}</span>${isAdmin()?' <span class="chip">إدارة</span>':''}${isPartner()?' '+PARTNER:''}</div></div></div>
     ${partnerTab()?'<button class="q" data-act="acctgo" data-v="partner">مهام الشريك المؤسس</button>':''}
-    ${labs()||WEL_LIVE?'<button class="q" data-act="welcome">رسالة الترحيب: إزاي تستفيد من التطبيق</button>':''}
+    ${labs()||WEL_LIVE?'<button class="q" data-act="welcome">رسالة الترحيب: إزاي تستفيد من التطبيق</button>':''}${labs()?'<button class="q" data-act="tourgo">اعرض جولة التطبيق تاني</button>':''}
     <button class="q" data-act="myav">صورة الحساب</button>
     <button class="q" data-act="roleopen">نوع الحساب: ${ROLE_NAME[me&&me.role]||'صياد'} (تغيير)</button>
     ${isAdmin()?'<button class="q" data-act="acctgo" data-v="adm">لوحة المالك: المشتركين وأرقام التطبيق</button>':''}
@@ -3756,6 +3900,8 @@ function openAcct(){
 /* اسم قسم المجتمع الجديد "البفة": ظاهر في وضع التجربة بس لحد ما يتنزّل للناس */
 const COM=()=>labs()?'البفة':'المجتمع';
 function render(){
+  if(tourOn){if(view!=='home')tourEnd();else setTimeout(tourPos,0)}
+  if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1')setTimeout(()=>{if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1'&&$('#ovl').hidden)startTour()},900);
   {const pk=labs()?testPlan:'free';if(document.documentElement.dataset.plan!==pk)document.documentElement.dataset.plan=pk;const hp=$('#hPlan');if(hp)hp.hidden=pk!=='max'}
   $('#hAcct').innerHTML=acctChip();const nc=$('#navCom');if(nc)nc.textContent=COM();enSync();
   const isMap=view==='map';$('#main').hidden=isMap;$('#mapWrap').hidden=!isMap;
@@ -3891,6 +4037,16 @@ document.addEventListener('click',e=>{
   else if(act==='edittrip')openEditTrip(Number(a.dataset.id));
   else if(act==='triparea'){const be=$('#bars');if(be)barScroll=be.scrollLeft;setArea(a.dataset.id)}
   else if(act==='mode'){mode=a.dataset.m;render()}
+  else if(act==='help')helpSheet(a.dataset.k);
+  else if(act==='explain')explainSheet(a.dataset.s);
+  else if(act==='saytext'){const vk=a.dataset.vkey;if(voiceKey()===vk||voiceKey()==='tts')voiceStop();else{const t=sayTextOf(vk);if(VOICE_EX.has(vk))voicePlay(vk,['explain/'+vk],t);else if(t)sayK(vk,t)}}
+  else if(act==='tournext'){if(tourI<tourSteps.length-1){tourI++;tourShow()}else tourEnd()}
+  else if(act==='tourend')tourEnd();
+  else if(act==='tourgo'){closeSheet();if(view!=='home')go('home');setTimeout(startTour,350)}
+  else if(act==='startgo')startGo(a.dataset.k);
+  else if(act==='startarea'){lsSet('fishbook-areaok','1');closeSheet();if(AREAS.find(x=>x.id===a.dataset.id)!==area)setArea(a.dataset.id);else render()}
+  else if(act==='starthide'){lsSet('fishbook-start','hide');render()}
+  else if(act==='startok'){lsSet('fishbook-start','done');render()}
   else if(act==='ask'){askPr=false;ask(a.dataset.q)}
   else if(act==='askpr'){askPr=!askPr;render()}
   else if(act==='ysend')ySend();
@@ -3946,7 +4102,7 @@ document.addEventListener('change',e=>{if(e.target.id==='lImg'){onPhoto(e.target
   if(e.target.id==='bfImg'){addBoatFiles(e.target.files);e.target.value='';return}
   if(e.target.id==='cArea'){comArea=e.target.value;comMsg='';hlPost=null;loadPosts(true);render();return}
   if(e.target.id==='nightType'){nightType=e.target.value;lsSet('fishbook-night',nightType);const v=$('#nightV');if(v)v.innerHTML=nightVerdict(fromIso(e.target.dataset.d));return}
-  if(e.target.id==='areaSel'){const be=$('#bars');if(be)barScroll=be.scrollLeft;setArea(e.target.value);return}
+  if(e.target.id==='areaSel'){lsSet('fishbook-areaok','1');const be=$('#bars');if(be)barScroll=be.scrollLeft;setArea(e.target.value);return}
   if(e.target.id==='tripAreaSel'){const be=$('#bars');if(be)barScroll=be.scrollLeft;tripArea=AREAS.some(a=>a.id===e.target.value)?e.target.value:'';render();return}
   if(e.target.id==='durSel'){const be=$('#bars');if(be)barScroll=be.scrollLeft;dur=e.target.value;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='rtNote'&&rt)rt.note=e.target.value;if(e.target.id==='yQ')yDraft=e.target.value;
