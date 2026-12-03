@@ -58,7 +58,7 @@
       ]);
       const days = [...new Set((rows || []).map(r => r.day))];
       P.day = days[0] || null; P.prevDay = days[1] || null;
-      P.cur = (rows || []).filter(r => r.day === P.day);
+      P.cur = (rows || []).filter(r => r.day === P.day && groupOf(r.name) === 'sea');
       P.prev = {}; (rows || []).filter(r => r.day === P.prevDay).forEach(r => { P.prev[r.name] = r });
       P.edits = {}; (eds || []).forEach(e => { P.edits[e.name] = e });
       P.st = 'ok';
@@ -93,7 +93,7 @@
   }
 
   const DAY_LINE = () => `<span class="prday">سعر جملة سوق العبور بالقاهرة يوم ${dayName(P.day)}</span>`;
-  const RETAIL_NOTE = '<span class="muted">دي أسعار الجملة في سوق العبور بالقاهرة. سعر القطاعي في المحلات وأسعار الغردقة أعلى من كده.</span>';
+  const RETAIL_NOTE = '<span class="muted">دي أسعار الجملة لسمك البحر في سوق العبور بالقاهرة. سعر القطاعي في المحلات وأسعار الغردقة أعلى من كده.</span>';
 
   function statusHtml() {
     if (P.st === 'new') { load(); return '<span class="muted">بنحمّل أسعار الجملة...</span>' }
@@ -106,13 +106,13 @@
 
   window.pricesView = function () {
     const s = statusHtml();
-    const head = `<div class="sec"><div class="prh"><h2>أسعار الجملة في سوق العبور</h2>${P.st === 'ok' && P.day ? '<button class="btn ghost sm" data-act="prshare">ابعتها واتساب</button>' : ''}</div>`;
+    const head = `<div class="sec"><div class="prh"><h2>أسعار سمك البحر النهارده</h2>${P.st === 'ok' && P.day ? '<button class="btn ghost sm" data-act="prshare">ابعتها واتساب</button>' : ''}</div>`;
     if (s) return head + s + '</div>';
     const all = P.cur.map(shown).filter(f => !f.hide);
     const list = P.grp === 'all' ? all : all.filter(f => f.grp === P.grp);
     const age = Math.round((Date.parse(cairoToday()) - Date.parse(P.day)) / 864e5);
-    const chips = `<div class="fchips" role="group" aria-label="نوع السمك">${GROUPS.map(g => `<button class="fchip" data-act="prgrp" data-g="${g[0]}" aria-pressed="${P.grp === g[0]}">${g[1]}</button>`).join('')}</div>`;
-    const body = P.grp === 'all'
+    const chips = '' && `<div class="fchips" role="group" aria-label="نوع السمك">${GROUPS.map(g => `<button class="fchip" data-act="prgrp" data-g="${g[0]}" aria-pressed="${P.grp === g[0]}">${g[1]}</button>`).join('')}</div>`;
+    const body = true ? `<div class="card prlist">${all.map(f => rowHtml(f)).join('') || '<span class="muted">مفيش أصناف النهارده.</span>'}</div>` : P.grp === 'all'
       ? GROUPS.slice(1).map(g => { const xs = list.filter(f => f.grp === g[0]); return xs.length ? `<h3 class="prgh">${g[1]}</h3><div class="card prlist">${xs.map(f => rowHtml(f)).join('')}</div>` : '' }).join('')
       : `<div class="card prlist">${list.map(f => rowHtml(f)).join('') || '<span class="muted">مفيش أصناف هنا النهارده.</span>'}</div>`;
     return head + DAY_LINE() + RETAIL_NOTE
@@ -124,7 +124,7 @@
   /* لوحة المالك: تعديل الأسعار */
   window.pricesAdminHtml = function () {
     const s = statusHtml();
-    const head = '<div class="sec"><h2>أسعار الجملة (سوق العبور)</h2>';
+    const head = '<div class="sec"><h2>أسعار جملة سمك البحر (سوق العبور)</h2>';
     if (s) return head + s + '</div>';
     const names = new Set(P.cur.map(r => r.name));
     const extra = Object.keys(P.edits).filter(n => !names.has(n)).map(n => ({ name: n, min: P.edits[n].min ?? 0, max: P.edits[n].max ?? 0, pack: '' }));
@@ -170,7 +170,7 @@
   function shareText() {
     const fs = P.cur.map(shown).filter(f => !f.hide);
     const lines = GROUPS.slice(1).map(g => { const xs = fs.filter(f => f.grp === g[0]); return xs.length ? g[1] + ':\n' + xs.map(f => `- ${f.label}: جملة ${fmt(f.min)}${f.max !== f.min ? '–' + fmt(f.max) : ''} ج${f.edited ? ' (معدّل من صاحب التطبيق)' : ''}`).join('\n') : '' }).filter(Boolean);
-    return `أسعار الجملة في سوق العبور بالقاهرة\nسعر جملة سوق العبور بالقاهرة يوم ${dayName(P.day)} (جنيه للكيلو)\n\n${lines.join('\n\n')}\n\nدي أسعار جملة. سعر القطاعي وأسعار الغردقة أعلى من كده.\nمن تطبيق فيش بوك`;
+    return `أسعار جملة سمك البحر في سوق العبور بالقاهرة\nسعر جملة سوق العبور بالقاهرة يوم ${dayName(P.day)} (جنيه للكيلو)\n\n${lines.join('\n\n')}\n\nدي أسعار جملة. سعر القطاعي وأسعار الغردقة أعلى من كده.\nمن تطبيق فيش بوك`;
   }
 
   document.addEventListener('click', e => {

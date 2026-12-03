@@ -277,9 +277,26 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(34,1
 .seg{background:#DDEDF1;border-radius:16px}
 .seg button{border-radius:13px;transition:background .2s,color .2s}
 /* شريط التبويبات */
-nav{background:#0E2A44;border-top:0;border-radius:24px 24px 0 0;padding:6px 6px 10px;box-shadow:0 -8px 22px rgba(14,42,68,.2)}
-nav button{color:#A9C4D6;border-radius:16px;transition:background .2s,color .2s}
-nav button[aria-current="page"]{color:#fff;font-weight:800;background:rgba(34,184,196,.2);box-shadow:inset 0 3px 0 var(--teal)}
+nav{background:var(--nav,#0E2A44);border-top:0;border-radius:24px 24px 0 0;padding:6px 6px 10px;box-shadow:0 -8px 22px rgba(14,42,68,.2)}
+nav button{color:var(--navTx,#A9C4D6);border-radius:16px;transition:background .2s,color .2s}
+nav button[aria-current="page"]{color:#fff;font-weight:800;background:var(--navOn,rgba(34,184,196,.2));box-shadow:inset 0 3px 0 var(--teal)}
+/* لون لكل باقة: فري أزرق (الأساسي)، برو فضي، ماكس دهبي، بيزنس أسود وزمردي. بيتطبق من data-plan على <html> */
+:root[data-plan="pro"]{--brand:#2F3A46;--ink:#1F2A35;--accent:#566779;--teal:#9FB0C1;--soft:#ECEFF3;--ground:#F2F4F6;--line:#E1E5EA;--nav:#2F3A46;--navTx:#C3CDD7;--navOn:rgba(200,212,224,.18);--hero1:#3A4552;--hero2:#8A97A6}
+:root[data-plan="max"]{--brand:#3A2A06;--ink:#2E2208;--accent:#9A6B00;--teal:#E0B03C;--soft:#F7EDD3;--ground:#FBF7EC;--line:#EEE3C8;--nav:#33250A;--navTx:#E5CF9B;--navOn:rgba(224,176,60,.22);--hero1:#3A2A06;--hero2:#B8901F}
+/* ماكس: شكل مميز. دهبي في الكروت والأزرار وشريط التبويبات، ولمعة خفيفة على كارت الصبح */
+.plb{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;color:#3A2A06;background:linear-gradient(135deg,#F6DF8F,#D9A92E);box-shadow:0 1px 4px rgba(150,110,20,.35);vertical-align:middle}
+.card.maxhi{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#FFF7DE,#F6E3A6);border:1px solid #E6C65E}
+.card.maxhi strong{display:block;color:#3A2A06}.card.maxhi .muted{color:#6B5317}
+.mxc{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#3A2A06;background:linear-gradient(135deg,#F6DF8F,#C9971F);box-shadow:0 3px 10px rgba(150,110,20,.35)}
+:root[data-plan="max"] .card{border-color:#ECDDB0;box-shadow:inset 0 2px 0 #F1D98C,0 6px 18px rgba(150,110,20,.08)}
+:root[data-plan="max"] .card.notif{border:1.5px solid #E0B03C;box-shadow:0 8px 26px rgba(150,110,20,.25);position:relative;overflow:hidden}
+:root[data-plan="max"] .card.notif::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,236,170,.22) 50%,transparent 65%);transform:translateX(-120%);animation:mxshine 5s ease-in-out infinite}
+@keyframes mxshine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){:root[data-plan="max"] .card.notif::after{animation:none;display:none}}
+:root[data-plan="max"] .btn:not(.ghost):not([disabled]){background:linear-gradient(135deg,#EBC85A,#B8901F);color:#2E2208}
+:root[data-plan="max"] nav{box-shadow:inset 0 2px 0 #E0B03C,0 -8px 22px rgba(90,60,10,.25)}
+:root[data-plan="max"] nav button[aria-current="page"]{color:#F6DF8F}
+:root[data-plan="biz"]{--brand:#121517;--ink:#141A1C;--accent:#0F7A55;--teal:#2FBF8A;--soft:#E3F1EB;--ground:#F1F5F3;--line:#DFE8E4;--nav:#0E1012;--navTx:#AFC2BA;--navOn:rgba(47,191,138,.18);--hero1:#121517;--hero2:#1E4A3A}
 /* كارت إشعار الصبح: كحلي */
 .card.rep{display:flex;flex-direction:column;gap:6px;border-inline-start:6px solid #2E9E5B}.card.rep .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.card.rep-warn{border-inline-start-color:#E0A21F}.card.rep-no{border-inline-start-color:#C0392B}.card.rep .trow{display:flex;justify-content:space-between;gap:8px}
 .trip.dia{gap:4px}
@@ -293,7 +310,7 @@ nav button[aria-current="page"]{color:#fff;font-weight:800;background:rgba(34,18
 .seaask{display:flex;flex-direction:column;gap:12px;text-align:center}
 .seaask h2{font-size:40px;margin:8px 0}
 .seaask .btn{font-size:19px;padding:16px}
-.card.notif{background:linear-gradient(135deg,#0E2A44,#14506C);color:#fff}
+.card.notif{background:linear-gradient(135deg,var(--hero1,#0E2A44),var(--hero2,#14506C));color:#fff}
 .notif .muted{color:#C9DDE8}
 .notif .chip{background:rgba(255,255,255,.16);color:#fff}
 .notif .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
@@ -540,7 +557,7 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
 </head>
 <body>
 <div id="app">
-<header><img class="logo" src="icons/icon-192.png" width="48" height="48" alt=""><div class="hd"><h1><span class="wm"><span>فيش</span> <span class="wm2">بوك</span><svg class="wv" viewBox="0 0 80 6" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t8 0" fill="none" stroke="#2BB3D6" stroke-width="1.8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span></h1><span id="hArea">الغردقة · نسخة تجريبية</span></div><div id="hAcct"></div></header>
+<header><img class="logo" src="icons/icon-192.png" width="48" height="48" alt=""><div class="hd"><h1><span class="wm"><span>فيش</span> <span class="wm2">بوك</span><svg class="wv" viewBox="0 0 80 6" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t8 0" fill="none" stroke="#2BB3D6" stroke-width="1.8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span></h1><span id="hArea">الغردقة · نسخة تجريبية</span><span id="hPlan" class="plb" hidden><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z"/></svg>عضو ماكس</span></div><div id="hAcct"></div></header>
 <main id="main"></main>
 <div id="mapWrap" hidden>
   <div id="map" dir="ltr"></div>
@@ -1282,22 +1299,25 @@ function seaReport(){
   const b=bestHours(d),m=moonInfo(d),fas=isFasad(hijri(d).day);
   const hrs=b.list.map(x=>tm(x.a)+' لـ '+tm(x.b));
   const moon=m.name+' · '+MOON_KIND[m.kind];
+  const wz=mxw>=BEST_WIND_NOTE,vz=mxv>=REP_WAVE_NOTE,bk=x=>{if(x.sun)return x.sun;const h=new Date(x.a).getHours();return h<5?'night':h<11?'morning':h<14?'noon':h<17?'asr':'night'};
+  const bks=[...new Set(b.list.map(bk))].slice(0,3),MID={'محاق':'mahaq','هلال أول الشهر':'hilal1','تربيع أول':'tarbi1','أحدب متزايد':'ahdab1','بدر':'badr','أحدب متناقص':'ahdab2','تربيع أخير':'tarbi2','هلال آخر الشهر':'hilal2'};
+  const clips=['area-'+area.id,'v-'+v,...(v==='go'?[]:wz&&vz?['why-windwave']:wz?['why-wind']:vz?['why-wave']:['why-score']),'wind-'+Math.min(45,Math.max(0,aw)),'wave-'+(av<0.4?0:av<0.75?1:av<1.25?2:av<1.75?3:4),'score-'+Math.min(100,Math.max(0,s.val)),fas?'fasad':'hamal',...(bks.length?bks.map((k,i)=>(i?'best2-':'best1-')+k):['best-none']),'moon-'+MID[m.name],'kind-'+m.kind,'end'];
   const text=`تقرير البحر في ${area.name}. ${word}${why.length?'، عشان '+why.join(' و'):''}. الرياح في النهار حوالي ${aw} عقدة، والموج حوالي ${av} متر. مؤشر الصيد ${s.val} في المية، ${fas?'فساد':'حمل'}.${hrs.length?' أحسن ساعات: '+hrs.join('، و')+'.':''} القمر: ${moon}.`;
-  const html=`<div class="card rep rep-${v}"><div class="top"><span class="chip">تقرير البحر · ${esc(area.name)}</span>${canSay()?`<button class="btn ghost sm" data-act="repsay">${SPK_ICON()}اسمع من ياسر</button>`:''}</div>
-  <strong style="font-size:18px">${word}</strong>${why.length?`<span class="muted">${why.join(' · ')}</span>`:''}
+  const body=`<strong style="font-size:18px">${word}</strong>${why.length?`<span class="muted">${why.join(' · ')}</span>`:''}
   <div class="trow"><span>الرياح <b>${aw} عقدة</b> <span class="muted">(أعلى ${mxw})</span></span><span>الموج <b>${av.toFixed(1)} م</b></span></div>
   <div class="trow"><span>مؤشر الصيد <b>${s.val}%</b></span><span>${fas?'فساد':'حمل'}</span></div>
   ${hrs.length?`<div class="muted"><b>أحسن ساعات:</b> ${hrs.join(' · ')}</div>`:'<div class="muted">مفيش ساعات ننصح بيها النهارده عشان الرياح.</div>'}
   <div class="muted"><b>القمر:</b> ${moon}</div>
-  <div class="muted" style="font-size:12px">الكلام ده من توقعات الجو، مش ضمان. الريّس هو اللي يقرر في البحر.</div></div>`;
-  return {v,text,html};
+  <div class="muted" style="font-size:12px">الكلام ده من توقعات الجو، مش ضمان. الريّس هو اللي يقرر في البحر.</div>`;
+  const html=`<div class="card rep rep-${v}"><div class="top"><span class="chip">تقرير البحر · ${esc(area.name)}</span>${voiceBtn('repsay','اسمع من ياسر')}</div>${body}</div>`;
+  return {v,text,html,clips,body};
 }
 const SPK_ICON=()=>`<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-inline-end:4px">${SPK_D}</svg>`;
 function morning(){
-  const s=score(today),fas=isFasad(hijri(today).day),nx=nextSlack();
+  const s=score(today),fas=isFasad(hijri(today).day),nx=nextSlack(),r=labs()?seaReport():null,R=r&&r.body;
   const n=trips.filter(t=>t.date===iso(today)&&t.left>0).length,sp=seasonShort(today);
-  return `<div class="card notif"><div class="top"><span class="chip">إشعار الصبح</span><button class="btn ghost sm" data-act="notif" aria-pressed="${notifOn}">${notifOn?'الإشعار شغال':'فعّل الإشعار'}</button></div>
-  <strong style="font-size:16px">النهارده ${s.val}% ·${fas?'فساد':'حمل'}</strong>
+  return `<div class="card notif${R?' rep rep-'+r.v:''}"><div class="top"><span class="chip">${R?'إشعار الصبح · '+esc(area.name):'إشعار الصبح'}</span><button class="btn ghost sm" data-act="notif" aria-pressed="${notifOn}">${notifOn?'الإشعار شغال':'فعّل الإشعار'}</button></div>
+  ${R?r.body+`<div>${voiceBtn('repsay','اسمع من ياسر')}</div>`:`<strong style="font-size:16px">النهارده ${s.val}% ·${fas?'فساد':'حمل'}</strong>`}
   <span class="muted">${nx?'التوقيفة الجاية '+tm(nx)+' · ':''}أهدى رياح ${SLOTS[s.best]}${sp?' · موسم '+sp:''}${n?' · '+n+' رحلة فيها أماكن':''}</span>
   ${notifMsg?'<span class="muted">'+esc(notifMsg)+'</span>':notifOn?(srvOn()?'<span class="muted">هيوصلك على الجهاز ده إشعار كل يوم الصبح، وإشعار لما حد يحجز عندك أو رحلتك تتلغي.</span>':'<span class="muted">في التطبيق الحقيقي الرسالة دي هتوصلك على الموبايل كل يوم الصبح. النسخة التجريبية مبتبعتش إشعارات.</span>'):''}
   <div class="rates"><button class="rate" data-act="nav" data-v="log">سجّل صيدة</button></div></div>`;
@@ -1714,6 +1734,9 @@ function durFilter(){
   <div class="filter two2"><label for="durSel">مدة الرحلة<select id="durSel"><option value="">أي مدة</option>${ns.map(n=>`<option value="${n}" ${String(n)===dur?'selected':''}>${dWord(n)}</option>`).join('')}</select></label>
   <label for="tripAreaSel">منطقة الرحلة<select id="tripAreaSel"><option value="">كل المناطق</option>${areaOpts(tripArea)}</select></label></div>`;
 }
+const MAX_CROWN='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z"/></svg>';
+function maxHello(){if(!labs()||testPlan!=='max')return '';const nm=String((me&&me.name)||'').trim().split(' ')[0];
+  return `<div class="card maxhi"><span class="mxc">${MAX_CROWN}</span><div><strong>أهلاً بيك${nm?' يا '+esc(nm):''}، إنت عضو ماكس</strong><span class="muted">كل مميزات فيش بوك مفتوحالك، من غير إعلانات.</span></div></div>`}
 function home(){
   const d=fromIso(sel),w=weather(d),h=hijri(d),s=score(d),fas=isFasad(h.day),tideChips=`<span class="chip">${fas?'فساد':'حمل'}</span> <span class="chip">${curText(s.cur)}</span>${isTurn(h.day)?' <span class="chip">يوم تحول</span>':''}`;
   const vd=viewDays(),nd=fdays.slice(0,NEAR_DAYS),fv=nd.map(x=>score(x).val),mx=Math.max.apply(null,fv),bestDay=nd[fv.indexOf(mx)];
@@ -1745,7 +1768,7 @@ function home(){
     tripsHtml=`<div class="trip"><strong>${mode==='boat'?'مفيش مركب متاحة كاملة':'مفيش رحلات'}${dur===''?'':' '+dWord(Number(dur))} بتبدأ في اليوم ده</strong><div class="bot"><span class="muted">${alerts[sel]?'هننبهك أول ما تنزل رحلة فيه.':'نبعتلك تنبيه أول ما تنزل رحلة؟'}</span><button class="btn ghost" data-act="alert" ${alerts[sel]?'disabled':''}>${alerts[sel]?'التنبيه شغال':'نبهني'}</button></div></div>`
       +(near.length?'<span class="muted" style="font-weight:700">أقرب اختيارات متاحة</span>'+near.map(tripCard).join(''):'');
   }
-  return `${labs()?seaReport().html+seaCard()+lastYearHtml():''}${morning()}${chart}${adSlot(0)}
+  return `${maxHello()}${morning()}${labs()?seaCard()+lastYearHtml():''}${chart}${adSlot(0)}
   ${s.prelim?`<div class="card sum"><div class="big pre"><b>${s.val}%</b><span>من التيار</span></div>
     <div><h2>${gDate(d)} ${d.getFullYear()}</h2><div class="muted">${hText(d)}</div>
     <div style="margin-top:6px">${tideChips}</div>
@@ -1765,13 +1788,14 @@ function tripsView(){
   const list=trips.filter(t=>matchDur(t)&&t.date>=iso(today)).sort(byDate);
   return `<div class="sec"><h2>الرحلات المتاحة</h2>${sharedMsg?'<span class="chip">'+esc(sharedMsg)+'</span>':''}${srvNote()}${durFilter()}${list.length?list.map((t,i)=>tripCard(t)+(i===1?adSlot(1):'')).join(''):'<span class="muted">مفيش حاجة متاحة بالاختيارات دي.</span>'}</div>`;
 }
+let askPr=false;
 function askView(){
   return `<div class="sec"><h2>اسأل فيش بوك</h2>
   <button class="q" data-act="ask" data-q="best10">إيه أحسن 3 أيام في الـ10 أيام الجاية؟</button>
   <button class="q" data-act="ask" data-q="month">إيه أحسن أيام الشهر الجاي؟</button>
   <button class="q" data-act="ask" data-q="today">النهارده حمل ولا فساد؟</button>
-  <button class="q" data-act="ask" data-q="trips">في رحلات فيها أماكن في أيام كويسة؟</button></div>
-  <div class="sec ans" aria-live="polite">${answer}</div>
+  <button class="q" data-act="ask" data-q="trips">في رحلات فيها أماكن في أيام كويسة؟</button>${labs()?`<button class="q" data-act="askpr" aria-pressed="${askPr}">أسعار السمك النهارده</button>`:''}</div>
+  ${askPr&&labs()&&typeof pricesView==='function'?pricesView():`<div class="sec ans" aria-live="polite">${answer}</div>`}
   ${yasserBox()}`;
 }
 /* ---------- ياسر: إجابات جاهزة من غير ذكاء اصطناعي ----------
@@ -2366,7 +2390,7 @@ function enStart(){
 }
 function enSync(){
   const want=lang==='en'&&labs();
-  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=8';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
+  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=9';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
   else if(!want&&enOn)location.reload();
 }
 /* نوع الحساب: في الفري التغيير مفتوح. في باقة مدفوعة، النوع اللي باقتك مش بتغطيه محتاج ترقية الأول */
@@ -2391,7 +2415,7 @@ function adSlot(i){if(can('noads'))return '';const a=ADS[i%ADS.length];
 function labsBar(){if(!labs())return '';
   return `<div class="labs"><div class="lbt"><b>وضع التجربة</b><span>ظاهر ليك إنت بس</span></div>
   <div class="seg s4" role="group" aria-label="الباقة التجريبية">${PLAN_ORDER.map(k=>`<button data-act="plantest" data-p="${k}" aria-pressed="${testPlan===k}">${PLANS[k].short||PLANS[k].name}</button>`).join('')}</div>
-  <div class="lbn">${[['plans','الباقات'],['prices','أسعار الجملة'],['safety','الأمان والدليل'],['biz','إدارة المركب'],['boatdata','بيانات المركب'],['partner','مهام الشريك']].map(x=>`<button data-act="labgo" data-v="${x[0]}" aria-pressed="${view===x[0]||(view==='manage'&&mtab===x[0])}">${x[1]}</button>`).join('')}${view==='home'&&canSay()?'<button data-act="sayhome">اسمع حالة الجو</button>':''}</div></div>`}
+  <div class="lbn">${[['plans','الباقات'],['safety','الأمان والدليل'],['biz','إدارة المركب'],['boatdata','بيانات المركب'],['partner','مهام الشريك']].map(x=>`<button data-act="labgo" data-v="${x[0]}" aria-pressed="${view===x[0]||(view==='manage'&&mtab===x[0])}">${x[1]}</button>`).join('')}${view==='home'&&canSay()?'<button data-act="sayhome" data-vkey="sayhome" data-vlabel="اسمع حالة الجو"><span class="vl">'+(voiceKey()==='sayhome'?'وقّف الصوت':'اسمع حالة الجو')+'</span></button>':''}</div></div>`}
 /* بيانات المركب (وضع التجربة بس): الكود كله في boat-data.js، وبيتحمل أول مرة الشاشة تتفتح */
 let bdLoad=0;function boatDataView(){if(window.BoatData)return BoatData.view();if(!bdLoad){bdLoad=1;const s=document.createElement('script');s.src='boat-data.js?v=5';s.onload=()=>{if(view==='boatdata')render()};s.onerror=()=>{bdLoad=0};document.head.appendChild(s)}return '<div class="card"><p class="muted">بيحمّل…</p></div>'}
 function plansView(){
@@ -2696,10 +2720,25 @@ const VOICE_MAX=60;
 /* لو الموبايل معندوش صوت عربي، أزرار "اسمع" مبتظهرش بدل ما تتكلم غلط */
 const canSay=()=>{if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance!=='function')return false;const vs=speechSynthesis.getVoices();return !vs.length||vs.some(v=>/^ar/i.test(v.lang))};
 try{if('speechSynthesis' in window)speechSynthesis.getVoices()}catch(e){}
-function say(text){if(!canSay())return;
+function say(text,onEnd){if(!canSay()){if(onEnd)onEnd();return}
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text),vs=speechSynthesis.getVoices(),v=vs.find(x=>/^ar[-_]EG/i.test(x.lang))||vs.find(x=>/^ar/i.test(x.lang));
-    if(v)u.voice=v;u.lang=v?v.lang:'ar-SA';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+    if(v)u.voice=v;u.lang=v?v.lang:'ar-SA';u.rate=.9;if(onEnd){u.onend=onEnd;u.onerror=onEnd}speechSynthesis.speak(u)}catch(e){if(onEnd)onEnd()}}
 const sayStop=()=>{try{if(canSay())speechSynthesis.cancel()}catch(e){}};
+/* صوت ياسر المتسجّل: جمل قصيرة في audio/rep/<id>.mp3 (القايمة في tools/voice-report-list.mjs) بتتشغل ورا بعض.
+   لو ملف منهم ما اشتغلش بيكمّل بصوت الموبايل. نفس الزرار بيشغّل ويوقّف (voiceKey بيقول مين اللي شغال) */
+let voiceQ=null;
+const voiceKey=()=>voiceQ?voiceQ.key:(canSay()&&speechSynthesis.speaking?'tts':null);
+function voiceBtns(){document.querySelectorAll('[data-vkey]').forEach(b=>{const on=voiceQ&&voiceQ.key===b.dataset.vkey;b.setAttribute('aria-pressed',on?'true':'false');const l=b.querySelector('.vl');if(l)l.textContent=on?'وقّف الصوت':b.dataset.vlabel})}
+function voiceStop(){const q=voiceQ;voiceQ=null;if(q){q.dead=1;try{q.cur&&q.cur.pause()}catch(e){}}sayStop();voiceBtns()}
+function voicePlay(key,ids,text){voiceStop();const q={key,dead:0};voiceQ=q;voiceBtns();
+  const end=()=>{if(voiceQ===q){voiceQ=null;voiceBtns()}};
+  const auds=ids.map(id=>{const a=new Audio('audio/rep/'+id+'.mp3?v=1');a.preload='auto';return a});
+  const next=i=>{if(q.dead)return;if(i>=auds.length)return end();const a=auds[i];q.cur=a;
+    a.onended=()=>next(i+1);a.onerror=()=>{if(q.dead)return;q.cur=null;say(text,end)};
+    const p=a.play();if(p&&p.catch)p.catch(()=>{if(!q.dead){q.cur=null;say(text,end)}})};
+  next(0)}
+function sayK(key,text){voiceStop();const q={key,dead:0};voiceQ=q;voiceBtns();say(text,()=>{if(voiceQ===q){voiceQ=null;voiceBtns()}})}
+const voiceBtn=(key,label)=>`<button class="btn ghost sm" data-act="${key}" data-vkey="${key}" data-vlabel="${label}" aria-pressed="${voiceQ&&voiceQ.key===key}">${SPK_ICON()}<span class="vl">${voiceQ&&voiceQ.key===key?'وقّف الصوت':label}</span></button>`;
 const canRec=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 let vr=null;
 function vrReset(){if(!vr)return;clearInterval(vr.timer);try{if(vr.rec&&vr.rec.state!=='inactive'){vr.rec.onstop=null;vr.rec.stop()}}catch(e){}
@@ -2749,7 +2788,7 @@ function partnerWelcome(force){
   lsSet(k,'1');
   $('#sheet').innerHTML=`<div>${PARTNER}</div><h2>مبروك، بقيت شريك مؤسس في فيش بوك</h2><span class="muted">إدارة فيش بوك اختارتك من الشركاء المؤسسين. إنت من الناس اللي بتبني التطبيق معانا، وده المطلوب منك:</span>
     <div class="trip dg"><ol>${PWEL.map(x=>'<li>'+x+'</li>').join('')}</ol></div>
-    ${canSay()?`<button type="button" class="btn ghost vbtn" data-act="pwelsay">${ic(SPK_D,22)}اسمع الشرح</button>`:''}
+    ${canSay()?`<button type="button" class="btn ghost vbtn" data-act="pwelsay" data-vkey="pwelsay" data-vlabel="اسمع الشرح">${ic(SPK_D,22)}<span class="vl">اسمع الشرح</span></button>`:''}
     ${canRec()?`<button type="button" class="btn vbtn" data-act="vmstart">${ic(MIC_D,22)}نفّذ المهام بالصوت</button>`:''}
     <div class="rowbtns"><button class="btn${canRec()?' ghost':''}" type="button" data-act="acctgo" data-v="partner">افتح مهامي</button><button class="btn ghost" type="button" data-act="close">قفل</button></div>`;
   $('#ovl').hidden=false;
@@ -2837,7 +2876,7 @@ function welcomeMsg(force){
 function openVm(i,pre){
   const t=pt.tasks[i];if(!t){closeSheet();return}vrReset();
   $('#sheet').innerHTML=`<div><span class="chip">مهمة ${i+1} من ${pt.tasks.length}</span></div><h2>${esc(t.title)}</h2><span class="muted">${esc(t.hint||'')}</span>
-    ${canSay()?`<button type="button" class="btn ghost vbtn" data-act="ptsay" data-id="${t.id}">${ic(SPK_D,22)}اسمع السؤال تاني</button>`:''}
+    ${canSay()?`<button type="button" class="btn ghost vbtn" data-act="ptsay" data-id="${t.id}" data-vkey="ptsay-${t.id}" data-vlabel="اسمع السؤال تاني">${ic(SPK_D,22)}<span class="vl">اسمع السؤال تاني</span></button>`:''}
     <form id="ptForm" data-id="${t.id}" data-vm="1" novalidate><div id="ptVoice" class="vbox"></div><div class="err" id="ptErr" role="alert"></div>
       <div class="rowbtns"><button class="btn" type="submit">ابعت</button><button class="btn ghost" type="button" data-act="vmnext" data-i="${i+1}">${i+1<pt.tasks.length?'المهمة اللي بعدها':'خلصت'}</button></div></form>
     <button class="btn ghost" type="button" data-act="close">قفل</button>`;
@@ -2870,7 +2909,7 @@ function mgPartner(){
   const list=pt.tasks.map(t=>{const n=pt.mine.filter(a=>a.task_id===t.id).length;
     return `<button class="q ptq" data-act="ptopen" data-id="${t.id}"><strong>${esc(t.title)}</strong><span class="chip okc">+${ptTaskPts(t.id)} نقطة</span>${n?`<span class="chip">بعت ${n}</span>`:''}<br><span class="muted">${esc(t.hint||'')}</span></button>`}).join('');
   return `<div class="card pth">${PARTNER}<h2>مهام الشريك المؤسس</h2><span class="muted">إنت من الناس اللي بتبني فيش بوك معانا. كل معلومة بتبعتها من هنا بتدخل في التطبيق: الخريطة ومؤشر الصيد ومواسم السمك. اختار أي مهمة واملا الخانات أو سجّل إجابتك بصوتك، بتاخد دقيقة.</span>
-    ${canSay()?`<button class="btn ghost sm vbtn" data-act="ptsayall">${ic(SPK_D,20)}اسمع الشرح</button>`:''}
+    ${canSay()?`<button class="btn ghost sm vbtn" data-act="ptsayall" data-vkey="ptsayall" data-vlabel="اسمع الشرح">${ic(SPK_D,20)}<span class="vl">اسمع الشرح</span></button>`:''}
     ${canRec()?`<button class="btn vbtn" style="align-self:stretch" data-act="vmstart">${ic(MIC_D,22)}نفّذ المهام بالصوت</button>`:''}
     ${isPartner()?'<button class="btn ghost sm" data-act="pwel">إزاي أنفّذ المهام؟</button>':''}
     <div class="tiles"><div class="tile"><b>${pts}</b><span>نقطة</span></div><div class="tile"><b>${pt.mine.length}</b><span>مساهمة</span></div><div class="tile"><b>${wk}</b><span>آخر 7 أيام</span></div></div>
@@ -2892,7 +2931,7 @@ function openPt(id){
   const t=pt.tasks.find(x=>x.id===id);if(!t)return;
   vrReset();
   $('#sheet').innerHTML=`<h2>${esc(t.title)}</h2><span class="muted">${esc(t.hint||'')}</span>
-  ${canSay()?`<button type="button" class="btn ghost vbtn" data-act="ptsay" data-id="${t.id}">${ic(SPK_D,22)}اسمع السؤال</button>`:''}
+  ${canSay()?`<button type="button" class="btn ghost vbtn" data-act="ptsay" data-id="${t.id}" data-vkey="ptsay-${t.id}" data-vlabel="اسمع السؤال">${ic(SPK_D,22)}<span class="vl">اسمع السؤال</span></button>`:''}
   <form id="ptForm" data-id="${t.id}" novalidate><div id="ptVoice" class="vbox"></div>${ptFields(t).map(ptInput).join('')}
     <div class="err" id="ptErr" role="alert"></div>
     <div class="rowbtns"><button class="btn" type="submit">ابعت</button><button class="btn ghost" type="button" data-act="close">إلغاء</button></div></form>`;
@@ -3717,6 +3756,7 @@ function openAcct(){
 /* اسم قسم المجتمع الجديد "البفة": ظاهر في وضع التجربة بس لحد ما يتنزّل للناس */
 const COM=()=>labs()?'البفة':'المجتمع';
 function render(){
+  {const pk=labs()?testPlan:'free';if(document.documentElement.dataset.plan!==pk)document.documentElement.dataset.plan=pk;const hp=$('#hPlan');if(hp)hp.hidden=pk!=='max'}
   $('#hAcct').innerHTML=acctChip();const nc=$('#navCom');if(nc)nc.textContent=COM();enSync();
   const isMap=view==='map';$('#main').hidden=isMap;$('#mapWrap').hidden=!isMap;
   if(isMap){$('#main').innerHTML='';document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});showMap();return}
@@ -3795,17 +3835,18 @@ document.addEventListener('click',e=>{
   else if(act==='acct')openAcct();
   else if(act==='ptopen'){if(/^-?\d+$/.test(a.dataset.id))openPt(Number(a.dataset.id))}
   else if(act==='ptload'){pt=ptNew();render()}
-  else if(act==='ptsay'){const t=pt.tasks.find(x=>x.id===Number(a.dataset.id));if(t)say(ptSayText(t))}
-  else if(act==='ptsayall')say('أهلاً بيك يا شريك. من هنا بتساعدنا نبني فيش بوك. اختار أي مهمة من اللي تحت، وجاوب بالكتابة أو برسالة صوتية. المهام هي: '+pt.tasks.map(t=>t.title).join('، ')+'.');
+  else if(a.dataset.vkey&&(voiceKey()===a.dataset.vkey||voiceKey()==='tts')){voiceStop()}
+  else if(act==='ptsay'){const t=pt.tasks.find(x=>x.id===Number(a.dataset.id));if(t)sayK('ptsay-'+t.id,ptSayText(t))}
+  else if(act==='ptsayall')sayK('ptsayall','أهلاً بيك يا شريك. من هنا بتساعدنا نبني فيش بوك. اختار أي مهمة من اللي تحت، وجاوب بالكتابة أو برسالة صوتية. المهام هي: '+pt.tasks.map(t=>t.title).join('، ')+'.');
   else if(act==='vmstart')vmStart();
   else if(act==='vmnext'){const i=Number(a.dataset.i);if(i<pt.tasks.length)openVm(i,'');else{closeSheet();say('خلصت كل المهام. تسلم إيدك.')}}
   else if(act==='pwel')partnerWelcome(true);
-  else if(act==='pwelsay')say(PWEL_SAY);
+  else if(act==='pwelsay')sayK('pwelsay',PWEL_SAY);
   else if(act==='vrstart')vrStart();
   else if(act==='vrstop'){if(vr&&vr.state==='rec'){try{vr.rec.stop()}catch(e){}}}
   else if(act==='vrdrop'){vrReset();drawVr()}
   else if(act==='admvoice'){if(isAdmin()&&/^[0-9a-f-]{36}\/[\w.-]{5,60}$/.test(a.dataset.p))admVoice(a.dataset.p,a)}
-  else if(act==='sayhome'){if(labs()){const d=fromIso(sel),sc=score(d),w=weather(d);say(gDate(d)+'. مؤشر الصيد '+sc.val+' في المية. '+(sc.prelim?'لسه مفيش توقعات جو لليوم ده.':sWord(sc.val)+'. الرياح في النهار حوالي '+Math.round((w.wind[1]+w.wind[2]+w.wind[3]+w.wind[4]+w.wind[5])/5)+' عقدة، والموج '+w.wave[2].toFixed(1)+' متر.'))}}
+  else if(act==='sayhome'){if(labs()){const d=fromIso(sel),sc=score(d),w=weather(d),aw=Math.round((w.wind[1]+w.wind[2]+w.wind[3]+w.wind[4]+w.wind[5])/5),wv=w.wave[2];const txt=(gDate(d)+'. مؤشر الصيد '+sc.val+' في المية. '+(sc.prelim?'لسه مفيش توقعات جو لليوم ده.':sWord(sc.val)+'. الرياح في النهار حوالي '+Math.round((w.wind[1]+w.wind[2]+w.wind[3]+w.wind[4]+w.wind[5])/5)+' عقدة، والموج '+w.wave[2].toFixed(1)+' متر.'));if(sc.prelim)sayK('sayhome',txt);else voicePlay('sayhome',['score-'+Math.min(100,Math.max(0,sc.val)),'wind-'+Math.min(45,Math.max(0,aw)),'wave-'+(wv<0.4?0:wv<0.75?1:wv<1.25?2:wv<1.75?3:4)],txt)}}
   else if(act==='admpartner'){if(isAdmin()&&/^[0-9a-f-]{36}$/.test(a.dataset.id))admPartner(a.dataset.id,a.dataset.on==='1',a)}
   else if(act==='welcome')welcomeMsg(true);
   else if(act==='welsay')welPlay();
@@ -3850,7 +3891,8 @@ document.addEventListener('click',e=>{
   else if(act==='edittrip')openEditTrip(Number(a.dataset.id));
   else if(act==='triparea'){const be=$('#bars');if(be)barScroll=be.scrollLeft;setArea(a.dataset.id)}
   else if(act==='mode'){mode=a.dataset.m;render()}
-  else if(act==='ask')ask(a.dataset.q);
+  else if(act==='ask'){askPr=false;ask(a.dataset.q)}
+  else if(act==='askpr'){askPr=!askPr;render()}
   else if(act==='ysend')ySend();
   else if(act==='yq'){const f=yFaq().find(x=>x.id===a.dataset.id);if(f)ySend(f.q)}
   else if(act==='yclear'){yChat=[];ySave();render()}
@@ -3860,7 +3902,7 @@ document.addEventListener('click',e=>{
   else if(act==='reload'){live='loading';render();loadLive()}
   else if(act==='ratetrip')openTripRate(Number(a.dataset.id));
   else if(act==='nav')go(a.dataset.v);
-  else if(act==='repsay'){say(seaReport().text)}
+  else if(act==='repsay'){if(voiceKey()==='repsay')voiceStop();else{const r=seaReport();if(r.clips)voicePlay('repsay',r.clips,r.text);else voiceStop()}}
   else if(act==='seastart'){openSea()}
   else if(act==='seaback'){seaTrip=null;seaSave();closeSheet();render();if(view==='map')mapBar()}
   else if(act==='seapos'){seaShare('go')}

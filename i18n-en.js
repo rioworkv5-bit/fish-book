@@ -1872,5 +1872,8 @@ window.I18N_EN={
 "نص الخريطة":"Map center",
 "أقرب مكان معروف:":"Nearest known place:",
 "عمق من أجهزة المراكب:":"Depth from boat sounders:",
-"اعرضها على الخريطة":"Show on the map"
+"اعرضها على الخريطة":"Show on the map",
+"أسعار السمك النهارده":"Fish prices today",
+"أسعار سمك البحر النهارده":"Sea fish prices today",
+"دي أسعار الجملة لسمك البحر في سوق العبور بالقاهرة. سعر القطاعي في المحلات وأسعار الغردقة أعلى من كده.":"These are wholesale sea fish prices at Obour market in Cairo. Retail prices in shops and in Hurghada are higher."
 };
