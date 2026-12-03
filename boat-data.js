@@ -10,6 +10,7 @@
 (function(root){
 'use strict';
 const hasDom=typeof document!=='undefined';
+const SELF=hasDom&&document.currentScript?document.currentScript.src:'';
 
 /* ---------- 1) مولد رحلات تجريبية ---------- */
 const DT=2;                                   /* ثانيتين بين كل قراية */
@@ -235,7 +236,21 @@ function makeAlerts(cfg,ctx){cfg=alertCfg(cfg);ctx=ctx||{};
       if(t>=s-cfg.slackMin*60000&&t<s){slackDone.add(s);add('slack_soon','التوقيفة كمان '+Math.max(1,Math.round((s-t)/60000))+' دقيقة تقريبًا، الساعة '+hhmm(s)+'.')}}
     return out}}}
 
-const api={demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,ownerStats,anglerText,makeFamilyToken,familyStatus,ALERT_TYPES,ALERT_DEFAULTS,alertCfg,makeAlerts,DT,HOME,_geo:{dist,bearing,move}};
+/* مراجعة ملف القواعد (boat-rules.js): بيرجع قايمة بالغلطات بالكلام. names = أسماء جدول المواسم لو موجودة. */
+function checkRules(R,names){const bad=[];if(!R||typeof R!=='object'||!R.species||typeof R.species!=='object')return ['الملف مافيهوش species'];
+  const strs=(v,k,n)=>{if(!Array.isArray(v)||v.some(x=>typeof x!=='string'||!x.trim()))bad.push(n+': '+k+' لازم تكون كلام بين علامتين " ومفصول بفاصلة')};
+  for(const n of Object.keys(R.species)){const f=R.species[n];if(!f||typeof f!=='object'){bad.push(n+': مكتوبة غلط');continue}
+    if(names&&names.length&&!names.includes(n))bad.push(n+': الاسم ده مش في جدول المواسم');
+    if(f.depth!=null){const d=f.depth;if(!Array.isArray(d)||d.length!==2||!d.every(x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<=500))bad.push(n+': العمق لازم يكون رقمين زي [20, 40]');
+      else if(d[0]>=d[1])bad.push(n+': أول رقم في العمق لازم يكون أصغر من التاني')}
+    strs(f.methods||[],'طرق الصيد',n);strs(f.baits||[],'الطُعم',n);if(f.note!=null&&typeof f.note!=='string')bad.push(n+': الملاحظة لازم تكون كلام')}
+  return bad}
+/* القواعد المكتوبة لسمكة: اللي مليان بس. لو مفيش حاجة مكتوبة بيرجع null */
+function rulesOf(R,n){const f=R&&R.species&&R.species[n];if(!f)return null;
+  const o={depth:Array.isArray(f.depth)&&f.depth.length===2&&f.depth[0]<f.depth[1]?f.depth:null,methods:(f.methods||[]).filter(Boolean),baits:(f.baits||[]).filter(Boolean),note:f.note||''};
+  return o.depth||o.methods.length||o.baits.length||o.note?o:null}
+
+const api={checkRules,rulesOf,demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,ownerStats,anglerText,makeFamilyToken,familyStatus,ALERT_TYPES,ALERT_DEFAULTS,alertCfg,makeAlerts,DT,HOME,_geo:{dist,bearing,move}};
 Object.defineProperty(api,'rate',{get:()=>rate,set:v=>{rate=Math.max(.1,Number(v)||1)}});
 root.BoatData=api;
 if(!hasDom)return;
@@ -368,8 +383,10 @@ const sumCache=new Map();
 const appSlacks=t=>{try{if(typeof tideEvents!=='function'||typeof SLACK_LAG==='undefined')return [];
   return tideEvents(t-2*3600000,t+3*3600000).ev.map(e=>e.t+SLACK_LAG)}catch(e){return []}};
 /* مدى العمق لكل سمكة من ملف القواعد (boat-rules.js). لو فاضي بيرجع null ومفيش تنبيه. */
-function rulesRange(name){const R=root.BoatRules,f=R&&R.species&&R.species[name],d=f&&f.depth;
-  return Array.isArray(d)&&d.length===2&&isFinite(d[0])&&isFinite(d[1])&&d[0]>=0&&d[0]<d[1]?[+d[0],+d[1]]:null}
+function rulesRange(name){const R=root.BoatRules;if(!R||checkRules({species:{[name]:R.species&&R.species[name]}}).length)return null;
+  const f=rulesOf(R,name);return f&&f.depth?[f.depth[0],f.depth[1]]:null}
+/* ملف القواعد بيتحمل مع الشاشة من نفس مكان boat-data.js */
+if(!root.BoatRules&&typeof document.createElement==='function'&&document.head){const sc=document.createElement('script');sc.src=new URL('boat-rules.js?v=1',SELF||location.href).href;sc.onload=()=>{if(S.tab==='alerts'||S.tab==='help')paint()};document.head.appendChild(sc)}
 const speciesNames=()=>{try{if(typeof SPECIES!=='undefined'&&SPECIES.length)return SPECIES.map(f=>f.name)}catch(e){}
   return root.BoatRules&&root.BoatRules.species?Object.keys(root.BoatRules.species):[]};
 const alertCtx={trip:null,casts:[],slacks:appSlacks,range:rulesRange};
