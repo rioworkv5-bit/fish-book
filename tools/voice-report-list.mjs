@@ -11,9 +11,9 @@ export const MOON_IDS=Object.fromEntries(Object.entries(MOONS).map(([k,v])=>[v,k
 const BEST={dawn:'الفجر',morning:'الصبح',noon:'الضهر',asr:'العصر',dusk:'المغرب',night:'بالليل'};
 export function list(){
   const L=[];const add=(id,text)=>L.push({id,text});
-  for(const [k,v] of Object.entries(AREAS))add('area-'+k,'تقرير البحر في '+v+'.');
+  for(const [k,v] of Object.entries(AREAS))add('area-'+k,'تقرير البحر في '+(k==='gubal'?'جُوبَل':v)+'.');
   add('v-go','اطلع، البحر كويس النهارده.');add('v-warn','خلي بالك النهارده.');add('v-no','بلاش النهارده.');
-  add('why-wind','عشان الرياح عالية.');add('why-wave','عشان الموج عالي.');add('why-windwave','عشان الرياح والموج عاليين.');add('why-score','عشان مؤشر الصيد واطي.');
+  add('why-wind','عشان الرياح عالية.');add('why-wave','عشان الموج عالي.');add('why-windwave','عشان الرياح والموج عاليين.');add('why-score','عشان مؤشر الصيد وَاطِي.');
   for(let n=0;n<=45;n++)add('wind-'+n,n===0?'الرياح في النهار هادية خالص.':n===1?'الرياح في النهار حوالي عقدة واحدة.':n===2?'الرياح في النهار حوالي عقدتين.':'الرياح في النهار حوالي '+num(n)+(n<=10?' عُقد.':' عقدة.'));
   add('wave-0','والموج هادي، أقل من نص متر.');add('wave-1','والموج حوالي نص متر.');add('wave-2','والموج حوالي متر.');add('wave-3','والموج حوالي متر ونص.');add('wave-4','والموج عالي، أكتر من متر ونص.');
   for(let n=0;n<=100;n++)add('score-'+n,'مؤشر الصيد '+num(n)+' في المية.');

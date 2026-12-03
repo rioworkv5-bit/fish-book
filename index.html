@@ -2732,7 +2732,7 @@ function voiceBtns(){document.querySelectorAll('[data-vkey]').forEach(b=>{const 
 function voiceStop(){const q=voiceQ;voiceQ=null;if(q){q.dead=1;try{q.cur&&q.cur.pause()}catch(e){}}sayStop();voiceBtns()}
 function voicePlay(key,ids,text){voiceStop();const q={key,dead:0};voiceQ=q;voiceBtns();
   const end=()=>{if(voiceQ===q){voiceQ=null;voiceBtns()}};
-  const auds=ids.map(id=>{const a=new Audio('audio/rep/'+id+'.mp3?v=1');a.preload='auto';return a});
+  const auds=ids.map(id=>{const a=new Audio('audio/rep/'+id+'.mp3?v=2');a.preload='auto';return a});
   const next=i=>{if(q.dead)return;if(i>=auds.length)return end();const a=auds[i];q.cur=a;
     a.onended=()=>next(i+1);a.onerror=()=>{if(q.dead)return;q.cur=null;say(text,end)};
     const p=a.play();if(p&&p.catch)p.catch(()=>{if(!q.dead){q.cur=null;say(text,end)}})};
