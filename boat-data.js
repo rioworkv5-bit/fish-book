@@ -250,7 +250,25 @@ function rulesOf(R,n){const f=R&&R.species&&R.species[n];if(!f)return null;
   const o={depth:Array.isArray(f.depth)&&f.depth.length===2&&f.depth[0]<f.depth[1]?f.depth:null,methods:(f.methods||[]).filter(Boolean),baits:(f.baits||[]).filter(Boolean),note:f.note||''};
   return o.depth||o.methods.length||o.baits.length||o.note?o:null}
 
-const api={checkRules,rulesOf,demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,ownerStats,anglerText,makeFamilyToken,familyStatus,ALERT_TYPES,ALERT_DEFAULTS,alertCfg,makeAlerts,DT,HOME,_geo:{dist,bearing,move}};
+/* الفرصة بالكلام بس (عالية، متوسطة، ضعيفة)، من غير نسبة بالأرقام.
+   مبنية على حاجات التطبيق عارفها أصلًا: جدول المواسم، والتوقيفة من كارت المد، والعمق لو أحمد كتبه في ملف القواعد.
+   من غير رحلات متسجلة تثبتها (أقل من 3) الفرصة مابتوصلش «عالية». ده ترتيب مؤقت لحد ما أحمد يراجعه.
+   x: {name, inSeason, peak, slackMin: دقايق لأقرب توقيفة أو null, depth, range: [أقل، أكتر] أو null, trips} */
+const CH={high:'عالية',mid:'متوسطة',low:'ضعيفة'};
+function chanceOf(x){const why=[];let pts=0;
+  if(x.inSeason==null)why.push('مواسم السمك مش متحملة، فمش عارفين الموسم');
+  else if(!x.inSeason)why.push(x.name+' مش في موسمه دلوقتي');
+  else{pts++;why.push(x.name+' في موسمه');if(x.peak){pts++;why.push('والشهر ده من أحسن شهوره')}}
+  if(x.slackMin!=null&&x.slackMin<=45){pts++;why.push('التوقيفة '+(x.slackMin<1?'دلوقتي':'قريبة (حوالي '+Math.round(x.slackMin)+' دقيقة)'))}
+  if(x.range&&x.depth!=null){if(x.depth>=x.range[0]&&x.depth<=x.range[1]){pts++;why.push('العمق '+r1(x.depth)+' متر في المدى اللي في القواعد')}else why.push('العمق '+r1(x.depth)+' متر برّه المدى اللي في القواعد')}
+  else if(!x.range)why.push('العمق المناسب لـ'+x.name+' لسه مش مكتوب في القواعد');
+  let lv=x.inSeason&&pts>=3?'high':x.inSeason&&pts>=2?'mid':'low';
+  const capped=lv==='high'&&!(x.trips>=3);if(capped)lv='mid';
+  return{level:lv,word:CH[lv],why,trips:x.trips||0,capped}}
+/* الكلام اللي ياسر بيقوله بصوته لما الفرصة تتغير. قصير وبلغة الصيادين. */
+function chanceSay(name,c){return 'يا ريس، الفرصة لـ'+name+' بقت '+c.word+'. '+(c.why[0]||'')+'.'}
+
+const api={chanceOf,chanceSay,checkRules,rulesOf,demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,ownerStats,anglerText,makeFamilyToken,familyStatus,ALERT_TYPES,ALERT_DEFAULTS,alertCfg,makeAlerts,DT,HOME,_geo:{dist,bearing,move}};
 Object.defineProperty(api,'rate',{get:()=>rate,set:v=>{rate=Math.max(.1,Number(v)||1)}});
 root.BoatData=api;
 if(!hasDom)return;
@@ -273,7 +291,7 @@ function connect(){if(S.conn)return;const def=sources[S.src],ok=def&&def.ready()
   S.conn=def.open({
     onStatus:s=>{S.status=s;paint()},
     onPoint:p=>{S.last=p;S.lastAt=Date.now();S.n++;S.ring.push(p);if(S.ring.length>8)S.ring.shift();
-      const al=S.eng.step(p);if(al.length)onAlerts(al);
+      const al=S.eng.step(p);if(al.length)onAlerts(al);helpTick();
       if(S.status!=='on'){S.status='on';paint()}else live();rec.add(p).catch(storeFail)},
     onEnd:()=>{disconnect('الرحلة التجريبية خلصت.')}});
   S.trip=S.conn.trip;alertCtx.trip=S.trip.id;
@@ -395,10 +413,41 @@ function alertCfgSave(c){lsS('fishbook-boat-alerts',JSON.stringify(c));if(S.eng)
 function onAlerts(list){for(const a of list){S.alerts.unshift(a)}S.alerts.length=Math.min(S.alerts.length,40);
   S.alertTop=list.find(a=>a.level==='high')||list[list.length-1];
   if(navigator.vibrate)try{navigator.vibrate(S.alertTop.level==='high'?[200,100,200]:120)}catch(e){}
+  yasserSay((S.alertTop.level==='high'?'خلي بالك يا ريس. ':'يا ريس، ')+S.alertTop.text);
   alertBar();if(S.tab==='alerts')paint()}
 function alertBarHtml(){const a=S.alertTop;if(!a)return '';
   return `<div class="bd-al${a.level==='high'?' bd-al-hi':''}" role="alert"><div><b>${esc(ALERT_TYPES[a.type].label)}</b> · ${hhmm(a.t)}<br>${esc(a.text)}${a.note?'<br><span class="bd-fix">'+FIXED+'</span>':''}</div><button class="bd-x" data-bd="alx" aria-label="اقفل التنبيه">×</button></div>`}
 function alertBar(){const el=$('#bdAlert');if(el)el.innerHTML=alertBarHtml()}
+/* كارت المساعد (ماكس الصياد): الفرصة بالكلام، وأسبابها، وقواعد أحمد للسمكة لو مكتوبة، وصوت ياسر. */
+function seasonOf(name,d){try{if(typeof SPECIES==='undefined')return{in:null,peak:false};const f=SPECIES.find(x=>x.name===name);if(!f)return{in:null,peak:false};
+  const inn=typeof inSeasonOn==='function'?inSeasonOn(d).some(x=>x.name===name):f.m.includes(d.getMonth()+1);return{in:inn,peak:inn&&f.pk.includes(d.getMonth()+1)}}catch(e){return{in:null,peak:false}}}
+const helpG=()=>{try{return Object.assign({species:'',voice:true},JSON.parse(lsG('fishbook-boat-helper','{}')))}catch(e){return{species:'',voice:true}}};
+const helpS=o=>lsS('fishbook-boat-helper',JSON.stringify(o));
+function nowDepth(){const d=S.ring.map(p=>p.depth).filter(x=>x!=null&&x>0);return d.length?median(d):null}
+function helpChance(){const h=helpG();if(!h.species)return null;const t=S.last?S.last.t:Date.now(),se=seasonOf(h.species,new Date(t)),sl=appSlacks(t);
+  const near=sl.length?Math.min(...sl.map(x=>Math.abs(x-t)))/60000:null;
+  return chanceOf({name:h.species,inSeason:se.in,peak:se.peak,slackMin:near,depth:S.conn?nowDepth():null,range:rulesRange(h.species),trips:0})}
+function yasserSay(text){if(!helpG().voice||!text)return;try{if(typeof say==='function'){say(text);return}
+  if(root.speechSynthesis&&typeof SpeechSynthesisUtterance==='function'){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-EG';u.rate=.9;speechSynthesis.speak(u)}}catch(e){}}
+let lastWord=null,lastCh=0;
+function helpTick(force){const now=Date.now();if(!force&&now-lastCh<60000)return;lastCh=now;const c=helpChance(),h=helpG();
+  if(c&&lastWord&&c.word!==lastWord&&S.conn)yasserSay(chanceSay(h.species,c));lastWord=c?c.word:null;if(S.tab==='help')paint()}
+const CHC={high:'#1f9d55',mid:'#d99a1c',low:'#8a97a3'};
+function helpHtml(){const h=helpG(),c=helpChance(),R=h.species?rulesOf(root.BoatRules,h.species):null,intro=lsG('fishbook-boat-helper-intro','0')!=='1';
+  return `${intro?`<div class="card bd-intro"><h2>أنا ياسر، مساعدك في البحر <span class="chip">ماكس الصياد</span></h2>
+    <p>هقولك الفرصة للسمكة اللي بتدور عليها بالكلام: عالية، متوسطة، أو ضعيفة، وليه. ولما حاجة مهمة تتغير هقولهالك بصوتي.</p>
+    <p>أنا مابشوفش سمك ولا صورة السونار. أنا بقرا العمق والحرارة من جهاز المركب، والموسم والتوقيفة من التطبيق.</p>
+    <p><b>${FIXED}</b></p><div class="rowbtns"><button class="btn" data-bd="introok">فهمت</button></div></div>`:''}
+  <div class="card"><h2>المساعد <span class="chip">ماكس الصياد</span></h2>
+    <label class="bd-num"><span>بتدور على</span><select id="bdHelpSp"><option value="">اختار سمكة</option>${speciesNames().map(n=>`<option${n===h.species?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+    ${c?`<div class="bd-chance" style="border-color:${CHC[c.level]}"><span>الفرصة</span><b style="color:${CHC[c.level]}">${c.word}</b></div>
+      <ul class="bd-why">${c.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+      <p class="muted">${c.trips?'مبنية على '+c.trips+' رحلة متسجلة.':'لسه مفيش رحلات متسجلة تثبتها، فدي من الموسم والتوقيفة والقواعد بس'+(c.capped?'، وعشان كده مش هتوصل «عالية» دلوقتي':'')+'.'}</p>
+      <p class="bd-fix">${FIXED}</p>`:'<p class="muted">اختار السمكة اللي بتدور عليها، وأنا أقولك الفرصة.</p>'}</div>
+  ${h.species?`<div class="card"><h2>قواعد ${esc(h.species)}</h2>${R?`<ul class="bd-why">${R.depth?`<li>العمق: من ${R.depth[0]} لـ${R.depth[1]} متر</li>`:''}${R.methods.length?`<li>طرق الصيد: ${esc(R.methods.join('، '))}</li>`:''}${R.baits.length?`<li>الطُعم: ${esc(R.baits.join('، '))}</li>`:''}${R.note?`<li>${esc(R.note)}</li>`:''}</ul><p class="bd-fix">${FIXED}</p>`
+    :'<p class="muted">طرق الصيد والطُعم والعمق للسمكة دي لسه مش مكتوبين. أحمد هو اللي بيكتبهم في ملف القواعد، ومش هنخمنهم.</p>'}</div>`:''}
+  <div class="card"><h2>صوت ياسر</h2><label class="bd-sw"><input type="checkbox" id="bdVoice"${h.voice?' checked':''}> <span>ياسر يقول التنبيهات وتغيير الفرصة بصوته</span></label>
+    <p class="muted">بيتكلم لما حاجة مهمة تتغير بس، مش كل شوية.</p><div class="rowbtns"><button class="btn bd-2" data-bd="voicetry">جرّب الصوت</button></div></div>`}
 const PKG={boat:'باقة أصحاب المراكب',angler:'ماكس الصياد'};
 function alertSetHtml(){const c=alertCfgLoad(),num=(k,lab,u,step)=>`<label class="bd-num"><span>${lab}</span><input type="number" inputmode="decimal" step="${step}" data-al="${k}" value="${c[k]}"><i>${u}</i></label>`;
   const extra={shallow:num('shallowM','نبهني لو العمق أقل من','متر',.5),near_cast:num('nearM','لو قربت من طرحة قديمة أقل من','متر',10),
@@ -459,7 +508,7 @@ function copyTxt(t,ok){const done=()=>{S.sumMsg=ok;paint()};
 function newFamily(){const tok=makeFamilyToken(a=>crypto.getRandomValues(a)),until=new Date();until.setDate(until.getDate()+1);until.setHours(23,59,0,0);
   S.family={token:tok,url:location.origin+location.pathname.replace(/[^/]*$/,'')+'?family='+tok,until:+until,untilTxt:'آخر يوم '+until.getDate()+'/'+(until.getMonth()+1)};S.sumMsg='';paint()}
 
-const TABS=[['dev','الجهاز'],['cap','الريس'],['alerts','التنبيهات'],['trips','الرحلات'],['owner','صاحب المركب'],['org','المنظم']];
+const TABS=[['dev','الجهاز'],['cap','الريس'],['alerts','التنبيهات'],['help','المساعد'],['trips','الرحلات'],['owner','صاحب المركب'],['org','المنظم']];
 function html(){const st=ST[S.status],on=!!S.conn;
   return `<style>.bd-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.bd-tabs button{flex:1 0 auto;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-tabs button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
   .bd-bigs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}.bd-big{background:var(--soft);border-radius:16px;padding:12px 14px;text-align:center}.bd-big span,.bd-big i{display:block;font-size:15px;font-style:normal;color:var(--muted);font-weight:700}.bd-big b{display:block;font-size:54px;line-height:1.15;direction:ltr}
@@ -472,11 +521,12 @@ function html(){const st=ST[S.status],on=!!S.conn;
   .bd-st{display:flex;align-items:center;gap:8px;font-weight:800;margin:8px 0}.bd-st u{width:12px;height:12px;border-radius:50%;display:inline-block}.bd-src{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.bd-src button{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-src button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
   .bd-2{background:var(--soft);color:inherit}.bd-err{color:#c0392b;font-weight:700}.bd-pos{margin-top:10px}.bd-al{display:flex;gap:10px;align-items:flex-start;background:#fff4e0;border:2px solid #d99a1c;border-radius:16px;padding:12px 14px;margin:0 0 12px;line-height:1.7;font-size:17px}.bd-al-hi{background:#fdecea;border-color:#c0392b}.bd-al>div{flex:1}.bd-x{min-height:40px;min-width:40px;border-radius:20px;border:0;background:rgba(0,0,0,.07);font-size:22px;line-height:1}.bd-fix{font-size:13px;color:var(--muted)}
   .bd-alset{border-top:1px solid var(--line);padding-top:4px}.bd-num{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0 0 10px;font-size:15px;font-weight:600;white-space:normal}.bd-num span{flex:1 1 auto;min-width:0}.bd-num input{flex:none;width:84px;min-height:42px;text-align:center;direction:ltr}.bd-num select{flex:1 1 140px;width:auto;min-height:42px}.bd-num i{font-style:normal;color:var(--muted);font-size:14px}
+  .bd-chance{display:flex;justify-content:space-between;align-items:center;border:2px solid;border-radius:16px;padding:10px 16px;margin:10px 0}.bd-chance span{font-weight:700;color:var(--muted)}.bd-chance b{font-size:34px}.bd-why{margin:6px 0;padding-inline-start:22px;line-height:1.9}
   .bd-sel{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 12px;margin-bottom:10px;font:inherit}</style>
   <div class="card"><h2>بيانات المركب <span class="chip">تجربة</span></h2><p class="muted">الشاشة دي لسه بتتبني. كل الأرقام هنا تجريبية ومش جاية من جهاز حقيقي.</p></div>
   <div id="bdAlert">${alertBarHtml()}</div>
   <div class="bd-tabs" role="group" aria-label="أقسام بيانات المركب">${TABS.map(x=>`<button data-bd="tab" data-v="${x[0]}" aria-pressed="${S.tab===x[0]}">${x[1]}</button>`).join('')}</div>
-  ${S.tab==='cap'?capHtml():S.tab==='alerts'?alertsHtml():S.tab==='trips'?tripsHtml():S.tab==='owner'?ownerHtml():S.tab==='org'?orgHtml():devHtml()}`}
+  ${S.tab==='cap'?capHtml():S.tab==='alerts'?alertsHtml():S.tab==='help'?helpHtml():S.tab==='trips'?tripsHtml():S.tab==='owner'?ownerHtml():S.tab==='org'?orgHtml():devHtml()}`}
 function devHtml(){const st=ST[S.status],on=!!S.conn;
   return `<div class="card"><h2>ربط الجهاز</h2>
     <div class="bd-st"><u style="background:${st[1]}"></u><span>${st[0]}${on&&S.src==='demo'?' (تجريبي)':''}</span></div>
@@ -503,6 +553,8 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   else if(act==='famnew')newFamily();
   else if(act==='famcopy'&&S.family)copyTxt(S.family.url,'اللينك اتنسخ.');
   else if(act==='famoff'){S.family=null;S.sumMsg='اللينك اتلغى.';paint()}
+  else if(act==='introok'){lsS('fishbook-boat-helper-intro','1');paint()}
+  else if(act==='voicetry'){const h=helpG();if(!h.voice){h.voice=true;helpS(h)}yasserSay('أنا ياسر. لما حاجة مهمة تتغير في البحر هقولهالك.');paint()}
   else if(act==='alx'){S.alertTop=null;alertBar()}
   else if(act==='cast')addCast();
   else if(act==='uncast')undoCast();
@@ -518,6 +570,8 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='bdSeed'&&!S.c
   const al=e.target&&e.target.dataset&&e.target.dataset.al;
   if(al){const c=alertCfgLoad();if(al==='on')c.on[e.target.dataset.v]=e.target.checked;else if(al==='species')c.species=e.target.value;else c[al]=e.target.value;
     const k=alertCfg(c);alertCfgSave(k);if(al==='on'||al==='species')paint();else e.target.value=k[al]}
+  if(e.target&&e.target.id==='bdHelpSp'){const h=helpG();h.species=e.target.value;helpS(h);lastWord=null;helpTick(true)}
+  if(e.target&&e.target.id==='bdVoice'){const h=helpG();h.voice=e.target.checked;helpS(h);if(!h.voice)try{speechSynthesis.cancel()}catch(x){}}
   if(e.target&&e.target.id==='bdShare'){lsS('fishbook-boat-share',e.target.checked?'1':'0');paint()}});
 window.addEventListener('online',()=>{sync.run().then(statsSoon);storeCard()});
 window.addEventListener('offline',storeCard);

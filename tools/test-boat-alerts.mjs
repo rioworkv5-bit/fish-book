@@ -58,3 +58,19 @@ await t('الجزء 10: كل نوع بيتقفل لوحده',()=>{
   const c=B.alertCfg({shallowM:'x',nearM:-3,tempDelta:99,on:{shallow:false}});assert.equal(c.shallowM,5);assert.equal(c.nearM,150);assert.equal(c.tempDelta,.5);assert.equal(c.on.shallow,false);assert.equal(c.on.depth_change,true)});
 
 console.log(ok+' اختبارات عدّت');
+
+/* الجزء 12: الفرصة بالكلام بس */
+const ok2=[];const t2=(n,f)=>{f();ok2.push(n);console.log('ok  '+n)};
+t2('الجزء 12: الفرصة كلمة من تلاتة، من غير أرقام نسبة',()=>{
+  const base={name:'مرجان',inSeason:true,peak:true,slackMin:10,depth:25,range:[20,30],trips:5};
+  assert.equal(B.chanceOf(base).word,'عالية');assert.equal(B.chanceOf({...base,inSeason:false}).word,'ضعيفة');
+  assert.equal(B.chanceOf({...base,peak:false,slackMin:null,range:null}).word,'ضعيفة');
+  assert.equal(B.chanceOf({...base,peak:false,range:null}).word,'متوسطة');
+  for(const x of [base,{...base,inSeason:null},{...base,depth:null},{...base,range:null,trips:0}]){const c=B.chanceOf(x);
+    assert.ok(['عالية','متوسطة','ضعيفة'].includes(c.word));assert.ok(!/%|٪/.test(c.why.join(' ')+B.chanceSay('مرجان',c)))}});
+t2('الجزء 12: من غير رحلات تثبتها الفرصة مابتوصلش «عالية»',()=>{
+  const c=B.chanceOf({name:'مرجان',inSeason:true,peak:true,slackMin:10,depth:25,range:[20,30],trips:0});assert.equal(c.word,'متوسطة');assert.ok(c.capped)});
+t2('الجزء 12: لو العمق مش مكتوب في القواعد بيقول كده بدل ما يخمن',()=>{
+  const c=B.chanceOf({name:'شعور',inSeason:true,peak:false,slackMin:null,depth:12,range:null,trips:0});
+  assert.ok(c.why.includes('العمق المناسب لـشعور لسه مش مكتوب في القواعد'));assert.match(B.chanceSay('شعور',c),/^يا ريس، الفرصة لـشعور بقت ضعيفة\. شعور في موسمه\.$/)});
+console.log(ok2.length+' اختبارات للمساعد عدّت');

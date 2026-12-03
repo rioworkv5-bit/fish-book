@@ -2122,7 +2122,7 @@ function labsBar(){if(!labs())return '';
   <div class="seg s4" role="group" aria-label="الباقة التجريبية">${PLAN_ORDER.map(k=>`<button data-act="plantest" data-p="${k}" aria-pressed="${testPlan===k}">${PLANS[k].short||PLANS[k].name}</button>`).join('')}</div>
   <div class="lbn">${[['plans','الباقات'],['safety','الأمان والدليل'],['biz','إدارة المركب'],['boatdata','بيانات المركب'],['partner','مهام الشريك']].map(x=>`<button data-act="labgo" data-v="${x[0]}" aria-pressed="${view===x[0]||(view==='manage'&&mtab===x[0])}">${x[1]}</button>`).join('')}${view==='home'&&canSay()?'<button data-act="sayhome">اسمع حالة الجو</button>':''}</div></div>`}
 /* بيانات المركب (وضع التجربة بس): الكود كله في boat-data.js، وبيتحمل أول مرة الشاشة تتفتح */
-let bdLoad=0;function boatDataView(){if(window.BoatData)return BoatData.view();if(!bdLoad){bdLoad=1;const s=document.createElement('script');s.src='boat-data.js?v=2';s.onload=()=>{if(view==='boatdata')render()};s.onerror=()=>{bdLoad=0};document.head.appendChild(s)}return '<div class="card"><p class="muted">بيحمّل…</p></div>'}
+let bdLoad=0;function boatDataView(){if(window.BoatData)return BoatData.view();if(!bdLoad){bdLoad=1;const s=document.createElement('script');s.src='boat-data.js?v=3';s.onload=()=>{if(view==='boatdata')render()};s.onerror=()=>{bdLoad=0};document.head.appendChild(s)}return '<div class="card"><p class="muted">بيحمّل…</p></div>'}
 function plansView(){
   const card=k=>{const p=PLANS[k],cur=testPlan===k;
     return `<div class="card plan${k==='pro'?' hot':''}"><div class="ph"><h2>${p.name}</h2>${cur?'<span class="chip">باقتك دلوقتي</span>':p.soon?'<span class="chip">قريب</span>':k==='pro'?'<span class="chip">الأنسب للصياد</span>':''}</div>
