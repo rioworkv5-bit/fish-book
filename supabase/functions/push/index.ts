@@ -78,22 +78,38 @@ async function morning() {
   const day = parseInt(p.day, 10), mon = parseInt(p.month, 10);
   const fasad = (day >= 5 && day <= 11) || (day >= 19 && day <= 26);
   const { data: subs } = await db.from("push_subs").select("id,endpoint,p256dh,auth,area_name,lat,lon").eq("morning", true);
-  const wind: Record<string, number | null> = {};
+  /* تقرير البحر: نفس كلمة التطبيق (اطلع / خلي بالك / بلاش النهارده) ونفس الحدود:
+     رياح 22 عقدة أو موج 1.5 متر = بلاش، رياح 15 أو موج 1 متر = خلي بالك. الرياح متوسط 3 نماذج زي التطبيق. */
+  const MODELS = ["gfs_seamless", "ecmwf_ifs025", "icon_seamless"];
+  const wx: Record<string, { w: number; mw: number; mv: number | null } | null> = {};
   let sent = 0;
   for (const s of subs ?? []) {
     const key = s.lat + "," + s.lon;
-    if (!(key in wind)) {
-      wind[key] = null;
+    if (!(key in wx)) {
+      wx[key] = null;
       try {
-        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&hourly=wind_speed_10m&wind_speed_unit=kn&timezone=Africa%2FCairo&forecast_days=1`);
-        const w: number[] = (await r.json()).hourly.wind_speed_10m.slice(5, 18);
-        wind[key] = Math.round(w.reduce((a, b) => a + b, 0) / w.length);
-      } catch (_) { /* من غير رياح */ }
+        const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&hourly=wind_speed_10m&models=${MODELS.join(",")}&wind_speed_unit=kn&timezone=Africa%2FCairo&forecast_days=1`)).json();
+        const cols = MODELS.map((m) => j.hourly["wind_speed_10m_" + m]).filter((c) => Array.isArray(c));
+        const hrs = Array.from({ length: 13 }, (_, i) => i + 5); // 5 الصبح لـ 5 العصر
+        const per = hrs.map((h) => { const v = cols.map((c) => c[h]).filter((x) => typeof x === "number"); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }).filter((x) => x !== null) as number[];
+        let mv: number | null = null;
+        try {
+          const m = await (await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${s.lat}&longitude=${s.lon}&hourly=wave_height&timezone=Africa%2FCairo&forecast_days=1`)).json();
+          const wv = hrs.map((h) => m.hourly.wave_height[h]).filter((x: unknown) => typeof x === "number") as number[];
+          if (wv.length) mv = Math.max(...wv);
+        } catch (_) { /* من غير موج */ }
+        if (per.length) wx[key] = { w: Math.round(per.reduce((a, b) => a + b, 0) / per.length), mw: Math.round(Math.max(...per)), mv };
+      } catch (_) { /* من غير جو */ }
     }
-    const w = wind[key];
-    const body = `${day} ${HM[mon - 1]}: ${fasad ? "فساد، تيار ضعيف" : "حمل، تيار قوي"}.` +
-      (w === null ? "" : ` رياح النهار في ${s.area_name} حوالي ${w} عقدة.`) + " افتح التطبيق تشوف مؤشر الصيد والتوقيفات.";
-    if (await send(s as Sub, { title: "صباح الخير من فيش بوك", body, url: "./#home" })) sent++;
+    const x = wx[key];
+    let head = "صباح الخير من فيش بوك", body;
+    if (x) {
+      const bad = x.mw >= 22 || (x.mv !== null && x.mv >= 1.5), warn = x.mw >= 15 || (x.mv !== null && x.mv >= 1);
+      head = bad ? "بلاش النهارده" : warn ? "خلي بالك النهارده" : "اطلع، البحر كويس النهارده";
+      body = `${s.area_name}: رياح النهار حوالي ${x.w} عقدة (أعلى ${x.mw})` + (x.mv === null ? "" : `، والموج لحد ${x.mv.toFixed(1)} متر`) +
+        `. ${fasad ? "فساد" : "حمل"}. افتح تسمع تقرير ياسر وأحسن ساعات النهارده.`;
+    } else body = `${day} ${HM[mon - 1]}: ${fasad ? "فساد، تيار ضعيف" : "حمل، تيار قوي"}. افتح التطبيق تشوف تقرير البحر.`;
+    if (await send(s as Sub, { title: head, body, url: "./?report=1#home" })) sent++;
   }
   return { subs: subs?.length ?? 0, sent };
 }

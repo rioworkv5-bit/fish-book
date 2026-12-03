@@ -281,6 +281,18 @@ nav{background:#0E2A44;border-top:0;border-radius:24px 24px 0 0;padding:6px 6px 
 nav button{color:#A9C4D6;border-radius:16px;transition:background .2s,color .2s}
 nav button[aria-current="page"]{color:#fff;font-weight:800;background:rgba(34,184,196,.2);box-shadow:inset 0 3px 0 var(--teal)}
 /* كارت إشعار الصبح: كحلي */
+.card.rep{display:flex;flex-direction:column;gap:6px;border-inline-start:6px solid #2E9E5B}.card.rep .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.card.rep-warn{border-inline-start-color:#E0A21F}.card.rep-no{border-inline-start-color:#C0392B}.card.rep .trow{display:flex;justify-content:space-between;gap:8px}
+.trip.dia{gap:4px}
+.drow{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center}
+.drow .dbar{grid-column:1/-1;height:5px;border-radius:3px;background:#2E9E5B}
+.card.ly{display:flex;flex-direction:column;gap:6px;border-inline-start:6px solid #14506C}
+.card.sea{display:flex;flex-direction:column;gap:6px}
+.card.sea .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card.sea.on{border-inline-start:6px solid #2E9E5B}
+.card.sea.late{border-inline-start-color:#C0392B}
+.seaask{display:flex;flex-direction:column;gap:12px;text-align:center}
+.seaask h2{font-size:40px;margin:8px 0}
+.seaask .btn{font-size:19px;padding:16px}
 .card.notif{background:linear-gradient(135deg,#0E2A44,#14506C);color:#fff}
 .notif .muted{color:#C9DDE8}
 .notif .chip{background:rgba(255,255,255,.16);color:#fff}
@@ -458,6 +470,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 .dg ol,.dg ul{margin:6px 0 0;padding:0 20px 0 0;display:flex;flex-direction:column;gap:4px;font-size:14px}
 .bzf{margin:0}.bzf .two>*{min-width:0}.bzf input,.bzf select{min-width:0;width:100%;box-sizing:border-box}
 .dg .chip,.chip.warn{align-self:flex-start}
+.bzw{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;margin:0}.bzw legend{font-weight:800;font-size:14px;padding:0 4px}.bzf .ck{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:600}.bzf .ck input{width:auto;min-height:0;margin:0}
 .bzr{display:flex;justify-content:flex-end}.bzx{border:0;background:none;color:#B3261E;font-weight:700;min-height:36px;padding:0 6px;font-size:13px}.bzf form{display:flex;flex-direction:column;gap:10px}
 .bzo{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
 .plv{align-self:stretch;display:flex;flex-direction:column;gap:4px}.plv i{display:flex;justify-content:flex-start;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.plv i b{display:block;height:100%;background:linear-gradient(90deg,#F6CC55,#E0A020);border-radius:99px}
@@ -529,6 +542,7 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
 <div class="ovl" id="ovl" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="حجز رحلة"></div></div>
 
 <script src="yasser-faq.js"></script>
+<script src="prices.js"></script>
 <script>
 const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const WDS=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
@@ -856,7 +870,69 @@ function moonCard(d){
   <div class="sum" style="margin:10px 0 12px">${moonIcon(m.frac,m.wax,64)}<div><strong style="font-size:16px">${m.name}</strong><div class="muted">إضاءة القمر ${Math.round(m.frac*100)}% · ${hText(d)}</div><div style="margin-top:4px"><span class="chip">${MOON_KIND[m.kind]}</span> <span class="chip">${isFasad(hd)?'فساد':'حمل'}${isTurn(hd)?' · يوم تحول':''}</span> <span class="pill ${sd.prelim?'':sClass(sd.val)}"${sd.prelim?' style="border:1.5px dashed var(--ink)"':''}>${sd.val}%${sd.prelim?' من التيار':''}</span></div></div></div>
   <div class="trow"><span>بيطلع <b>${m.rise?tm(m.rise):'مفيش طلوع في اليوم ده'}</b></span><span>بيغيب <b>${m.set?tm(m.set):'—'}</b>${m.setNext?' <span class="muted">تاني يوم</span>':''}</span></div>
   <div class="trow"><span>مدة ظهوره <b>${m.up?hm(m.up):'—'}</b></span><span>منها بالليل <b>${hm(m.nightMoon)}</b> <span class="muted">من ${hm(m.night)}</span></span></div>
-  <div class="muted" style="border-top:1px solid var(--line);padding-top:8px;margin-top:10px">الأوقات محسوبة فلكيًا لمنطقة ${area.name}، وممكن تفرق دقايق عن الواقع. الليلة بتتحسب من غروب شمس اليوم لشروق اللي بعده.</div></div>`;
+  <div class="muted" style="border-top:1px solid var(--line);padding-top:8px;margin-top:10px">الأوقات محسوبة فلكيًا لمنطقة ${area.name}، وممكن تفرق دقايق عن الواقع. الليلة بتتحسب من غروب شمس اليوم لشروق اللي بعده.</div>${labs()?nightCard(d):''}</div>`;
+}
+
+/* ---------- أحسن ساعات النهارده (وضع التجربة) ----------
+   من حاجات التطبيق بيحسبها أصلاً بس: شروق وغروب الشمس (فلكي)، وأوقات التوقيفة من المد والجزر، والرياح كل 3 ساعات.
+   الفجر والمغرب: من 45 دقيقة قبل الشروق أو الغروب لـ45 دقيقة بعده. التيار: من نص ساعة لساعتين بعد التوقيفة، لما يبدأ يتحرك تاني.
+   الشباك اللي فيه الاتنين مع بعض بياخد درجة أعلى. الشباك بيتشال لو الرياح فيه BEST_WIND_BAD عقدة أو أكتر (نفس حد "وحش" في المؤشر).
+   مفيش سولونار ولا ساعات كبيرة وصغيرة من القمر. */
+const BEST_WIND_BAD=22,BEST_WIND_NOTE=15,MIN=6e4;
+function windAt(d,t){const w=weather(d).wind,h=(t-new Date(d).setHours(0,0,0,0))/36e5;
+  if(h<=HRS[0])return w[0];if(h>=HRS[7])return w[7];for(let i=1;i<8;i++)if(h<=HRS[i]){const u=(h-HRS[i-1])/(HRS[i]-HRS[i-1]);return w[i-1]+(w[i]-w[i-1])*u}return w[7]}
+function bestHours(d){
+  const a=new Date(d);a.setHours(0,0,0,0);const t0=a.getTime(),t1=t0+864e5;
+  const sc=cross(sunUp,t0,t1),rise=sc.find(e=>e.up),set=sc.find(e=>!e.up);
+  const W=[];if(rise)W.push({a:rise.t-45*MIN,b:rise.t+45*MIN,sun:'dawn',p:2});if(set)W.push({a:set.t-45*MIN,b:set.t+45*MIN,sun:'dusk',p:2});
+  const {ev,real}=tideEvents(t0-3*36e5,t1);
+  const day=t=>rise&&set&&t>=rise.t&&t<=set.t;
+  for(const e of ev){const s=e.t+SLACK_LAG,w={a:s+30*MIN,b:s+120*MIN,tide:true,slack:s};if(w.b<=t0||w.a>=t1)continue;
+    const o=W.find(x=>x.sun&&!x.tide&&x.a<w.b&&w.a<x.b);
+    if(o){o.a=Math.min(o.a,Math.max(w.a,o.a-45*MIN));o.b=Math.max(o.b,Math.min(w.b,o.b+45*MIN));o.tide=true;o.slack=s;o.p+=2.5}
+    else{w.p=day((w.a+w.b)/2)?2.5:1;W.push(w)}}
+  const prelim=!inForecast(iso(d));
+  const out=[];
+  for(const w of W){w.a=Math.max(w.a,t0);w.b=Math.min(w.b,t1-MIN);if(w.b-w.a<30*MIN)continue;
+    if(!prelim){w.wind=Math.round(Math.max(windAt(d,w.a),windAt(d,(w.a+w.b)/2),windAt(d,w.b)));if(w.wind>=BEST_WIND_BAD){w.drop=true;continue}if(w.wind>=BEST_WIND_NOTE)w.p-=0.5}
+    out.push(w)}
+  const top=out.sort((x,y)=>y.p-x.p||x.a-y.a).slice(0,3).sort((x,y)=>x.a-y.a);
+  return{list:top,real,prelim,dropped:W.filter(w=>w.drop).length};
+}
+function bestWhy(w){const r=[];if(w.sun==='dawn')r.push('الفجر');if(w.sun==='dusk')r.push('المغرب');
+  if(w.tide)r.push('التيار بيبدأ يتحرك بعد توقيفة '+tm(w.slack));
+  return r.join(' + ')+(w.wind!=null&&w.wind>=BEST_WIND_NOTE?' · رياح حوالي '+w.wind+' عقدة':'')}
+function bestCard(d){
+  const b=bestHours(d),star=w=>w.sun&&w.tide;
+  const rows=b.list.map(w=>`<div class="trow"><span><b>${tm(w.a)} لـ ${tm(w.b)}</b>${star(w)?' <span class="chip okc">أحسنهم</span>':''}</span></div><div class="muted" style="margin:-2px 0 8px">${bestWhy(w)}</div>`).join('');
+  return `<div class="card best"><h2>${iso(d)===iso(today)?"أحسن ساعات النهارده":"أحسن ساعات اليوم ده"}</h2>
+  ${rows||'<div class="muted">الرياح جامدة في كل الأوقات اللي بنرشّحها اليوم ده، فمفيش ساعات ننصح بيها.</div>'}
+  ${b.dropped&&rows?`<div class="muted">شلنا ${b.dropped===1?'وقت واحد':b.dropped+' أوقات'} عشان الرياح فيه ${BEST_WIND_BAD} عقدة أو أكتر.</div>`:''}
+  <div class="muted" style="border-top:1px solid var(--line);padding-top:8px;margin-top:6px">محسوبة من شروق وغروب الشمس، وأوقات التوقيفة لما التيار يبدأ يتحرك تاني${b.prelim?'. الجو مش داخل فيها، لإن توقعات الجو بتظهر قبل اليوم بـ'+FORECAST_DAYS+' يوم':'، ورياح كل وقت'}.${b.real?'':' أوقات المد في اليوم ده تقريبية.'} دي ترشيحات، مش ضمان صيد.</div></div>`;
+}
+
+/* ---------- الليلة مناسبة لإيه (وضع التجربة) ----------
+   قواعد معروفة بس: الكشافات (كاليماري وسمك الليل) أحسن في الليالي الضلمة لإن نور الكشاف بيلم السمك أكتر،
+   والشعور من ملاحظة جدول المواسم: "أحسن صيد بعد الغروب في الليالي القمرية (13 لـ 22 هجري)". أي سمكة تانية مالهاش قاعدة للقمر. */
+let nightType=(()=>{try{return localStorage.getItem('fishbook-night')||'light'}catch(e){return 'light'}})();
+const NIGHT_TYPES=[['light','صيد بالكشافات (كاليماري وسمك الليل)'],['day','صيد نهار']];
+function nightOpts(){const fish=SPECIES.map(f=>f.name);return NIGHT_TYPES.concat(fish.map(n=>['f:'+n,n]))}
+function nightVerdict(d){
+  const m=moonInfo(d),hd=hijri(d).day,ty=nightType,ch=(c,t)=>`<span class="chip ${c}">${t}</span>`;
+  if(ty==='light'){const v=m.kind==='dark'?ch('okc','مناسبة'):m.kind==='part'?ch('','نص نص'):ch('warn','مش أحسن ليلة');
+    return v+` <span class="muted">${m.kind==='dark'?'الليلة ضلمة، ونور الكشاف بيلم السمك أحسن.':m.kind==='part'?'القمر طالع جزء من الليل ('+hm(m.nightMoon)+'). الأحسن تشتغل في الوقت اللي القمر فيه غايب.':'الليلة مقمرة، ونور القمر بيقلل فايدة الكشاف.'}</span>`}
+  if(ty==='day')return ch('','القمر مش فارق كتير')+' <span class="muted">في صيد النهار، شوف «أحسن ساعات النهارده» والتيار والرياح.</span>';
+  const name=ty.slice(2),f=SPECIES.find(x=>x.name===name);
+  if(!f)return '<span class="muted">السمكة دي مش في جدول المواسم دلوقتي.</span>';
+  const season=inSeasonOn(d).some(x=>x.name===name)?'':' <span class="muted">وخد بالك: مش موسمها دلوقتي.</span>';
+  if(name==='شعور'){const ok=hd>=13&&hd<=22;
+    return (ok?ch('okc','مناسبة'):ch('warn','مش من لياليه'))+` <span class="muted">${ok?'ليلة قمرية من 13 لـ22 هجري، وده أحسن وقت لصيد الشعور بعد الغروب.':'أحسن صيد للشعور في الليالي القمرية من 13 لـ22 هجري، والنهارده '+hd+' هجري.'}</span>`+season}
+  return ch('','مفيش قاعدة للقمر للسمكة دي')+' <span class="muted">مش هنخمّن. شوف مؤشر الصيد وأحسن ساعات النهارده.</span>'+season;
+}
+function nightCard(d){
+  const opts=nightOpts();if(!opts.some(o=>o[0]===nightType))nightType='light';
+  return `<div class="nightfor" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><label for="nightType">الليلة مناسبة لإيه؟<select id="nightType" data-d="${iso(d)}">${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===nightType?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>
+  <div id="nightV" style="margin-top:8px">${nightVerdict(d)}</div></div>`;
 }
 
 /* ---------- مواسم السمك ---------- */
@@ -909,6 +985,78 @@ let logSrv=false; /* true: الصيدات متحملة من حساب المست�
 const saveLogs=()=>{if(logSrv)return;try{localStorage.setItem('fishbook-log',JSON.stringify(logs.map(e=>({id:e.id,date:e.date,time:e.time,species:e.species,kg:e.kg,bait:e.bait,spot:e.spot,trip:e.trip,lat:e.lat,lon:e.lon}))))}catch(e){}};
 const shots={};
 function cond(k){const d=fromIso(k),hd=hijri(d),w=weather(d);const aw=Math.round([1,2,3,4,5].reduce((a,i)=>a+w.wind[i],0)/5);return{fas:isFasad(hd.day),aw,h:hd,real:!!w.real}}
+/* ---------- رحلاتي بتقول إيه (الإحصائيات ظاهرة في وضع التجربة بس) ----------
+   مع كل صيدة، ومع كل خروجة الـGPS بتسجلها على الخريطة، بنحفظ الظروف وقتها: المنطقة، الرياح والموج (لو الجو حقيقي بس)، القمر، فساد ولا حمل،
+   اليوم الهجري، أقرب مد أو جزر، ووقت اليوم. ده بيتحفظ على الجهاز بس ومبيروحش السيرفر، حتى لو الصيدات نفسها على الحساب.
+   حرارة المية مش موجودة في الجو اللي بنجيبه، فمش بنسجلها.
+   الإحصائيات من رحلات المستخدم نفسه بس. الرحلة = يوم خرج فيه (صيدة متسجلة أو خروجة بالـGPS). أي رقم من أقل من DIARY_MIN رحلات مش بنقول عليه رأي. */
+const DIARY_MIN=5,OUT_MIN_PTS=20; /* الخروجة تتحسب رحلة لو الأثر فيه 20 نقطة على الأقل (حوالي 300 متر حركة) */
+let snaps={};try{const x=JSON.parse(localStorage.getItem('fishbook-snap')||'{}');if(x&&typeof x==='object'&&!Array.isArray(x))snaps=x}catch(e){}
+let outings=[];try{const x=JSON.parse(localStorage.getItem('fishbook-outings')||'[]');if(Array.isArray(x))outings=x.filter(o=>o&&typeof o.date==='string'&&o.snap).slice(-300)}catch(e){}
+const saveSnaps=()=>{try{localStorage.setItem('fishbook-snap',JSON.stringify(snaps))}catch(e){}};
+const saveOutings=()=>{try{localStorage.setItem('fishbook-outings',JSON.stringify(outings))}catch(e){}};
+const TOD=[['fajr','الفجر (4 لـ7 الصبح)',4,7],['morn','الصبح (7 لـ11)',7,11],['noon','الضهر (11 لـ3)',11,15],['asr','العصر والمغرب (3 لـ7)',15,19],['night','بالليل (7 بالليل لـ4 الفجر)',19,28]];
+const todOf=h=>{const x=h<4?h+24:h;return (TOD.find(t=>x>=t[2]&&x<t[3])||TOD[4])[0]};
+const WBAND=[['calm','هادية، أقل من 10 عقدة',0,10],['mod','متوسطة، 10 لـ15 عقدة',10,15],['fresh','شديدة، 15 لـ22 عقدة',15,22],['strong','جامدة، 22 عقدة وأكتر',22,1e9]];
+const wbandOf=w=>(WBAND.find(b=>w>=b[2]&&w<b[3])||WBAND[3])[0];
+const tripsN=n=>enOn?n+(n===1?' trip':' trips'):n===1?'رحلة واحدة':n===2?'رحلتين':n<=10?n+' رحلات':n+' رحلة';
+/* صورة الظروف ليوم وساعة. a = المنطقة (null لو مش معروفة) */
+function snapAt(date,time,a){
+  const d=fromIso(date),hd=hijri(d),m=moonInfo(d),w=weather(d),o={hd:hd.day,fas:isFasad(hd.day),moon:m.kind,mn:m.name,at:Date.now()};
+  if(a){o.area=a.id;o.an=a.name}
+  if(/^\d{2}:\d{2}$/.test(time||'')){const hh=+time.slice(0,2),mm=+time.slice(3,5),i=Math.max(0,Math.min(7,Math.round((hh-2)/3)));o.tod=todOf(hh);
+    if(w.real){o.wind=w.wind[i];if(w.realWave)o.wave=w.wave[i]}
+    const t=new Date(d);t.setHours(hh,mm,0,0);const T=t.getTime(),ev=tideEvents(T-7*3600e3,T+7*3600e3);
+    const n=ev.ev.reduce((b,e)=>!b||Math.abs(e.t-T)<Math.abs(b.t-T)?e:b,null);
+    if(n){o.tide=n.high?'high':'low';o.tmin=Math.round((T-n.t)/6e4);o.treal=!!ev.real}}
+  return o;
+}
+const snapOf=e=>snaps[e.id]||snapAt(e.date,e.time,null);
+const hhmmOf=t=>String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0");
+/* بتتنادى من trackAdd كل 5 نقط: خروجة جديدة، أو نكمّل اللي فاتت لو آخر نقطة فيها من أقل من 3 ساعات */
+function outingTouch(){try{const now=new Date(),l=outings[outings.length-1];
+  if(l&&now.getTime()-l.end<3*3600e3){l.end=now.getTime();l.n+=5}
+  else{const k=iso(now);outings.push({date:k,from:hhmmOf(now),end:now.getTime(),n:5,snap:snapAt(k,hhmmOf(now),area)});if(outings.length>300)outings.shift()}
+  saveOutings()}catch(e){}}
+/* كل يوم خرج فيه: الصيدات بتاعته، ولو مفيش صيد والخروجة متسجلة بالـGPS يبقى رحلة من غير صيد */
+function diaryDays(){
+  const days={};
+  logs.forEach(e=>{const d=days[e.date]=days[e.date]||{date:e.date,kg:0,items:[]};d.items.push({kg:e.kg,s:snapOf(e),spot:e.spot||''});d.kg+=e.kg});
+  outings.filter(o=>o.n>=OUT_MIN_PTS).forEach(o=>{const d=days[o.date]=days[o.date]||{date:o.date,kg:0,items:[]};if(!d.items.length)d.items.push({kg:0,s:o.snap,spot:''});d.out=true});
+  return Object.values(days);
+}
+const DIARY_DIMS=[['القمر',x=>x.s.moon||null,k=>MOON_KIND[k]||k],
+  ['فساد ولا حمل',x=>typeof x.s.fas==='boolean'?(x.s.fas?'f':'h'):null,k=>k==='f'?'فساد':'حمل'],
+  ['الرياح وقت الصيد',x=>typeof x.s.wind==='number'?wbandOf(x.s.wind):null,k=>(WBAND.find(b=>b[0]===k)||[0,k])[1]],
+  ['وقت اليوم',x=>x.s.tod||null,k=>(TOD.find(t=>t[0]===k)||[0,k])[1]],
+  ['أماكنك',x=>x.spot||null,k=>k]];
+function diaryDim([title,key,label],days){
+  const g={};days.forEach(d=>d.items.forEach(x=>{const k=key(x);if(k==null)return;const r=g[k]=g[k]||{k,dates:new Set(),kg:0};r.dates.add(d.date);r.kg+=x.kg}));
+  const rows=Object.values(g).map(r=>({k:r.k,n:r.dates.size,avg:Math.round(r.kg/r.dates.size*10)/10,ok:r.dates.size>=DIARY_MIN}));
+  if(!rows.length)return '';
+  rows.sort((a,b)=>a.ok!==b.ok?(a.ok?-1:1):a.ok?b.avg-a.avg:b.n-a.n);
+  const ok=rows.filter(r=>r.ok),mx=Math.max(0.1,...ok.map(r=>r.avg)),top=ok.length>=2&&ok[0].avg>ok[1].avg?ok[0]:null;
+  return `<div class="trip dia"><strong>${title}</strong>${top?`<span>أحسن صيدك: <b>${esc(label(top.k))}</b></span>`:''}
+    ${rows.slice(0,6).map(r=>`<div class="drow"><span>${esc(label(r.k))}</span><span class="muted">${tripsN(r.n)}</span>${r.ok?`<b>${r.avg} كجم للرحلة</b>`:'<span class="muted">لسه محتاجين رحلات أكتر</span>'}${r.ok?`<i class="dbar" style="width:${Math.round(r.avg/mx*100)}%"></i>`:''}</div>`).join('')}</div>`;
+}
+function diaryHtml(){
+  const days=diaryDays(),n=days.length,dry=days.filter(d=>!d.kg).length;
+  const head=`<div class="sec"><h2>رحلاتي بتقول إيه</h2><span class="muted">من رحلاتك إنت بس. جنب كل رقم عدد الرحلات اللي طلع منها، وأي حاجة فيها أقل من ${DIARY_MIN} رحلات لسه بدري نحكم عليها. الظروف دي محفوظة على الموبايل ده بس.</span>`;
+  if(n<DIARY_MIN)return head+`<div class="trip"><strong>لسه محتاجين رحلات أكتر</strong><span class="muted">عندك ${tripsN(n)||'0 رحلات'} من ${DIARY_MIN}. سجّل صيدتك هنا، أو شغّل «موقعي» على الخريطة وإنت في البحر عشان الرحلة تتحسب حتى لو مصطدتش.</span></div></div>`;
+  return head+`<div class="tiles"><div class="tile"><b>${n}</b><span>رحلة</span></div><div class="tile"><b>${dry}</b><span>من غير صيد</span></div><div class="tile"><b>${Math.round(days.reduce((a,d)=>a+d.kg,0)/n*10)/10}</b><span>كجم للرحلة</span></div></div>`+DIARY_DIMS.map(x=>diaryDim(x,days)).join('')+`<span class="muted">الرياح بتتحسب بس لو الجو كان حقيقي وقت التسجيل. الرحلات من غير صيد بتتعرف من «موقعي» على الخريطة بس.</span></div>`;
+}
+const tideText=s=>{if(!s.tide)return '';const h=Math.round(Math.abs(s.tmin)/30)/2,w=s.tide==='high'?'المد العالي':'الجزر';return h<0.5?'وقت '+w:(h===1?'ساعة':h===2?'ساعتين':h+' ساعة')+(s.tmin>0?' بعد ':' قبل ')+w};
+/* السنة اللي فاتت في اليوم ده: صيدات أو خروجات من سنة، 3 أيام قبل أو بعد */
+function lastYearHtml(){
+  const t=new Date(today);t.setFullYear(t.getFullYear()-1);const T=t.getTime(),near=k=>Math.abs(fromIso(k).getTime()-T)<=3.5*864e5;
+  const cs=logs.filter(e=>near(e.date)).sort((a,b)=>a.date<b.date?-1:1),os=outings.filter(o=>o.n>=OUT_MIN_PTS&&near(o.date)&&!cs.some(e=>e.date===o.date));
+  if(!cs.length&&!os.length)return '';
+  const m=moonInfo(today),fas=isFasad(hijri(today).day);
+  const line=(k,txt,s)=>{const d=fromIso(k);return `<div class="trip" style="gap:2px"><strong>${gDate(d)} ${d.getFullYear()}: ${txt}</strong><span class="muted">${s.fas?'فساد':'حمل'} · ${esc(s.mn||'')}${typeof s.wind==='number'?' · رياح '+s.wind+' عقدة':''}${s.tide?' · '+tideText(s):''}</span></div>`};
+  return `<div class="card ly"><div class="top"><span class="chip">السنة اللي فاتت في اليوم ده</span></div>
+    ${cs.map(e=>line(e.date,esc(e.species)+' '+e.kg+' كجم'+(e.spot?' في '+esc(e.spot):''),snapOf(e))).join('')}${os.map(o=>line(o.date,'خرجت ومسجلتش صيد',o.snap)).join('')}
+    <span class="muted">النهارده: ${fas?'فساد':'حمل'} · ${esc(m.name)}. ده من سجلك إنت، ومحفوظ على الموبايل ده بس.</span></div>`;
+}
 function seasonChip(e){const f=SPECIES.find(x=>x.name===e.species);if(!f||!f.m.length)return '';
   return inSeasonOn(fromIso(e.date)).includes(f)?' <span class="chip">في موسمه</span>':' <span class="chip">بره موسمه</span>'}
 /* التعرف على السمكة من الصورة */
@@ -987,7 +1135,7 @@ function logView(){
     <div class="trip"><strong>أرقامي القياسية</strong><span>${Object.keys(rec).sort((a,b)=>rec[b]-rec[a]).map(k=>'<span class="chip">'+esc(k)+' '+rec[k]+' كجم</span>').join(' ')}</span></div>`}
   const nowT=new Date(),hhmm=String(nowT.getHours()).padStart(2,'0')+':'+String(nowT.getMinutes()).padStart(2,'0');
   const bks=myBk();
-  return `<div class="sec"><h2>سجل صيدي</h2>${ins}</div>
+  return `<div class="sec"><h2>سجل صيدي</h2>${ins}</div>${labs()?lastYearHtml()+diaryHtml():''}
   <div class="card"><form id="logForm" novalidate><h2>سجّل صيدة</h2>
     <label for="lImg">صوّر السمكة أو اختار صورة<input id="lImg" type="file" accept="image/*" style="padding:10px 12px"></label>
     <div class="muted" id="lAi" aria-live="polite">من الصورة التطبيق بيحدد النوع واليوم والساعة، وإنت تراجعهم.</div>
@@ -1019,9 +1167,103 @@ function openTripRate(id){
     <div class="rowbtns"><button class="btn" type="submit">ابعت التقييم</button><button class="btn ghost" type="button" data-act="close">إلغاء</button></div></form>`;
   $('#ovl').hidden=false;
 }
+/* ---------- أنا في البحر (أمان، المرحلة الأولى، من غير سيرفر، وضع التجربة) ----------
+   الصياد بيختار ميعاد رجوعه ولحد 3 أرقام من أهله (محفوظين على الموبايل ده بس)، والتطبيق بيفتح واتساب برسالة فيها مكانه وميعاد رجوعه، وهو اللي يبعتها.
+   بعد ميعاد الرجوع، لو مداسش «رجعت»، أول ما يفتح التطبيق يظهرله سؤال كبير «رجعت؟».
+   التطبيق مش بيبعت حاجة لوحده: لو الموبايل في البحر من غير شبكة أو التطبيق مقفول، أهله مش هيعرفوا غير من الرسالة اللي بعتها قبل ما يطلع. */
+const SEA_NUMS=3;
+let seaTrip=null,seaNums=[],seaAsked=0,seaPos=null,seaMsg='';
+try{const x=JSON.parse(localStorage.getItem('fishbook-sea')||'null');if(x&&x.on&&typeof x.back==='number')seaTrip=x}catch(e){}
+try{const x=JSON.parse(localStorage.getItem('fishbook-family')||'[]');if(Array.isArray(x))seaNums=x.filter(n=>typeof n==='string').slice(0,SEA_NUMS)}catch(e){}
+const seaSave=()=>{try{seaTrip?localStorage.setItem('fishbook-sea',JSON.stringify(seaTrip)):localStorage.removeItem('fishbook-sea');localStorage.setItem('fishbook-family',JSON.stringify(seaNums))}catch(e){}};
+/* رقم مصري 01xxxxxxxxx يبقى 201xxxxxxxxx عشان واتساب. أي رقم دولي بيتساب زي ما هو من غير + */
+const seaWa=s=>{let d=String(s||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^01\d{9}$/.test(d))d='2'+d;return d.length>=8&&d.length<=15?d:''};
+const waLink=(n,t)=>'https://wa.me/'+(n||'')+'?text='+encodeURIComponent(t);
+const gmLink=p=>p?'https://maps.google.com/?q='+p.lat.toFixed(5)+','+p.lon.toFixed(5):'';
+const seaTime=t=>tm(t)+(new Date(t).toDateString()===new Date().toDateString()?'':' '+gDate(new Date(t)));
+function seaText(kind){const p=seaPos||mePos,where=seaTrip&&seaTrip.boat?seaTrip.boat:area.name;
+  if(kind==='late')return `اتأخرت شوية بس أنا كويس. ${seaTrip.back>Date.now()?'هرجع على الساعة '+seaTime(seaTrip.back)+' إن شاء الله.':'هكلمك أول ما أوصل البر.'}${p?'\nمكاني دلوقتي:\n'+gmLink(p):''}`;
+  return `أنا طالع البحر (${where}). راجع على الساعة ${seaTime(seaTrip.back)} إن شاء الله.${p?'\nمكاني دلوقتي:\n'+gmLink(p)+'\n':' '}لو عدّى الميعاد ومكلمتكش، كلّمني.`}
+/* زراير واتساب لكل رقم: الضغط بإيد الصياد عشان المتصفح ميمنعش الفتح */
+const seaBtns=kind=>{const t=seaText(kind),ns=seaNums.map(seaWa).filter(Boolean);
+  return (ns.length?ns.map((n,i)=>`<a class="btn${i?' ghost':''}" href="${waLink(n,t)}" target="_blank" rel="noopener">ابعت لـ ${n.startsWith('20')?'0'+n.slice(2):'+'+n} على واتساب</a>`).join(''):`<a class="btn" href="${waLink('',t)}" target="_blank" rel="noopener">ابعت على واتساب</a>`)+`<a class="btn ghost" href="sms:${ns.length?'+'+ns[0]:''}?&body=${encodeURIComponent(t)}">ابعت رسالة عادية (SMS)${ns.length>1?' للرقم الأول':''}</a>`};
+const SEA_HONEST='التطبيق مش بيبلّغ أهلك لوحده. لو الموبايل في البحر من غير شبكة أو التطبيق مقفول، محدش هيعرف حاجة غير من الرسالة دي، فابعتها قبل ما تطلع.';
+function seaCard(){
+  if(!seaTrip)return `<div class="card sea"><div class="top"><strong>طالع البحر؟</strong><button class="btn sm" data-act="seastart">أنا في البحر</button></div><span class="muted">ابعت لأهلك على واتساب مكانك وميعاد رجوعك قبل ما تطلع.</span></div>`;
+  const late=Date.now()>seaTrip.back;
+  return `<div class="card sea on${late?' late':''}"><div class="top"><strong>${late?'عدّى ميعاد رجوعك':'إنت في البحر'}</strong><span class="chip">راجع ${seaTime(seaTrip.back)}</span></div>
+    <span class="muted">${late?'لو رجعت دوس «رجعت». لو لسه في البحر طمّن أهلك.':'لما توصل البر دوس «رجعت».'}</span>
+    <div class="rowbtns"><button class="btn" data-act="seaback">رجعت</button><button class="btn ghost" data-act="${late?'seaok':'seapos'}">${late?'طمّن أهلك':'ابعت مكاني تاني'}</button></div></div>`;
+}
+function openSea(){
+  const d=new Date(Date.now()+6*3600e3);d.setMinutes(d.getMinutes()<30?30:60,0,0);
+  const v=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  $('#sheet').innerHTML=`<h2>أنا في البحر</h2><span class="muted">${SEA_HONEST}</span>
+  <form id="seaForm" novalidate>
+    <label for="sBack">راجع الساعة كام؟<input id="sBack" type="time" value="${v}"></label>
+    <label for="sBoat">المركب أو المكان (اختياري)<input id="sBoat" maxlength="40" autocomplete="off" placeholder="${esc(area.name)}"></label>
+    ${[0,1,2].map(i=>`<label for="sN${i}">رقم ${['أول','تاني','تالت'][i]} حد من أهلك${i?' (اختياري)':''}<input id="sN${i}" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="off" value="${esc(seaNums[i]||(i===0&&typeof sosNum==='string'?sosNum:''))}" placeholder="01xxxxxxxxx"></label>`).join('')}
+    <span class="muted">الأرقام بتتحفظ على الموبايل ده بس، ومش بتروح لأي حد.</span>
+    <div class="err" id="sErr" role="alert"></div>
+    <div class="rowbtns"><button class="btn" type="submit">جهّز الرسالة</button><button class="btn ghost" type="button" data-act="close">إلغاء</button></div></form>`;
+  $('#ovl').hidden=false;
+}
+/* شاشة الإرسال: بنحاول نجيب المكان الأول، وبعدين زراير واتساب */
+function seaShare(kind){
+  const draw=()=>{if(!$('#sheet'))return;$('#sheet').innerHTML=`<h2>${kind==='late'?'طمّن أهلك':'ابعت لأهلك'}</h2>
+    <div class="trip"><span style="white-space:pre-line">${esc(seaText(kind))}</span></div>
+    ${seaMsg?`<span class="muted">${seaMsg}</span>`:''}
+    <div class="rowbtns" style="flex-direction:column">${seaBtns(kind)}</div>
+    <span class="muted">${SEA_HONEST}</span>
+    <div class="rowbtns"><button class="btn ghost" data-act="close">تمام</button></div>`;$('#ovl').hidden=false};
+  seaMsg='بنحدد مكانك...';draw();
+  if(!navigator.geolocation){seaMsg='الموبايل ده مش بيدّي الموقع، فالرسالة من غير مكان.';draw();return}
+  navigator.geolocation.getCurrentPosition(p=>{seaPos={lat:p.coords.latitude,lon:p.coords.longitude};seaMsg='';draw()},
+    e=>{seaMsg=(seaPos||mePos)?'معرفناش نجيب مكانك دلوقتي، فحطينا آخر مكان معروف.':e.code===1?'محتاجين إذن الموقع عشان نحط مكانك في الرسالة. الرسالة دلوقتي من غير مكان.':'معرفناش نجيب مكانك، فالرسالة من غير مكان.';draw()},
+    {enableHighAccuracy:true,timeout:12000,maximumAge:120000});
+}
+/* السؤال الكبير بعد ميعاد الرجوع. بيظهر مرة لكل فتحة للتطبيق، ولما يكون مفيش نافذة تانية مفتوحة */
+function seaCheck(){
+  if(!seaTrip||!labs()||Date.now()<=seaTrip.back||seaAsked===seaTrip.back||!$('#ovl').hidden)return;seaAsked=seaTrip.back;
+  $('#sheet').innerHTML=`<div class="seaask"><h2>رجعت؟</h2><span>ميعاد رجوعك كان ${seaTime(seaTrip.back)}.</span>
+    <div class="rowbtns" style="flex-direction:column"><button class="btn" data-act="seaback">أيوه، رجعت</button><button class="btn ghost" data-act="seaok">لسه، ابعت إني كويس</button><button class="btn ghost" data-act="seamore">لسه، زوّد ساعة</button></div></div>`;
+  $('#ovl').hidden=false;
+}
+setInterval(seaCheck,60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){seaAsked=0;seaCheck()}});
 /* ---------- إشعار الصبح ---------- */
 let notifOn=false,notifMsg='';
 function nextSlack(){const now=Date.now(),e=tideEvents(now-SLACK_LAG,now-SLACK_LAG+864e5).ev[0];return e?e.t+SLACK_LAG:0}
+/* ---------- تقرير البحر الصبح (وضع التجربة) ----------
+   كلمة واحدة للنهارده في المنطقة المختارة: اطلع / خلي بالك / بلاش النهارده.
+   الحدود من نفس أرقام مؤشر الصيد: الرياح الوحشة BEST_WIND_BAD (22 عقدة، صفر في score())، والموج 1.5 متر (صفر في score()).
+   "خلي بالك" من رياح BEST_WIND_NOTE (15 عقدة) أو موج REP_WAVE_NOTE، أو مؤشر أقل من 50 (يوم ضعيف في sWord). */
+const REP_WAVE_BAD=1.5,REP_WAVE_NOTE=1.0,REP_SCORE_LOW=50;
+function seaReport(){
+  const d=today,s=score(d);
+  if(s.prelim)return {v:'none',text:'',html:`<div class="card rep"><div class="top"><span class="chip">تقرير البحر</span></div><strong>مفيش توقعات جو للنهارده لسه</strong><span class="muted">افتح التطبيق وانت متصل بالنت عشان نجيب الجو.</span></div>`};
+  const w=weather(d),idx=[1,2,3,4,5],avg=a=>idx.reduce((x,i)=>x+a[i],0)/idx.length;
+  const aw=Math.round(avg(w.wind)),mxw=Math.max(...idx.map(i=>w.wind[i])),av=Math.round(avg(w.wave)*10)/10,mxv=Math.max(...idx.map(i=>w.wave[i]));
+  const why=[];let v='go';
+  if(mxw>=BEST_WIND_BAD){v='no';why.push('رياح توصل '+mxw+' عقدة')}
+  if(mxv>=REP_WAVE_BAD){v='no';why.push('موج يوصل '+mxv.toFixed(1)+' متر')}
+  if(v!=='no'){if(mxw>=BEST_WIND_NOTE){v='warn';why.push('رياح توصل '+mxw+' عقدة')}
+    if(mxv>=REP_WAVE_NOTE){v='warn';why.push('موج يوصل '+mxv.toFixed(1)+' متر')}
+    if(s.val<REP_SCORE_LOW){v='warn';why.push('مؤشر الصيد '+s.val+'%')}}
+  const word={go:'اطلع، البحر كويس النهارده',warn:'خلي بالك النهارده',no:'بلاش النهارده'}[v];
+  const b=bestHours(d),m=moonInfo(d),fas=isFasad(hijri(d).day);
+  const hrs=b.list.map(x=>tm(x.a)+' لـ '+tm(x.b));
+  const moon=m.name+' · '+MOON_KIND[m.kind];
+  const text=`تقرير البحر في ${area.name}. ${word}${why.length?'، عشان '+why.join(' و'):''}. الرياح في النهار حوالي ${aw} عقدة، والموج حوالي ${av} متر. مؤشر الصيد ${s.val} في المية، ${fas?'فساد':'حمل'}.${hrs.length?' أحسن ساعات: '+hrs.join('، و')+'.':''} القمر: ${moon}.`;
+  const html=`<div class="card rep rep-${v}"><div class="top"><span class="chip">تقرير البحر · ${esc(area.name)}</span>${canSay()?`<button class="btn ghost sm" data-act="repsay">${SPK_ICON()}اسمع من ياسر</button>`:''}</div>
+  <strong style="font-size:18px">${word}</strong>${why.length?`<span class="muted">${why.join(' · ')}</span>`:''}
+  <div class="trow"><span>الرياح <b>${aw} عقدة</b> <span class="muted">(أعلى ${mxw})</span></span><span>الموج <b>${av.toFixed(1)} م</b></span></div>
+  <div class="trow"><span>مؤشر الصيد <b>${s.val}%</b></span><span>${fas?'فساد':'حمل'}</span></div>
+  ${hrs.length?`<div class="muted"><b>أحسن ساعات:</b> ${hrs.join(' · ')}</div>`:'<div class="muted">مفيش ساعات ننصح بيها النهارده عشان الرياح.</div>'}
+  <div class="muted"><b>القمر:</b> ${moon}</div>
+  <div class="muted" style="font-size:12px">الكلام ده من توقعات الجو، مش ضمان. الريّس هو اللي يقرر في البحر.</div></div>`;
+  return {v,text,html};
+}
+const SPK_ICON=()=>`<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-inline-end:4px">${SPK_D}</svg>`;
 function morning(){
   const s=score(today),fas=isFasad(hijri(today).day),nx=nextSlack();
   const n=trips.filter(t=>t.date===iso(today)&&t.left>0).length,sp=seasonShort(today);
@@ -1049,7 +1291,7 @@ const trips=[[1,0,1,10,4,1500,'org'],[2,1,3,8,2,5500,'owner'],[2,2,1,12,7,1400,'
   .map(t=>({id:nextId++,date:iso(addDays(today,t[0])),boat:boats[t[1]].name,n:t[2],total:t[3],left:t[4],price:t[5],full:Math.round(t[5]*t[3]*0.9/100)*100,area:'hurghada',by:t[6],org:t[6]==='org'?(t[0]%2?'منظم تجريبي 1':'منظم تجريبي 2'):''}));
 const bookings=[];
 /* تقييمات تجريبية: نجوم بس */
-const ratings={};
+const ratings={},rateRaw=[];
 [[5,4,5],[4,4],[5,5,4,5],[3,4],[5],[4,5,4]].forEach((a,i)=>{ratings['b:'+boats[i].name]=a.map(n=>({s:n,text:'',name:''}))});
 ratings['o:منظم تجريبي 1']=[5,4,5,5].map(n=>({s:n,text:'',name:''}));ratings['o:منظم تجريبي 2']=[4,4,3].map(n=>({s:n,text:'',name:''}));
 let starSel=0;
@@ -1215,6 +1457,7 @@ async function loadSrv(){
     Object.keys(ratings).forEach(k=>delete ratings[k]);
     rs.forEach(r=>{const nm=r.target==='boat'?bn[r.boat_id]:pn[r.publisher_id];if(!nm)return;
       const k=(r.target==='boat'?'b:':'o:')+nm;(ratings[k]=ratings[k]||[]).push({s:r.stars,text:r.body||'',name:r.reviewer_name||''})});
+    rateRaw.length=0;rs.forEach(r=>rateRaw.push({t:r.target,s:r.stars,body:r.body||'',at:String(r.created_at||'').slice(0,10),boat:r.boat_id,pub:r.publisher_id,name:r.reviewer_name||''}));
     const rated={};mr.forEach(r=>rated[r.booking_id]=r.stars);
     bookings.length=0;bk.forEach(k=>{const tr=k.trips;if(!tr||!tr.boats)return;const lt=trips.find(t=>t.id===k.trip_id);
       bookings.push({id:k.id,tripId:k.trip_id,name:k.name,phone:k.phone,seats:k.seats,whole:k.whole,boat:tr.boats.name,range:tripRange({date:tr.start_date,n:tr.days}),by:lt?lt.by:'org',org:lt?lt.org:'',date:tr.start_date,n:tr.days,rated:rated[k.id]||0,
@@ -1473,7 +1716,7 @@ function home(){
     tripsHtml=`<div class="trip"><strong>${mode==='boat'?'مفيش مركب متاحة كاملة':'مفيش رحلات'}${dur===''?'':' '+dWord(Number(dur))} بتبدأ في اليوم ده</strong><div class="bot"><span class="muted">${alerts[sel]?'هننبهك أول ما تنزل رحلة فيه.':'نبعتلك تنبيه أول ما تنزل رحلة؟'}</span><button class="btn ghost" data-act="alert" ${alerts[sel]?'disabled':''}>${alerts[sel]?'التنبيه شغال':'نبهني'}</button></div></div>`
       +(near.length?'<span class="muted" style="font-weight:700">أقرب اختيارات متاحة</span>'+near.map(tripCard).join(''):'');
   }
-  return `${morning()}${chart}${adSlot(0)}
+  return `${labs()?seaReport().html+seaCard()+lastYearHtml():''}${morning()}${chart}${adSlot(0)}
   ${s.prelim?`<div class="card sum"><div class="big pre"><b>${s.val}%</b><span>من التيار</span></div>
     <div><h2>${gDate(d)} ${d.getFullYear()}</h2><div class="muted">${hText(d)}</div>
     <div style="margin-top:6px">${tideChips}</div>
@@ -1484,6 +1727,7 @@ function home(){
     <div style="margin-top:6px">${tideChips}${s.conf?(s.conf.bad?' <span class="chip warn">التوقعات مختلفة</span>':(s.conf.ok&&!isFarFc(d)?' <span class="chip okc">توقع مؤكد</span>':'')):''}</div>
     <div class="muted" style="margin-top:6px">أهدى رياح الساعة ${SLOTS[s.best]} · الضغط ${s.stable?'مستقر':'بيتغير'}</div>${s.conf&&s.conf.bad?`<div class="muted" style="margin-top:6px"><b>نماذج الجو مش متفقة:</b> رياح النهار من ${s.conf.lo} لـ${s.conf.hi} عقدة حسب النموذج. راجع الجو تاني قبل الرحلة.</div>`:''}${isFarFc(d)?`<div class="muted" style="margin-top:6px"><b>توقع بعيد (بعد ${NEAR_DAYS} أيام):</b> الرياح ممكن تتغير${w.realWave?'':'، والموج تقريبي من الرياح'}. راجعه تاني قبل الرحلة.</div>`:''}${fishLine(d)}</div></div>${breakdown(s)}${strip}
   <div class="card tbl" style="margin-top:8px">${areaPick()}<div class="row h"><span>الوقت</span><span>الرياح</span><span>الموج</span><span style="text-align:center">الحرارة</span></div>${rows}<div class="muted" style="padding:10px 18px 4px;border-top:1px solid var(--line)">${w.lo?'رقم الرياح متوسط '+w.nm+' نماذج جو، و"من كذا لكذا" أقل وأعلى نموذج. ':''}الشريط تحت كل ساعة بطول سرعة الرياح${w.gust?'، والجزء الفاتح منه الهبّات (أعلى سرعة لحظية)':''}.</div></div>`}
+  ${labs()?bestCard(d):''}
   ${tideCard(d)}
   ${moonCard(d)}
   <div class="sec"><h2>رحلات تبدأ يوم ${gDate(d)}</h2>${durFilter()}${tripsHtml}</div>`;
@@ -1820,7 +2064,7 @@ function mgOver(d){
   const ids=new Set(d.up.map(t=>t.id)),bkUp=d.myB.filter(b=>ids.has(b.tripId));
   const booked=d.up.reduce((s,t)=>s+(t.total-t.left),0),free=d.up.reduce((s,t)=>s+t.left,0),tot=booked+free,pct=tot?Math.round(booked/tot*100):0,val=bkUp.reduce((s,b)=>s+bkAmount(b),0);
   const nx=d.up[0],last=d.myB.slice(0,3);
-  return `${mgMonth(d,mcal)}<div class="sec" style="margin-top:-6px"><button class="btn ghost" data-act="mtab" data-t="cal">الجدول الكامل: 3 شهور</button></div><div class="sec"><h2>نظرة عامة</h2>
+  return `${emptyAlert(d)}${mgMonth(d,mcal)}<div class="sec" style="margin-top:-6px"><button class="btn ghost" data-act="mtab" data-t="cal">الجدول الكامل: 3 شهور</button></div><div class="sec"><h2>نظرة عامة</h2>
     <div class="tiles t2"><div class="tile"><b>${d.up.length}</b><span>رحلة قادمة</span></div><div class="tile"><b>${booked}</b><span>مكان محجوز</span></div><div class="tile"><b>${free}</b><span>مكان لسه فاضي</span></div><div class="tile"><b>${money(val)}</b><span>قيمة الحجوزات بالجنيه</span></div></div>
     ${tot?`<div class="trip" style="gap:8px"><div class="top"><strong>نسبة امتلاء الرحلات القادمة</strong><span class="pill ${pct>=80?'s-good':pct>=50?'s-ok':pct>=25?'s-mid':'s-bad'}">${pct}%</span></div><span class="bkb"><i class="s-good" style="width:${pct}%"></i></span><span class="muted">${booked} محجوز من ${tot}${d.owner?' · عندك '+d.ownB.length+(d.ownB.length===1?' مركب':' مراكب'):''} · ${d.past.length} رحلة خلصت في آخر شهرين</span></div>`:''}
     <span class="muted">قيمة الحجوزات هي السعر في عدد الأماكن المحجوزة. الدفع لسه بينك وبين الصياد مباشرة.</span></div>
@@ -1832,9 +2076,9 @@ function mgTrips(d){
   return `<div class="sec"><h2>رحلات قادمة (${d.up.length})</h2>${srvNote()}${d.up.length?`<div class="legend"><span><i class="seat on" style="width:14px;height:14px"></i>مكان محجوز</span><span><i></i>مكان فاضي</span></div><ul class="list">${d.up.map(t=>mgTrip(t)).join('')}</ul>`:'<span class="muted">مفيش رحلات قادمة. انشر رحلة من تحت.</span>'}</div>
   <div class="card" id="mgNew"><form id="addTrip" novalidate><h2>انشر رحلة</h2>
     ${d.on?'':'<label for="tOrg">اسمك كمنظم<input id="tOrg" maxlength="40" value="منظم تجريبي 1" autocomplete="off"></label>'}
-    ${selBoats.length?`<label for="tBoat">المركب<select id="tBoat">${selBoats.map(b=>`<option value="${b.id}">${esc(b.name)} · ${b.cap} فرد</option>`).join('')}</select></label>
+    ${selBoats.length?`<label for="tBoat">المركب<select id="tBoat">${selBoats.map(b=>`<option value="${b.id}"${tripPre&&tripPre.b===b.id?' selected':''}>${esc(b.name)} · ${b.cap} فرد</option>`).join('')}</select></label>
     <label for="tArea">منطقة الرحلة (المكان اللي المركب هتطلع منه)<select id="tArea">${areaOpts(area.id)}</select></label>
-    <label for="tDate">يوم البداية (أي تاريخ من النهارده)<input id="tDate" type="date" min="${iso(today)}" value="${iso(addDays(today,1))}"></label>
+    <label for="tDate">يوم البداية (أي تاريخ من النهارده)<input id="tDate" type="date" min="${iso(today)}" value="${tripPre&&tripPre.d>iso(today)?tripPre.d:iso(addDays(today,1))}"></label>
     <div class="two"><label for="tDays">عدد الأيام<input id="tDays" type="number" inputmode="numeric" min="1" value="1"></label>
       <label for="tSeats">عدد الأماكن<input id="tSeats" type="number" inputmode="numeric" min="1" value="8"></label></div>
     <label for="tPrice">السعر للفرد بالجنيه<input id="tPrice" type="number" inputmode="numeric" min="0" value="1500"></label>
@@ -1881,7 +2125,7 @@ function mgCaptain(d){
 }
 /* صاحب المركب يحدد رئيس المركب برقم موبايله أو إيميله */
 function capRow(b){
-  if(!capOn||!labs()||b.owner!==uid())return '';const c=capInfo[b.id];
+  if(!capOn||b.owner!==uid())return '';const c=capInfo[b.id];
   return `<div class="rowbtns wrap" style="align-items:center"><span class="muted" style="flex:1 1 100%">رئيس المركب: ${c?'<strong>'+esc(c.name||'من غير اسم')+'</strong>'+(c.phone?' · <span dir="ltr">'+esc(c.phone)+'</span>':''):'لسه محددتهوش'}</span><button class="btn ghost sm" data-act="capset" data-id="${b.id}">${c?'غيّر رئيس المركب':'حدد رئيس المركب'}</button></div>`;
 }
 function openCaptain(id){
@@ -1965,7 +2209,7 @@ function mgAdmin(){
     ${n('reports')?`<button class="q" data-act="nav" data-v="community">في ${n('reports')===1?'بلاغ واحد مستني':n('reports')+' بلاغات مستنية'} مراجعتك في ${COM()}</button>`:''}</div>
   <div class="sec"><div class="seg${adm.pOk?' s3':''}" role="group" aria-label="القايمة"><button data-act="admsub" data-s="users" aria-pressed="${adm.sub==='users'}">المشتركين (${adm.users.length})</button><button data-act="admsub" data-s="trips" aria-pressed="${adm.sub==='trips'}">الرحلات (${adm.trips.length})</button>${adm.pOk?`<button data-act="admsub" data-s="pans" aria-pressed="${adm.sub==='pans'}">الشركاء</button>`:''}</div>
     ${adm.sub==='users'?`<input id="admQ" type="search" maxlength="60" autocomplete="off" placeholder="دوّر بالاسم أو الموبايل أو الإيميل" aria-label="بحث في المشتركين" value="${esc(adm.q)}"><div id="admList" style="display:flex;flex-direction:column;gap:8px">${admUsersHtml()}</div>`
-      :adm.sub==='pans'&&adm.pOk?admPansHtml():`<span class="muted">كل رحلات التطبيق من آخر 30 يوم ولقدام.</span>${admTripsHtml()}`}</div>`;
+      :adm.sub==='pans'&&adm.pOk?admPansHtml():`<span class="muted">كل رحلات التطبيق من آخر 30 يوم ولقدام.</span>${admTripsHtml()}`}</div>${labs()&&typeof pricesAdminHtml==='function'?pricesAdminHtml():''}`;
 }
 async function admVerify(id,on,btn){
   btn.disabled=true;
@@ -2001,10 +2245,10 @@ function manageView(){
   const d=mgData(),R=roleKey(role),nm=String((me&&me.name)||'').trim()||'حسابي';
   const head=on?`<div class="card mgh">${avatar(uid(),me&&me.name,'md',me&&me.avatar)}<div class="fbn"><div class="who"><strong>${esc(nm)}</strong>${me&&me.verified?VERIFIED:''}${isPartner()?PARTNER:''}</div><div class="muted">${ROLE_NAME[me&&me.role]||'صياد'}${isAdmin()?' · إدارة':''}</div></div><button class="btn ghost sm" data-act="acct">الحساب</button></div>`
     :`<div class="sec"><h2>الإدارة</h2>${srvNote()}<span class="muted">ده عرض تجريبي للوحة ${R==='owner'?'صاحب المركب':R==='angler'?'الصياد':'منظم الرحلات'}. غيّر نوع الحساب من تحت عشان تشوف الباقي.</span></div>`;
-  const tabs=(on&&isAdmin()?[['adm','لوحة المالك']]:[]).concat(partnerTab()?[['partner','مهام الشريك']]:[],R==='angler'?[['over','رحلاتي'],['log','سجل صيدي']]:R==='captain'?[['over','الرئيسية'],['cal','الجدول'],['people','الحجوزات']]:[['over','الرئيسية'],['cal','الجدول']].concat(R==='owner'?[['boats','مراكبي'],['trips','الرحلات'],['people','الحجوزات']]:[['trips','الرحلات'],['people','المشتركين'],['boats','المراكب']],[['rates','التقييمات']],myBk().length&&on?[['mine','حجوزاتي أنا']]:[],logs.length||mtab==='log'?[['log','سجل صيدي']]:[]));
+  const tabs=(on&&isAdmin()?[['adm','لوحة المالك']]:[]).concat(partnerTab()?[['partner','مهام الشريك']]:[],R==='angler'?[['over','رحلاتي'],['log','سجل صيدي']]:R==='captain'?[['over','الرئيسية'],['cal','الجدول'],['people','الحجوزات']]:[['over','الرئيسية'],['cal','الجدول']].concat(R==='owner'?[['rep','التقارير'],['boats','مراكبي'],['trips','الرحلات'],['people','الحجوزات'],['biz','إدارة المركب']]:[['trips','الرحلات'],['people','المشتركين'],['boats','المراكب']],[['rates','التقييمات']],myBk().length&&on?[['mine','حجوزاتي أنا']]:[],logs.length||mtab==='log'?[['log','سجل صيدي']]:[]));
   if(!tabs.some(t=>t[0]===mtab))mtab='over';
   const chips=tabs.length?`<div class="sec" style="margin-top:14px"><div class="fchips" role="group" aria-label="أقسام الإدارة">${tabs.map(t=>`<button class="fchip" data-act="mtab" data-t="${t[0]}" aria-pressed="${t[0]===mtab}">${t[1]}${t[0]==='people'&&d.myB.length?' ('+d.myB.length+')':''}</button>`).join('')}</div></div>`:'';
-  const body=mtab==='adm'?mgAdmin():mtab==='partner'?mgPartner():mtab==='log'?(can('log')?logView():lockCard('log','سجل الصيد','سجّل صيدك، والتطبيق يتعرف على السمكة من الصورة.')):R!=='angler'&&R!=='captain'&&mtab!=='mine'&&!can('dash')?lockCard('dash','لوحة الإدارة','جدول الكراسي وتقويم المركب ونشر الرحلات والتقييمات.'):R==='angler'?mgAngler(true):R==='captain'?(mtab==='cal'?mgCal(d):mtab==='people'?mgPeople(d):mgCaptain(d)):mtab==='cal'?mgCal(d):mtab==='trips'?mgTrips(d):mtab==='people'?mgPeople(d):mtab==='boats'?mgBoats(d):mtab==='rates'?rateSec(d.owner,d.mine):mtab==='mine'?mgAngler(false):mgOver(d);
+  const body=mtab==='adm'?mgAdmin():mtab==='partner'?mgPartner():mtab==='log'?(can('log')?logView():lockCard('log','سجل الصيد','سجّل صيدك، والتطبيق يتعرف على السمكة من الصورة.')):R!=='angler'&&R!=='captain'&&mtab!=='mine'&&!can('dash')?lockCard('dash','لوحة الإدارة','جدول الكراسي وتقويم المركب ونشر الرحلات والتقييمات.'):R==='angler'?mgAngler(true):R==='captain'?(mtab==='cal'?mgCal(d):mtab==='people'?mgPeople(d):mgCaptain(d)):mtab==='rep'&&R==='owner'?mgReports(d):mtab==='biz'&&R==='owner'?bizView():mtab==='cal'?mgCal(d):mtab==='trips'?mgTrips(d):mtab==='people'?mgPeople(d):mtab==='boats'?mgBoats(d):mtab==='rates'?rateSec(d.owner,d.mine):mtab==='mine'?mgAngler(false):mgOver(d);
   const pick=(r,l)=>`<button data-act="role" data-r="${r}" aria-pressed="${R===r}">${l}</button>`;
   /* نوع الحساب بيتختار وقت التسجيل وبيتغيّر من نافذة الحساب. هنا بيظهر في العرض التجريبي بس (من غير سيرفر) */
   if(on)return `${head}${chips}${body}`;
@@ -2093,7 +2337,7 @@ function enStart(){
 }
 function enSync(){
   const want=lang==='en'&&labs();
-  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=3';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
+  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=7';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
   else if(!want&&enOn)location.reload();
 }
 /* نوع الحساب: في الفري التغيير مفتوح. في باقة مدفوعة، النوع اللي باقتك مش بتغطيه محتاج ترقية الأول */
@@ -2118,7 +2362,7 @@ function adSlot(i){if(can('noads'))return '';const a=ADS[i%ADS.length];
 function labsBar(){if(!labs())return '';
   return `<div class="labs"><div class="lbt"><b>وضع التجربة</b><span>ظاهر ليك إنت بس</span></div>
   <div class="seg s4" role="group" aria-label="الباقة التجريبية">${PLAN_ORDER.map(k=>`<button data-act="plantest" data-p="${k}" aria-pressed="${testPlan===k}">${PLANS[k].short||PLANS[k].name}</button>`).join('')}</div>
-  <div class="lbn">${[['plans','الباقات'],['safety','الأمان والدليل'],['biz','إدارة المركب'],['partner','مهام الشريك']].map(x=>`<button data-act="labgo" data-v="${x[0]}" aria-pressed="${view===x[0]||(view==='manage'&&mtab===x[0])}">${x[1]}</button>`).join('')}${view==='home'&&canSay()?'<button data-act="sayhome">اسمع حالة الجو</button>':''}</div></div>`}
+  <div class="lbn">${[['plans','الباقات'],['prices','أسعار الجملة'],['safety','الأمان والدليل'],['biz','إدارة المركب'],['partner','مهام الشريك']].map(x=>`<button data-act="labgo" data-v="${x[0]}" aria-pressed="${view===x[0]||(view==='manage'&&mtab===x[0])}">${x[1]}</button>`).join('')}${view==='home'&&canSay()?'<button data-act="sayhome">اسمع حالة الجو</button>':''}</div></div>`}
 function plansView(){
   const card=k=>{const p=PLANS[k],cur=testPlan===k;
     return `<div class="card plan${k==='pro'?' hot':''}"><div class="ph"><h2>${p.name}</h2>${cur?'<span class="chip">باقتك دلوقتي</span>':p.soon?'<span class="chip">قريب</span>':k==='pro'?'<span class="chip">الأنسب للصياد</span>':''}</div>
@@ -2182,55 +2426,183 @@ function openSos(kind){
     e=>sosSheet(kind,null,e.code===1?'محتاجين إذن الموقع. ابعت الرسالة واكتب مكانك بإيدك.':'معرفناش نحدد مكانك. ابعت الرسالة واكتب مكانك بإيدك.'),
     {enableHighAccuracy:true,timeout:15000,maximumAge:30000});
 }
-/* ---------- إدارة المركب: باقة ماكس بيزنس (وضع التجربة بس) ----------
-   الطاقم وحصصهم، مصاريف ودخل كل رحلة، تقسيم الصافي، وتنبيهات الصيانة والتراخيص.
-   البيانات على الجهاز ده بس دلوقتي. حسابات الطاقم بصلاحيات محتاجة السيرفر وهتتعمل بعدين. */
-let biz={crew:[],trips:[],rem:[],own:50};
+/* ---------- إدارة المركب (مفتوحة لكل أصحاب المراكب) ----------
+   الطاقم بطريقة القبض في الغردقة: متثبت (مرتب شهري + بونص كل رحلة) أو بالرحلة بس (أجرة الرحلة).
+   كل رحلة بتتسجّل بدخلها ومصاريفها ومين طلعها، والتطبيق يحسب أجور الرحلة والصافي ومرتبات الشهر.
+   وتنبيهات الصيانة والتراخيص. البيانات على الموبايل ده بس دلوقتي، والمرحلة التانية هتنقلها للسيرفر. */
+let biz={crew:[],trips:[],rem:[]};
 try{const b=JSON.parse(lsGet('fishbook-biz','null'));if(b&&Array.isArray(b.crew)&&Array.isArray(b.trips)&&Array.isArray(b.rem))biz=Object.assign(biz,b)}catch(e){}
+biz.crew.forEach(c=>{if(c.pay!=='fixed'&&c.pay!=='trip'){c.pay='fixed';c.sal=Number(c.sal)||0;c.per=Number(c.per)||0}});
 const bizSave=()=>lsSet('fishbook-biz',JSON.stringify(biz));
 const bizExp=t=>(t.fuel||0)+(t.ice||0)+(t.food||0)+(t.other||0);
+/* أجور الطاقم في الرحلة: البونص للمتثبت وأجرة الرحلة للي بالرحلة، بالمبلغ وقت تسجيل الرحلة */
+const bizTripPay=t=>t.pay&&typeof t.pay==='object'?Object.values(t.pay).reduce((s,v)=>s+(Number(v)||0),0):0;
+const bizSalaries=()=>biz.crew.filter(c=>c.pay==='fixed').reduce((s,c)=>s+(c.sal||0),0);
 const BIZ_JOBS=['ريس','بحري','طباخ','ميكانيكي'],BIZ_REMS=['صيانة الموتور','تجديد ترخيص المركب','تجديد التأمين','فحص معدات السلامة','تغيير الزيت','حاجة تانية'];
+const BIZ_PAY={fixed:'متثبت: مرتب + بونص كل رحلة',trip:'بالرحلة بس'};
 const egp=n=>money(Math.round(n))+' جنيه';
-function bizSplit(net){
-  const sh=biz.crew.reduce((n,c)=>n+c.share,0);if(net<=0||!sh)return '';
-  const pot=net*(100-biz.own)/100;
-  return `<div class="muted">المركب: ${egp(net-pot)} · ${biz.crew.map(c=>esc(c.name)+': '+egp(pot*c.share/sh)).join(' · ')}</div>`;
+function bizPayroll(ym){
+  const mt=biz.trips.filter(t=>t.date.slice(0,7)===ym);
+  return biz.crew.map(c=>{const n=mt.filter(t=>t.pay&&t.pay[c.id]!=null).length,trip=mt.reduce((s,t)=>s+(t.pay&&Number(t.pay[c.id])||0),0),sal=c.pay==='fixed'?c.sal||0:0;
+    return{c,n,trip,sal,total:sal+trip}});
 }
 function bizView(){
-  const ym=iso(today).slice(0,7),mt=biz.trips.filter(t=>t.date.slice(0,7)===ym),inc=mt.reduce((n,t)=>n+t.income,0),ex=mt.reduce((n,t)=>n+bizExp(t),0);
-  const num=(id,l)=>`<label for="${id}">${l}<input id="${id}" type="number" inputmode="decimal" min="0" max="10000000" step="any"></label>`;
+  const ym=iso(today).slice(0,7),mt=biz.trips.filter(t=>t.date.slice(0,7)===ym),inc=mt.reduce((n,t)=>n+t.income,0),ex=mt.reduce((n,t)=>n+bizExp(t),0),tp=mt.reduce((n,t)=>n+bizTripPay(t),0),sal=bizSalaries();
+  const num=(id,l,v)=>`<label for="${id}">${l}<input id="${id}" type="number" inputmode="decimal" min="0" max="10000000" step="any"${v!=null?' value="'+v+'"':''}></label>`;
   const del=(k,id)=>`<button class="bzx" data-act="bizdel" data-k="${k}" data-id="${id}">امسح</button>`;
-  const trips=biz.trips.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{const e=bizExp(t),net=t.income-e;
+  const nm=id=>{const c=biz.crew.find(x=>String(x.id)===String(id));return c?c.name:'من الطاقم'};
+  const trips=biz.trips.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{const e=bizExp(t),p=bizTripPay(t),net=t.income-e-p,ws=t.pay?Object.keys(t.pay):[];
     return `<li><div class="who"><strong>${esc(t.name||'رحلة')}</strong><span class="chip">${gDate(fromIso(t.date))}</span></div>
       <div class="muted">الدخل ${egp(t.income)} · المصاريف ${egp(e)} (سولار ${money(t.fuel||0)}، تلج ${money(t.ice||0)}، أكل ${money(t.food||0)}، تاني ${money(t.other||0)})</div>
-      <div><strong>الصافي ${egp(net)}</strong></div>${bizSplit(net)}<div class="bzr">${del('trips',t.id)}</div></li>`}).join('');
+      ${ws.length?`<div class="muted">الطاقم في الرحلة: ${ws.map(id=>'<span translate="no">'+esc(nm(id))+'</span> '+money(t.pay[id])).join('، ')} · أجور وبونص ${egp(p)}</div>`:''}
+      <div><strong>صافي الرحلة ${egp(net)}</strong></div><div class="bzr">${del('trips',t.id)}</div></li>`}).join('');
   const rems=biz.rem.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>{const d=Math.ceil((fromIso(r.date)-today)/864e5);
     return `<li><div class="who"><strong>${esc(r.title)}</strong><span class="chip ${d<0?'warn':d<=14?'warn':'okc'}">${d<0?'فات من '+(-d)+' يوم':d===0?'النهارده':'فاضل '+d+' يوم'}</span></div><div class="muted">${gDate(fromIso(r.date))}</div><div class="bzr">${del('rem',r.id)}</div></li>`}).join('');
-  return `<div class="sec"><h2>إدارة المركب</h2><span class="muted">ماكس بيزنس: الطاقم والمصاريف والحصص والمكسب في مكان واحد. البيانات محفوظة على الجهاز ده بس دلوقتي.</span>
-    <div class="tiles"><div class="tile"><b>${money(Math.round(inc))}</b><span>دخل الشهر</span></div><div class="tile"><b>${money(Math.round(ex))}</b><span>مصاريف الشهر</span></div><div class="tile"><b>${money(Math.round(inc-ex))}</b><span>صافي الشهر</span></div></div></div>
+  const pr=bizPayroll(ym),prTot=pr.reduce((s,x)=>s+x.total,0);
+  return `<div class="sec"><h2>إدارة المركب</h2><span class="muted">الطاقم ومرتباتهم، ودخل ومصاريف كل رحلة، والصيانة والتراخيص في مكان واحد. البيانات محفوظة على الموبايل ده بس دلوقتي.</span>
+    <div class="tiles"><div class="tile"><b>${money(Math.round(inc))}</b><span>دخل الشهر</span></div><div class="tile"><b>${money(Math.round(ex+tp+sal))}</b><span>مصاريف ومرتبات الشهر</span></div><div class="tile"><b>${money(Math.round(inc-ex-tp-sal))}</b><span>صافي الشهر</span></div></div></div>
   <div class="sec"><h2>الطاقم (${biz.crew.length})</h2>
-    ${biz.crew.length?'<ul class="list">'+biz.crew.map(c=>`<li><div class="who"><strong>${esc(c.name)}</strong><span class="chip">${esc(c.job)}</span><span class="chip okc">${c.share} سهم</span></div><div class="bzr">${del('crew',c.id)}</div></li>`).join('')+'</ul>':'<span class="muted">ضيف الريس والبحرية، ولكل واحد عدد أسهمه في الرحلة.</span>'}
+    ${biz.crew.length?'<ul class="list">'+biz.crew.map(c=>`<li><div class="who"><strong>${esc(c.name)}</strong><span class="chip">${esc(c.job)}</span><span class="chip okc">${c.pay==='fixed'?'متثبت':'بالرحلة'}</span></div>
+      <div class="muted">${!(c.sal||c.per)?'لسه محددتش القبض. امسحه وضيفه تاني بالمبلغ':c.pay==='fixed'?'مرتب '+egp(c.sal||0)+' في الشهر + بونص '+egp(c.per||0)+' كل رحلة':'أجرة الرحلة '+egp(c.per||0)}</div><div class="bzr">${del('crew',c.id)}</div></li>`).join('')+'</ul>':'<span class="muted">ضيف الريس والبحرية. المتثبت ليه مرتب شهري وبونص كل رحلة، واللي بالرحلة ليه أجرة الرحلة بس.</span>'}
     <div class="card bzf"><form id="bizCrewF" novalidate><label for="bcName">الاسم<input id="bcName" maxlength="30" autocomplete="off"></label>
-      <div class="two"><label for="bcJob">الشغلانة<select id="bcJob">${BIZ_JOBS.map(j=>'<option>'+j+'</option>').join('')}</select></label><label for="bcShare">عدد الأسهم<input id="bcShare" type="number" inputmode="decimal" min="0.5" max="10" step="0.5" value="1"></label></div>
-      <div class="err" id="bcErr" role="alert"></div><button class="btn" type="submit">ضيف للطاقم</button></form></div>
-    <div class="bzo"><span>نصيب المركب من الصافي: <strong>${biz.own}%</strong>، والباقي للطاقم بالأسهم</span><span class="rowbtns"><button class="btn ghost sm" data-act="bizown" data-d="-5">-5</button><button class="btn ghost sm" data-act="bizown" data-d="5">+5</button></span></div></div>
-  <div class="sec"><h2>الرحلات والمصاريف (${biz.trips.length})</h2>${trips?'<ul class="list">'+trips+'</ul>':'<span class="muted">سجّل دخل ومصاريف كل رحلة، والتطبيق يحسب الصافي ونصيب كل واحد.</span>'}
+      <div class="two"><label for="bcJob">الشغلانة<select id="bcJob">${BIZ_JOBS.map(j=>'<option>'+j+'</option>').join('')}</select></label><label for="bcPay">طريقة القبض<select id="bcPay">${Object.entries(BIZ_PAY).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div>
+      <div class="two">${num('bcSal','المرتب الشهري (للمتثبت)')}${num('bcPer','البونص أو أجرة الرحلة')}</div>
+      <div class="err" id="bcErr" role="alert"></div><button class="btn" type="submit">ضيف للطاقم</button></form></div></div>
+  ${biz.crew.length?`<div class="sec"><h2>مرتبات الشهر ده</h2><ul class="list">${pr.map(x=>`<li><div class="who"><strong>${esc(x.c.name)}</strong><span class="chip okc">${egp(x.total)}</span></div>
+      <div class="muted">${x.c.pay==='fixed'?'مرتب '+egp(x.sal)+' + بونص '+(x.n===1?'رحلة واحدة':x.n+' رحلات')+' '+egp(x.trip):(x.n===1?'رحلة واحدة':x.n+' رحلات')+' بالرحلة '+egp(x.trip)}</div></li>`).join('')}</ul>
+    <span class="muted"><strong>المجموع ${egp(prTot)}</strong>. البونص والأجرة بيتحسبوا من الرحلات اللي متسجّل فيها مين طلع.</span></div>`:''}
+  <div class="sec"><h2>الرحلات والمصاريف (${biz.trips.length})</h2>${trips?'<ul class="list">'+trips+'</ul>':'<span class="muted">سجّل دخل ومصاريف كل رحلة ومين طلعها، والتطبيق يحسب أجور الطاقم والصافي.</span>'}
     <div class="card bzf"><form id="bizTripF" novalidate><div class="two"><label for="btDate">يوم الرحلة<input id="btDate" type="date" value="${iso(today)}"></label><label for="btName">اسم الرحلة<input id="btName" maxlength="30" autocomplete="off" placeholder="مثلاً: 3 أيام جنوب"></label></div>
       ${num('btInc','الدخل (جنيه)')}<div class="two">${num('btFuel','سولار')}${num('btIce','تلج')}</div><div class="two">${num('btFood','أكل')}${num('btOther','مصاريف تانية')}</div>
+      ${biz.crew.length?`<fieldset class="bzw"><legend>مين طلع الرحلة</legend>${biz.crew.map(c=>`<label class="ck"><input type="checkbox" name="btWho" value="${c.id}"${c.pay==='fixed'?' checked':''}> <span translate="no">${esc(c.name)}</span> <span class="muted">(${c.pay==='fixed'?'بونص':'أجرة'} ${money(c.per||0)})</span></label>`).join('')}</fieldset>`:''}
       <div class="err" id="btErr" role="alert"></div><button class="btn" type="submit">سجّل الرحلة</button></form></div></div>
   <div class="sec"><h2>الصيانة والتراخيص (${biz.rem.length})</h2>${rems?'<ul class="list">'+rems+'</ul>':'<span class="muted">حط مواعيد الصيانة وتجديد التراخيص، وهتظهرلك هنا قبلها.</span>'}
     <div class="card bzf"><form id="bizRemF" novalidate><div class="two"><label for="brTitle">الموعد<select id="brTitle">${BIZ_REMS.map(j=>'<option>'+j+'</option>').join('')}</select></label><label for="brDate">التاريخ<input id="brDate" type="date"></label></div>
-      <div class="err" id="brErr" role="alert"></div><button class="btn" type="submit">ضيف الموعد</button></form></div>
-    <span class="muted">لسه جاي: حساب لكل واحد من الطاقم بصلاحياته، وجدول مين طالع في أنهي رحلة، وتنبيه على الموبايل قبل الموعد.</span></div>`;
+      <div class="err" id="brErr" role="alert"></div><button class="btn" type="submit">ضيف الموعد</button></form></div></div>`;
 }
 function bizSubmit(f){
   const v=id=>String($('#'+id).value).trim(),n=id=>{const x=Number(v(id));return isFinite(x)&&x>0?x:0},id=Date.now();
-  if(f.id==='bizCrewF'){const name=v('bcName'),share=n('bcShare');if(!name){$('#bcErr').textContent='اكتب الاسم.';return}if(!share){$('#bcErr').textContent='اكتب عدد الأسهم.';return}
-    biz.crew.push({id,name:name.slice(0,30),job:v('bcJob'),share:Math.min(10,share)})}
+  if(f.id==='bizCrewF'){const name=v('bcName'),pay=v('bcPay')==='trip'?'trip':'fixed',sal=n('bcSal'),per=n('bcPer');if(!name){$('#bcErr').textContent='اكتب الاسم.';return}
+    if(pay==='fixed'&&!sal){$('#bcErr').textContent='اكتب المرتب الشهري.';return}if(pay==='trip'&&!per){$('#bcErr').textContent='اكتب أجرة الرحلة.';return}
+    biz.crew.push({id,name:name.slice(0,30),job:v('bcJob'),pay,sal:pay==='fixed'?sal:0,per})}
   else if(f.id==='bizTripF'){const date=v('btDate'),inc=n('btInc');if(!/^\d{4}-\d\d-\d\d$/.test(date)){$('#btErr').textContent='اختار يوم الرحلة.';return}if(!inc&&!n('btFuel')&&!n('btIce')&&!n('btFood')&&!n('btOther')){$('#btErr').textContent='اكتب الدخل أو المصاريف.';return}
-    biz.trips.push({id,date,name:v('btName').slice(0,30),income:inc,fuel:n('btFuel'),ice:n('btIce'),food:n('btFood'),other:n('btOther')})}
+    const pay={};[...f.querySelectorAll('input[name="btWho"]:checked')].forEach(x=>{const c=biz.crew.find(y=>String(y.id)===x.value);if(c)pay[c.id]=c.per||0});
+    biz.trips.push({id,date,name:v('btName').slice(0,30),income:inc,fuel:n('btFuel'),ice:n('btIce'),food:n('btFood'),other:n('btOther'),pay})}
   else{const date=v('brDate');if(!/^\d{4}-\d\d-\d\d$/.test(date)){$('#brErr').textContent='اختار التاريخ.';return}biz.rem.push({id,title:v('brTitle'),date})}
   bizSave();const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top;
+}
+/* ---------- مساعد صاحب المركب: التقارير (المرحلة الأولى) ----------
+   كله محسوب على الموبايل من البيانات اللي عندنا: الرحلات المنشورة، الحجوزات، الأيام المعلّمة محجوزة،
+   خط السير، وتقييمات الصيادين. مفيش ملف SQL جديد.
+   - الأيام الفاضية: أيام المراكب اللي مفيهاش رحلة ولا حجز تليفون في الشهر الجاي، والأيام اللي الجو فيها كويس متعلّم عليها.
+   - تقرير الرحلة: لكل رحلة خلصت (آخر شهرين): الامتلاء، قيمة الحجوزات، خط السير، التقييمات والملاحظات، واقتراحات.
+     التقييم مش متربط برقم الرحلة في ratings_public، فبنربطه بالمركب وتاريخه: من أول الرحلة لحد الرحلة اللي بعدها على نفس المركب (أقصى حاجة 30 يوم).
+   - التقرير الشهري: الشهر ده أو اللي قبله. */
+let repOff=0,tripPre=null;
+function busyDays(d,boatId){const s=new Set();d.mine.concat(d.blocks).filter(x=>x.boatId===boatId).forEach(x=>{for(let i=0;i<x.n;i++)s.add(iso(addDays(fromIso(x.date),i)))});return s}
+function emptyDays(d,n){
+  return d.ownB.map(b=>{const busy=busyDays(d,b.id),free=[];
+    for(let i=1;i<=n;i++){const x=addDays(today,i),k=iso(x);if(busy.has(k))continue;
+      const sc=inForecast(k)?score(x):null;free.push({k,good:!!(sc&&!sc.prelim&&sc.val>=70)})}
+    return{b,free}});
+}
+function dayRuns(list){const r=[];list.forEach(f=>{const l=r[r.length-1];
+  if(l&&iso(addDays(fromIso(l.end),1))===f.k){l.end=f.k;l.n++;if(f.good)l.good++}else r.push({date:f.k,end:f.k,n:1,good:f.good?1:0})});return r}
+function routeKm(p){let s=0;for(let i=1;i<p.length;i++){const [a,b]=p[i-1],[c,e]=p[i],R=Math.PI/180,x=(e-b)*R*Math.cos((a+c)/2*R),y=(c-a)*R;s+=Math.sqrt(x*x+y*y)*6371}return s}
+function tripRates(t){
+  const end=tEnd(t),lim=iso(addDays(fromIso(end),30)),nx=trips.filter(x=>x.boatId===t.boatId&&x.date>end).map(x=>x.date).sort()[0],to=nx&&nx<lim?nx:lim;
+  return rateRaw.filter(r=>r.boat===t.boatId&&(r.t==='boat'||r.pub===t.pub)&&r.at>=t.date&&r.at<=to);
+}
+const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
+const pctPill=p=>`<span class="pill ${p>=80?'s-good':p>=50?'s-ok':p>=25?'s-mid':'s-bad'}">${p}%</span>`;
+function tripStats(t){
+  const bk=t.total-t.left,bks=bookings.filter(b=>b.tripId===t.id&&!b.tripOff),val=bks.length?bks.reduce((s,b)=>s+bkAmount(b),0):bk*t.price;
+  const rs=tripRates(t),av=rs.length?rs.reduce((s,r)=>s+r.s,0)/rs.length:0,rt=routes[t.id];
+  return{bk,pct:t.total?Math.round(bk/t.total*100):0,val,rs,av,bad:rs.filter(r=>r.s<=3),rt,km:rt?routeKm(rt.pts):0};
+}
+function tripTips(t,s){
+  const tips=[],own=t.pub===uid();
+  if(s.pct<50)tips.push('الرحلة كانت ناقصة. شارك الرحلة الجاية على واتساب بدري، أو جرّب سعر أقل شوية للفرد.');
+  if(!s.rt&&own)tips.push('ارسم خط السير في الرحلة الجاية. الصيادين بيحجزوا أكتر لما يعرفوا هيروحوا فين.');
+  if(s.bad.length)tips.push('في تقييمات ضعيفة. اقرا الملاحظات واتكلم مع رئيس المركب عليها قبل الرحلة الجاية.');
+  if(!s.rs.length&&s.bk)tips.push('لسه محدش قيّم الرحلة. فكّر الصيادين يقيّموها من التطبيق، التقييمات بتجيب حجوزات.');
+  if(s.rs.length&&s.av>=4.5)tips.push('الصيادين مبسوطين من الرحلة دي. كرر نفس الخط والطاقم.');
+  return tips;
+}
+function tripReport(t){
+  const s=tripStats(t),tips=tripTips(t,s);
+  return `<div class="trip" style="gap:8px"><div class="top"><div><strong>${esc(t.boat)}</strong><div class="muted">${tripRange(t)} · ${dWord(t.n)}${t.pub===uid()?'':' · ناشرها '+(t.by==='owner'?'صاحب المركب':esc(t.org||'منظم رحلات'))}</div></div>${pctPill(s.pct)}</div>
+    <div class="tiles t2"><div class="tile"><b>${s.bk} من ${t.total}</b><span>مكان اتحجز</span></div><div class="tile"><b>${money(s.val)}</b><span>قيمة الحجوزات</span></div></div>
+    <span class="muted">خط السير: ${s.rt?'متسجّل، حوالي '+Math.max(1,Math.round(s.km))+' كم'+(s.rt.note?' · '+esc(s.rt.note):''):'مش متسجّل'}</span>
+    <span class="muted">التقييم: ${s.rs.length?'<span translate="no">'+stars(s.av)+'</span> '+s.av.toFixed(1)+' من 5 ('+s.rs.length+(s.rs.length===1?' تقييم':' تقييمات')+')':'لسه محدش قيّم'}</span>
+    ${s.rs.filter(r=>r.body).length?`<div><strong>ملاحظات الصيادين</strong><ul class="list">${s.rs.filter(r=>r.body).map(r=>`<li><div class="top"><span class="muted">${r.s<=3?'⚠ ':''}${r.s} من 5${r.name?' · <span translate="no">'+esc(r.name)+'</span>':''}</span></div><span class="fbt">${esc(r.body)}</span></li>`).join('')}</ul></div>`:''}
+    ${s.bad.length?`<span class="muted"><strong>مشاكل:</strong> ${s.bad.length===1?'تقييم واحد':s.bad.length+' تقييمات'} 3 من 5 أو أقل.</span>`:''}
+    ${tips.length?`<div><strong>اقتراحات</strong><ul class="pf">${tips.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`:''}
+    <div class="rowbtns wrap"><button class="btn ghost sm" data-act="repshare" data-k="t${t.id}">ابعت التقرير على واتساب</button></div></div>`;
+}
+function tripReportText(t){
+  const s=tripStats(t);
+  return ['تقرير رحلة '+t.boat,tripRange(t)+' · '+dWord(t.n),'اتحجز '+s.bk+' من '+t.total+' ('+s.pct+'%)','قيمة الحجوزات: '+money(s.val)+' جنيه',
+    'خط السير: '+(s.rt?'حوالي '+Math.max(1,Math.round(s.km))+' كم':'مش متسجّل'),'التقييم: '+(s.rs.length?s.av.toFixed(1)+' من 5 ('+s.rs.length+')':'لسه محدش قيّم')]
+    .concat(s.rs.filter(r=>r.body).map(r=>'- '+r.s+'/5: '+r.body),tripTips(t,s).map(x=>'* '+x),['من فيش بوك']).join('\n');
+}
+function monthRep(d,off){
+  const m0=new Date(today.getFullYear(),today.getMonth()+off,1),ym=iso(m0).slice(0,7),inM=k=>k.slice(0,7)===ym,dim=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate();
+  const ts=d.mine.filter(t=>inM(t.date)),st=ts.map(t=>Object.assign({t},tripStats(t)));
+  const seats=st.reduce((s,x)=>s+x.bk,0),tot=ts.reduce((s,t)=>s+t.total,0),val=st.reduce((s,x)=>s+x.val,0),sea=ts.reduce((s,t)=>s+t.n,0);
+  const bl=d.blocks.filter(b=>inM(b.date)),phone=bl.reduce((s,b)=>s+b.n,0);
+  let busy=0;d.ownB.forEach(b=>{const bd=busyDays(d,b.id);bd.forEach(k=>{if(inM(k))busy++})});
+  const empty=Math.max(0,d.ownB.length*dim-busy);
+  const ids=new Set(d.ownB.map(b=>b.id)),rs=rateRaw.filter(r=>ids.has(r.boat)&&inM(r.at)),av=rs.length?rs.reduce((s,r)=>s+r.s,0)/rs.length:0;
+  const best=st.filter(x=>x.t.total).sort((a,b)=>b.pct-a.pct)[0],worst=st.length>1?st.filter(x=>x.t.total).sort((a,b)=>a.pct-b.pct)[0]:null;
+  const bt=biz.trips.filter(t=>inM(t.date)),inc=bt.reduce((s,t)=>s+t.income,0),ex=bt.reduce((s,t)=>s+bizExp(t)+bizTripPay(t),0)+(biz.crew.length?bizSalaries():0);
+  const tips=[];
+  if(tot&&seats/tot<0.6)tips.push('الامتلاء أقل من 60%. شارك رحلاتك على واتساب أول ما تنشرها، وجرّب سعر أقل في الأيام الهادية.');
+  if(empty>dim/2*Math.max(1,d.ownB.length))tips.push('أكتر من نص أيام الشهر من غير شغل. شوف الأيام الفاضية اللي الجو فيها كويس وانشر عليها رحلات.');
+  if(rs.length&&av<4)tips.push('متوسط التقييم أقل من 4. اقرا ملاحظات الصيادين في تقارير الرحلات.');
+  if(ts.length&&ts.filter(t=>t.pub===uid()&&!routes[t.id]).length)tips.push('في رحلات من غير خط سير. ارسمه قبل الرحلة، بيطمّن الصيادين.');
+  if(!ts.length)tips.push('مفيش رحلات منشورة في الشهر ده. انشر رحلة واحدة على الأقل في أحسن أيام الصيد.');
+  return{m0,ym,ts,seats,tot,pct:tot?Math.round(seats/tot*100):0,val,sea,phone,empty,rs,av,best,worst,bt,inc,ex,tips};
+}
+const MONTH_NAME=m=>GM[m.getMonth()]+' '+m.getFullYear();
+function monthReport(d){
+  const r=monthRep(d,repOff);
+  return `<div class="sec"><h2>التقرير الشهري</h2>
+    <div class="seg" role="group" aria-label="الشهر"><button data-act="repmonth" data-o="0" aria-pressed="${repOff===0}">الشهر ده</button><button data-act="repmonth" data-o="-1" aria-pressed="${repOff===-1}">الشهر اللي فات</button></div>
+    <div class="trip" style="gap:8px"><div class="top"><strong>${MONTH_NAME(r.m0)}</strong>${r.tot?pctPill(r.pct):''}</div>
+    <div class="tiles t2"><div class="tile"><b>${r.ts.length}</b><span>رحلة على التطبيق</span></div><div class="tile"><b>${r.sea}</b><span>يوم في البحر</span></div>
+      <div class="tile"><b>${r.seats} من ${r.tot}</b><span>مكان اتحجز</span></div><div class="tile"><b>${money(r.val)}</b><span>قيمة الحجوزات</span></div>
+      <div class="tile"><b>${r.phone}</b><span>يوم محجوز بالتليفون</span></div><div class="tile"><b>${r.empty}</b><span>يوم مركب من غير شغل</span></div></div>
+    <span class="muted">التقييم في الشهر: ${r.rs.length?r.av.toFixed(1)+' من 5 ('+r.rs.length+(r.rs.length===1?' تقييم':' تقييمات')+')':'مفيش تقييمات'}</span>
+    ${r.best?`<span class="muted">أحسن رحلة: ${esc(r.best.t.boat)} ${tripRange(r.best.t)} (${r.best.pct}%)</span>`:''}${r.worst&&r.worst!==r.best?`<span class="muted">أضعف رحلة: ${esc(r.worst.t.boat)} ${tripRange(r.worst.t)} (${r.worst.pct}%)</span>`:''}
+    ${r.bt.length||r.ex?`<span class="muted">من إدارة المركب: الدخل ${egp(r.inc)} · المصاريف والمرتبات ${egp(r.ex)} · الصافي ${egp(r.inc-r.ex)}</span>`:''}
+    ${r.tips.length?`<div><strong>اقتراحات</strong><ul class="pf">${r.tips.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`:''}
+    <div class="rowbtns wrap"><button class="btn ghost sm" data-act="repshare" data-k="m${repOff}">ابعت التقرير على واتساب</button></div></div>
+    <span class="muted">قيمة الحجوزات من الحجوزات اللي على التطبيق. الأرقام من رحلات آخر شهرين.</span></div>`;
+}
+function monthReportText(d,off){
+  const r=monthRep(d,off);
+  return ['التقرير الشهري · '+MONTH_NAME(r.m0),r.ts.length+' رحلة · '+r.sea+' يوم في البحر','اتحجز '+r.seats+' من '+r.tot+(r.tot?' ('+r.pct+'%)':''),'قيمة الحجوزات: '+money(r.val)+' جنيه',
+    r.phone+' يوم محجوز بالتليفون · '+r.empty+' يوم من غير شغل','التقييم: '+(r.rs.length?r.av.toFixed(1)+' من 5':'مفيش')]
+    .concat(r.bt.length||r.ex?['الدخل '+money(r.inc)+' · المصاريف والمرتبات '+money(r.ex)+' · الصافي '+money(r.inc-r.ex)+' جنيه']:[],r.tips.map(x=>'* '+x),['من فيش بوك']).join('\n');
+}
+function emptySec(d){
+  const e=emptyDays(d,30),n=e.reduce((s,x)=>s+x.free.length,0);
+  return `<div class="sec"><h2>أيام فاضية في الشهر الجاي</h2><span class="muted">أيام مفيهاش رحلة ولا حجز بالتليفون. ★ يعني الجو متوقع كويس (مؤشر 70% أو أكتر)، ودي أولى أيام تنشر عليها.</span>
+    ${n?e.filter(x=>x.free.length).map(x=>`<div class="trip" style="gap:6px"><div class="top"><strong>${esc(x.b.name)}</strong><span class="chip">${dWord(x.free.length)} من غير شغل</span></div>
+      <ul class="list">${dayRuns(x.free).map(r=>`<li><div class="top"><div><strong>${tripRange(r)}</strong><div class="muted">${dWord(r.n)}${r.good?' · ★ '+(r.good===r.n?'الجو كويس':'منهم '+dWord(r.good)+' الجو كويس'):''}</div></div></div>
+        <div class="rowbtns wrap"><button class="btn sm" data-act="reptrip" data-b="${x.b.id}" data-d="${r.date}">انشر رحلة</button>${canManage(x.b)?`<button class="btn ghost sm" data-act="blknew" data-id="${x.b.id}" data-k="${r.date}">محجوز بالتليفون</button>`:''}</div></li>`).join('')}</ul></div>`).join(''):'<span class="muted">مفيش أيام فاضية في الشهر الجاي. شغل حلو!</span>'}</div>`;
+}
+function emptyAlert(d){
+  if(!d.owner||!d.ownB.length)return '';
+  const e=emptyDays(d,14),n=e.reduce((s,x)=>s+x.free.length,0),g=e.reduce((s,x)=>s+x.free.filter(f=>f.good).length,0);if(!n)return '';
+  return `<div class="sec"><div class="trip" style="gap:6px;border:1.5px solid #E9B93A"><strong>تنبيه: ${dWord(n)} فاضي في الأسبوعين الجايين</strong>
+    <span class="muted">${d.ownB.length>1?'على مراكبك ':''}من غير رحلة ولا حجز${g?'، منهم '+dWord(g)+' الجو فيهم كويس':''}. انشر عليهم رحلات أو علّمهم محجوزين.</span>
+    <div class="rowbtns"><button class="btn sm" data-act="mtab" data-t="rep">شوف الأيام الفاضية</button></div></div></div>`;
+}
+function mgReports(d){
+  if(!d.ownB.length)return `<div class="sec"><h2>التقارير</h2><span class="muted">سجّل مركبك الأول، وبعدها هتلاقي هنا الأيام الفاضية وتقرير كل رحلة والتقرير الشهري.</span><button class="btn" data-act="mtab" data-t="boats">ضيف مركب</button></div>`;
+  return `${emptySec(d)}${monthReport(d)}<div class="sec"><h2>تقارير الرحلات اللي خلصت (${d.past.length})</h2>${d.past.length?d.past.map(tripReport).join(''):'<span class="muted">لما رحلة تخلص هيظهر تقريرها هنا: الامتلاء وخط السير وتقييمات الصيادين وملاحظاتهم.</span>'}</div>`;
 }
 /* ---------- حساب الشريك المؤسس ----------
    الشريك حساب الإدارة علّم عليه is_partner (ملف supabase/014_partners.sql). بياخد شارة "شريك مؤسس"
@@ -2384,12 +2756,13 @@ const WEL={
     'سجّل مراكبك بالمواصفات والصور عشان الصيادين يشوفوها',
     'انشر رحلات على مراكبك، وعلّم الأيام اللي اتحجزت بالتليفون',
     'جدول كل مراكبك وكل الحجوزات بأسماء الصيادين وأرقامهم في مكان واحد',
-    'حدد رئيس المركب يتابع الجدول والحجوزات من موبايله',
-    'إدارة المركب: الطاقم والمصاريف ونصيب كل واحد والصيانة والتراخيص',
+    'التقارير: تنبيه بالأيام الفاضية اللي ملهاش حجز، وتقرير بعد كل رحلة فيه الامتلاء وخط السير وتقييمات الصيادين وملاحظاتهم، وتقرير شهري، وتقدر تبعت أي تقرير على واتساب',
+    'إدارة المركب: الطاقم بمرتب ثابت وبونص كل رحلة أو بالرحلة، ودخل ومصاريف كل رحلة، ومرتبات الشهر، ومواعيد الصيانة والتراخيص',
+    'اربط رئيس المركب برقم موبايله، يتابع الجدول والحجوزات من موبايله',
     'التقييمات والحساب الموثّق بيجيبولك صيادين أكتر']},
   captain:{t:'إزاي تستفيد من فيش بوك كرئيس مركب',p:[
     'حسابك مجاني: تتابع الجو وأحسن أيام الصيد والرحلات زي أي صياد',
-    'لو صاحب المركب مشترك في بيزنس، يربطك بمركبه برقم موبايلك',
+    'صاحب المركب يقدر يربطك بمركبه برقم موبايلك',
     'ساعتها تشوف جدول المركب ورحلاتها وحجوزاتها والصيادين بأرقامهم',
     'شارك صيد الرحلات في البفة واسأل ياسر عن أي حاجة في الصيد']}};
 const WEL_PLAN={angler:'pro',org:'max',owner:'biz',captain:''};
@@ -2408,7 +2781,7 @@ let welAud=null;
 function welStop(){if(welAud){try{welAud.pause()}catch(e){}welAud=null}sayStop()}
 function welPlay(){
   welStop();const fb=()=>{if(canSay())say(welText())};
-  try{const a=new Audio('audio/welcome-'+roleKey(me&&me.role)+'.mp3?v=1');welAud=a;
+  try{const a=new Audio('audio/welcome-'+roleKey(me&&me.role)+'.mp3?v=2');welAud=a;
     a.onerror=()=>{if(welAud===a){welAud=null;fb()}};
     const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name!=='NotAllowedError'&&welAud===a){welAud=null;fb()}})}catch(e){fb()}
 }
@@ -2933,6 +3306,7 @@ function mapBar(){
     h=`<strong>${meWatch!==null?'التتبع شغال':'أثر آخر حركة'}</strong><span class="muted">مشيت ${nm<10?nm.toFixed(1):Math.round(nm)} ميل بحري${meWatch!==null&&meSpd!==null?' · السرعة '+meSpd.toFixed(1)+' عقدة':''}${meWatch!==null&&meHead!==null?' · الاتجاه '+meHead+'°':''}</span>
     <div class="rowbtns">${meWatch!==null?'<button class="btn ghost" data-act="trackstop">وقّف التتبع</button>':''}<button class="btn ghost" data-act="trackclear" ${track.length?'':'disabled'}>امسح الأثر</button></div>`}
   if(!h)h=`<span class="muted">${mapNote||'دوس على أي مكان في البحر عشان تشوف إحداثياته وتحفظه نقطة صيد. الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.'}</span>`;
+  if(labs()&&!mapSel&&!rt)h+=seaTrip?'<div class="rowbtns"><button class="btn sm" data-act="seaback">رجعت</button><button class="btn ghost sm" data-act="seapos">ابعت مكاني لأهلي</button></div>':'<div class="rowbtns"><button class="btn ghost sm" data-act="seastart">أنا في البحر</button></div>';
   el.innerHTML=h;
 }
 function drawMarks(){
@@ -3131,7 +3505,7 @@ function trackAdd(c){
   const p=[Math.round(c.latitude*1e5)/1e5,Math.round(c.longitude*1e5)/1e5],l=track[track.length-1];
   if(l){const d=distBrg({lat:l[0],lon:l[1]},{lat:p[0],lon:p[1]});if(d.nm*1852<15)return;if(!(c.speed>0.5&&typeof c.heading==='number'&&!isNaN(c.heading)))meHead=d.br}
   track.push(p);if(track.length>4000)track.splice(0,track.length-4000);
-  if(trackLy)trackLy.addLatLng(p);if(track.length%5===0)saveTrack();
+  if(trackLy)trackLy.addLatLng(p);if(track.length%5===0){saveTrack();outingTouch()}
 }
 const ME_ICON=()=>L.divIcon({className:'',html:'<span class="medot"><i></i></span>',iconSize:[18,18],iconAnchor:[9,9]});
 function meTurn(){const el=meMk&&meMk.getElement()&&meMk.getElement().querySelector('.medot');if(!el)return;el.classList.toggle('h',meHead!==null);if(meHead!==null)el.style.transform='rotate('+meHead+'deg)'}
@@ -3202,8 +3576,8 @@ function render(){
   $('#hAcct').innerHTML=acctChip();const nc=$('#navCom');if(nc)nc.textContent=COM();enSync();
   const isMap=view==='map';$('#main').hidden=isMap;$('#mapWrap').hidden=!isMap;
   if(isMap){$('#main').innerHTML='';document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});showMap();return}
-  if(['plans','safety','biz'].includes(view)&&!labs())view='home';
-  $('#main').innerHTML=labsBar()+(view==='home'?home():view==='plans'?plansView():view==='safety'?safetyView():view==='biz'?(can('biz')?bizView():lockCard('biz','إدارة المركب','الطاقم ومصاريف كل رحلة وحصص البحرية وتقرير المكسب.')):view==='trips'?tripsView():view==='ask'?(can('ask')?askView():lockCard('ask','اسأل فيش بوك','اسأل عن أحسن أيام الصيد وخطط لشهر قدام.')):view==='log'?logView():view==='community'?communityView():manageView());
+  if(['plans','safety','biz','prices'].includes(view)&&!labs())view='home';
+  $('#main').innerHTML=labsBar()+(view==='home'?home():view==='plans'?plansView():view==='prices'?pricesView():view==='safety'?safetyView():view==='biz'?(can('biz')?bizView():lockCard('biz','إدارة المركب','الطاقم ومصاريف كل رحلة وحصص البحرية وتقرير المكسب.')):view==='trips'?tripsView():view==='ask'?(can('ask')?askView():lockCard('ask','اسأل فيش بوك','اسأل عن أحسن أيام الصيد وخطط لشهر قدام.')):view==='log'?logView():view==='community'?communityView():manageView());
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(view==='home'){const be=$('#bars');if(be){if(barScroll!==null)be.scrollLeft=barScroll;
     if(reveal){const el=be.querySelector('[aria-pressed="true"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest',inline:'center'});reveal=false}}}
@@ -3246,7 +3620,10 @@ document.addEventListener('click',e=>{
   else if(act==='alert'){alerts[sel]=true;render()}
   else if(act==='role'&&roleNeedsUp(a.dataset.r))roleUpSheet(a.dataset.r);
   else if(act==='role'){mtab='over';if(srvOn()&&uid())setRole(a.dataset.r);else{role=a.dataset.r;render()}}
-  else if(act==='mtab'){mtab=a.dataset.t;mgFocus=null;render();const m=$('#main');if(a.closest('.fchips'))return;const el=mtab==='trips'&&a.classList.contains('btn')&&!a.classList.contains('ghost')?$('#mgNew'):null;m.scrollTop=el?el.offsetTop-80:0}
+  else if(act==='reptrip'){tripPre={b:Number(a.dataset.b),d:a.dataset.d};mtab='trips';mgFocus=null;render();const el=$('#mgNew');if(el)$('#main').scrollTop=el.offsetTop-80}
+  else if(act==='repmonth'){repOff=Number(a.dataset.o)||0;const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top}
+  else if(act==='repshare'){const k=a.dataset.k||'',d=mgData();let txt='';if(k[0]==='t'){const t=d.mine.find(x=>x.id===Number(k.slice(1)));if(t)txt=tripReportText(t)}else txt=monthReportText(d,Number(k.slice(1))||0);if(txt)window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')}
+  else if(act==='mtab'){mtab=a.dataset.t;mgFocus=null;tripPre=null;render();const m=$('#main');if(a.closest('.fchips'))return;const el=mtab==='trips'&&a.classList.contains('btn')&&!a.classList.contains('ghost')?$('#mgNew'):null;m.scrollTop=el?el.offsetTop-80:0}
   else if(act==='admload')loadAdm().then(()=>{}),render();
   else if(act==='admsub'){adm.sub=a.dataset.s;const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top}
   else if(act==='admver'){if(/^[0-9a-f-]{36}$/.test(a.dataset.id))admVerify(a.dataset.id,a.dataset.on==='1',a)}
@@ -3263,7 +3640,7 @@ document.addEventListener('click',e=>{
   else if(act==='roleopen')openRole();
   else if(act==='roleset'&&roleNeedsUp(a.dataset.r))roleUpSheet(a.dataset.r);
   else if(act==='roleup'){const r=a.dataset.r;if(labs()&&ROLE_PLAN[r]){testPlan=ROLE_PLAN[r];lsSet('fishbook-plan',testPlan);closeSheet();mtab='over';if(uid())setRole(r);else{role=r;render()}}}
-  else if(act==='capset'){if(labs()){if(can('biz'))openCaptain(Number(a.dataset.id));else lockSheet('biz','اربط رئيس المركب بحسابك','رئيس المركب يشوف جدول مركبك وحجوزاتها من على موبايله، واشتراكه بيبقى من اشتراكك.')}}
+  else if(act==='capset'){{if(can('biz'))openCaptain(Number(a.dataset.id));else lockSheet('biz','اربط رئيس المركب بحسابك','رئيس المركب يشوف جدول مركبك وحجوزاتها من على موبايله، واشتراكه بيبقى من اشتراكك.')}}
   else if(act==='capdel'){saveCaptain(Number(a.dataset.id),'',a)}
   else if(act==='admrole'){if(isAdmin()&&/^[0-9a-f-]{36}$/.test(a.dataset.id))admRoleOpen(a.dataset.id)}
   else if(act==='admroleset'){if(isAdmin()&&/^[0-9a-f-]{36}$/.test(a.dataset.id))admSetRole(a.dataset.id,a.dataset.r)}
@@ -3294,8 +3671,7 @@ document.addEventListener('click',e=>{
   else if(act==='plans'){closeSheet();if(labs())go('plans')}
   else if(act==='labgo'){if(labs())go(a.dataset.v)}
   else if(act==='sos'||act==='shareloc'){if(labs())openSos(act==='sos'?'sos':'share')}
-  else if(act==='bizdel'){if(labs()&&['crew','trips','rem'].includes(a.dataset.k)){biz[a.dataset.k]=biz[a.dataset.k].filter(x=>String(x.id)!==a.dataset.id);bizSave();const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top}}
-  else if(act==='bizown'){if(labs()){biz.own=Math.max(0,Math.min(90,(Number(biz.own)||0)+Number(a.dataset.d)));bizSave();const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top}}
+  else if(act==='bizdel'){if(['crew','trips','rem'].includes(a.dataset.k)){biz[a.dataset.k]=biz[a.dataset.k].filter(x=>String(x.id)!==a.dataset.id);bizSave();const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top}}
   else if(act==='plantest'){if(labs()&&PLANS[a.dataset.p]&&!PLANS[a.dataset.p].soon){testPlan=a.dataset.p;lsSet('fishbook-plan',testPlan);const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top}}
   else if(act==='acctgo'){closeSheet();go(a.dataset.v)}
   else if(act==='share')shareTrip(Number(a.dataset.id));
@@ -3334,7 +3710,13 @@ document.addEventListener('click',e=>{
   else if(act==='reload'){live='loading';render();loadLive()}
   else if(act==='ratetrip')openTripRate(Number(a.dataset.id));
   else if(act==='nav')go(a.dataset.v);
-  else if(act==='dellog'){const id=Number(a.dataset.id),drop=()=>{logs=logs.filter(e=>e.id!==id);delete shots[id];saveLogs();render()};
+  else if(act==='repsay'){say(seaReport().text)}
+  else if(act==='seastart'){openSea()}
+  else if(act==='seaback'){seaTrip=null;seaSave();closeSheet();render();if(view==='map')mapBar()}
+  else if(act==='seapos'){seaShare('go')}
+  else if(act==='seaok'){seaShare('late')}
+  else if(act==='seamore'){if(seaTrip){seaTrip.back=Math.max(seaTrip.back,Date.now())+3600e3;seaSave();render();seaShare('late')}}
+  else if(act==='dellog'){const id=Number(a.dataset.id),drop=()=>{logs=logs.filter(e=>e.id!==id);delete shots[id];if(snaps[id]){delete snaps[id];saveSnaps()}saveLogs();render()};
     if(logSrv){a.disabled=true;sbFetch('/rest/v1/catches?id=eq.'+id,{method:'DELETE'}).then(drop).catch(()=>{a.disabled=false})}else drop()}
   else if(act==='rate')openRate(a.dataset.k);
   else if(act==='newpost'){if(uid())openNewPost({k:a.dataset.k,pick:a.dataset.pick,vid:a.dataset.vid});else openAuth('ادخل بحسابك أو اعمل حساب جديد عشان تنشر في '+COM()+'. بعد الدخول اضغط "اكتب بوست" تاني.')}
@@ -3371,6 +3753,7 @@ document.addEventListener('change',e=>{if(e.target.id==='lImg'){onPhoto(e.target
   if(e.target.id==='pImg'){addPostFiles(e.target.files);e.target.value='';return}
   if(e.target.id==='bfImg'){addBoatFiles(e.target.files);e.target.value='';return}
   if(e.target.id==='cArea'){comArea=e.target.value;comMsg='';hlPost=null;loadPosts(true);render();return}
+  if(e.target.id==='nightType'){nightType=e.target.value;lsSet('fishbook-night',nightType);const v=$('#nightV');if(v)v.innerHTML=nightVerdict(fromIso(e.target.dataset.d));return}
   if(e.target.id==='areaSel'){const be=$('#bars');if(be)barScroll=be.scrollLeft;setArea(e.target.value);return}
   if(e.target.id==='tripAreaSel'){const be=$('#bars');if(be)barScroll=be.scrollLeft;tripArea=AREAS.some(a=>a.id===e.target.value)?e.target.value:'';render();return}
   if(e.target.id==='durSel'){const be=$('#bars');if(be)barScroll=be.scrollLeft;dur=e.target.value;render()}});
@@ -3459,6 +3842,12 @@ document.addEventListener('submit',e=>{
     if(starSel<1){$('#rErr').textContent='اختار عدد النجوم الأول.';return}
     (ratings[k]=ratings[k]||[]).push({s:starSel,text:$('#rText').value.trim(),name:$('#rName').value.trim()});
     render();openRate(k,true);
+  }else if(e.target.id==='seaForm'){
+    const v=$('#sBack').value;if(!/^\d{2}:\d{2}$/.test(v)){$('#sErr').textContent='اختار الساعة اللي هترجع فيها.';return}
+    const back=new Date();back.setHours(+v.slice(0,2),+v.slice(3,5),0,0);if(back.getTime()<=Date.now())back.setDate(back.getDate()+1);
+    const raw=[0,1,2].map(i=>$('#sN'+i).value.trim()).filter(Boolean),bad=raw.find(n=>!seaWa(n));
+    if(bad){$('#sErr').textContent='الرقم ده مش مظبوط: '+bad;return}
+    seaNums=raw;seaTrip={on:true,back:back.getTime(),boat:$('#sBoat').value.trim().slice(0,40),at:Date.now()};seaAsked=0;seaSave();render();if(view==='map')mapBar();seaShare('go');
   }else if(e.target.id==='logForm'){
     const species=($('#lSp').value||$('#lOther').value.trim()),kg=Math.round(Number($('#lKg').value)*10)/10,date=$('#lDate').value,bait=$('#lBait').value.trim();
     const time=/^\d{2}:\d{2}$/.test($('#lTime').value)?$('#lTime').value:'',spot=$('#lSpot').value.trim(),trip=$('#lTrip')?$('#lTrip').value:'';
@@ -3467,7 +3856,7 @@ document.addEventListener('submit',e=>{
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>iso(today)){$('#lErr').textContent='اختار يوم الصيد، النهارده أو قبله.';return}
     const f=$('#lImg').files&&$('#lImg').files[0];
     const add=id=>{if(f&&f.type.indexOf('image/')===0){try{shots[id]=URL.createObjectURL(f)}catch(err){}}
-      logs.push({id,date,time,species,kg,bait,spot,trip,lat:geo?geo.lat:null,lon:geo?geo.lon:null});logGeo=null;logGeoMsg='';saveLogs();render()};
+      logs.push({id,date,time,species,kg,bait,spot,trip,lat:geo?geo.lat:null,lon:geo?geo.lon:null});try{snaps[id]=snapAt(date,time,area);saveSnaps()}catch(err){}logGeo=null;logGeoMsg='';saveLogs();render()};
     const geo=logGeo?{lat:Math.round(logGeo.lat*1e5)/1e5,lon:Math.round(logGeo.lon*1e5)/1e5}:null;
     if(logSrv){const bk=myBk().find(b=>b.boat+' · '+b.range===trip);
       srvRun(e.target,'#lErr',async()=>{
@@ -3522,7 +3911,7 @@ try{const c=JSON.parse(localStorage.getItem('fishbook-live')||'null');if(c&&c.ar
 if(live!=='cache')useSnap();
 $('#hArea').textContent=area.name+' · نسخة تجريبية';
 const tideBoot=loadTideFit(); /* لو النمط محفوظ بيتحط قبل أول رسم */
-render();
+render();setTimeout(seaCheck,3000);
 loadLive();
 tideBoot.then(tideDraw);
 /* تحديث الجو لوحده: كل ساعة والتطبيق مفتوح قدامك، وأول ما ترجعله من الخلفية لو عدّى ساعة على آخر تحديث.
