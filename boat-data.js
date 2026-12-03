@@ -65,7 +65,9 @@ addSource('demo',{label:'جهاز تجريبي',ready:()=>({ok:true}),
       const q=trip.points[i++];h.onPoint({t:q.t,lat:q.lat,lon:q.lon,depth:q.depth,temp:q.temp,sog:q.sog,cog:q.cog})};
     h.onStatus('connecting');
     const st=setTimeout(()=>{h.onStatus('on');tick();tm=setInterval(tick,Math.max(5,DT*1000/rate))},hasDom?600:0);
-    return{trip:{id:trip.id,t0,demo:true},close(){clearTimeout(st);if(tm)clearInterval(tm);tm=null}}}});
+    return{trip:{id:trip.id,t0,demo:true,install:DEMO_INSTALL},close(){clearTimeout(st);if(tm)clearInterval(tm);tm=null}}}});
+/* الرحلات التجريبية: القاع الوهمي متحسب من سطح المية، فالجهاز التجريبي كأنه متظبط من السطح */
+const DEMO_INSTALL={tdM:0,offM:0};
 addSource('device',{label:'جهاز المركب',ready:()=>({ok:false,why:'الجهاز الحقيقي لسه مجاش. طريقة الربط هتتحدد بعد ما نجرب عليه.'})});
 
 /* ---------- 3) التخزين على الموبايل وطابور الرفع ----------
@@ -109,7 +111,7 @@ function makeRecorder(store,o){o=o||{};const size=o.chunk||30;let trip=null,buf=
     const rec=Object.assign({},trip,{t1:c.t1,n});
     return store.putChunk(c).then(()=>store.putTrip(rec)).then(()=>{o.onChunk&&o.onChunk(c)})}
   return{
-    start(t){trip={id:t.id,t0:t.t0,src:t.src||'',demo:!!t.demo};buf=[];seq=0;n=0;return store.putTrip(Object.assign({},trip,{t1:t.t0,n:0}))},
+    start(t){trip={id:t.id,t0:t.t0,src:t.src||'',demo:!!t.demo,install:t.install?{tdM:t.install.tdM,offM:t.install.offM}:null};buf=[];seq=0;n=0;return store.putTrip(Object.assign({},trip,{t1:t.t0,n:0}))},
     add(p){if(!trip)return Promise.resolve();buf.push([p.t,p.lat,p.lon,p.depth,p.temp,p.sog,p.cog]);return buf.length>=size?cut():Promise.resolve()},
     flush:cut,stop(){return cut().then(()=>{trip=null})},active:()=>!!trip}}
 
@@ -268,7 +270,64 @@ function chanceOf(x){const why=[];let pts=0;
 /* الكلام اللي ياسر بيقوله بصوته لما الفرصة تتغير. قصير وبلغة الصيادين. */
 function chanceSay(name,c){return 'يا ريس، الفرصة لـ'+name+' بقت '+c.word+'. '+(c.why[0]||'')+'.'}
 
-const api={chanceOf,chanceSay,checkRules,rulesOf,demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,ownerStats,anglerText,makeFamilyToken,familyStatus,ALERT_TYPES,ALERT_DEFAULTS,alertCfg,makeAlerts,DT,HOME,_geo:{dist,bearing,move}};
+/* ---------- جودة العمق ودمج المراكب (الجزء 13) ----------
+   القراية بتمر بـ4 خطوات قبل ما تدخل خريطة الأعماق المشتركة:
+   1) ترمي القفزات: الموقع اللي بيقفز (أسرع من 25 متر في الثانية من آخر نقطة سليمة)، والعمق اللي بعيد عن
+      وسيط القرايات اللي حواليه (4 قبله و4 بعده) بأكتر من 3 متر و30% مع بعض. الوسيط بيمشي مع الحافة والمنحدر، فالقاع
+      الحقيقي اللي بيتغير بسرعة مابيترميش، والقراية الغلط الواحدة (أو لحد 4 ورا بعض) بتترمي.
+   2) التركيب: الجهاز بيقيس من العدسة، وممكن يكون متظبط فيه offset بيزوده هو. العمق من سطح المية =
+      القراية − الـoffset المتسجل في الجهاز + عمق العدسة تحت المية. كده الـoffset مابيتحسبش مرتين:
+      لو الجهاز متظبط إنه يقيس من السطح (الـoffset = عمق العدسة) القراية بتفضل زي ما هي.
+      الرقمين بيتكتبوا مرة واحدة عند التركيب، وبيتحفظوا مع كل رحلة وقتها. لو مش مكتوبين الرحلة مابتدخلش الدمج.
+   3) المد: العمق من السطح − ارتفاع المية فوق متوسط سطح البحر وقتها = العمق عند متوسط سطح البحر.
+      ارتفاع المية من كارت المد بتاع التطبيق. لو مش معروف، القراية بتتعلّم «من غير تصحيح مد» ومابتوصلش لثقة عالية.
+   4) الدمج: البحر متقسم مربعات (50 متر في الأول). كل رحلة ليها رقم واحد في المربع (متوسط قراياتها فيه)، عشان
+      مركب واقف ساعة في مكان واحد مايغطيش على الباقي. بعدها متوسط الرحلات، والرحلة اللي بعيدة عن الباقي بتترمي.
+      الثقة بالكلام بس: «عالية» من 3 مراكب أو أكتر متفقين ومتصححين بالمد، «متوسطة» من رحلتين أو أكتر متفقين، وغير كده «ضعيفة».
+      الناتج مافيهوش اسم مركب ولا رقمه ولا وقت، عدد المراكب بس.
+   كل الأرقام دي بدايات تتغير من DEPTH_DEFAULTS، مش قياسات. */
+const DEPTH_DEFAULTS={win:4,jumpM:3,jumpRel:.3,gapS:30,posMs:25,cellM:50,refLat:27,highBoats:3,spreadM:2,oddM:2,oddRel:.25};
+const numOr=(v,lo,hi)=>{if(v===''||v==null)return null;v=Number(v);return isFinite(v)&&v>=lo&&v<=hi?v:null};
+/* tdM: عمق العدسة تحت سطح المية. offM: الـoffset المكتوب في إعدادات الجهاز (صفر لو مش متظبط، وممكن يكون بالسالب). */
+function installCfg(c){c=c||{};const tdM=numOr(c.tdM,0,5),offM=numOr(c.offM,-5,5);return{tdM,offM,ok:tdM!=null&&offM!=null}}
+function surfaceDepth(raw,inst){if(raw==null||!inst||!inst.ok)return null;const d=raw-inst.offM+inst.tdM;return d>0?d:null}
+/* pts: [{t,lat,lon,depth,...}]. بيرجع نسخة: الموقع اللي بيقفز بيتشال كله، والعمق الغلط بيبقى null. */
+function despike(pts,cfg){cfg=Object.assign({},DEPTH_DEFAULTS,cfg);const out=[],st={pos:0,depth:0,noDepth:0,n:pts.length};
+  let last=null,miss=0,seg=0;
+  for(const p of pts){if(p.lat==null||p.lon==null){st.pos++;continue}
+    if(last){const s=(p.t-last.t)/1000;if(s<=0||(dist(last,p)/s>cfg.posMs&&miss<3)){st.pos++;miss++;continue}}
+    /* لو 3 ورا بعض اترموا، يبقى اللي اتغلط هو النقطة القديمة: نبدأ من الجديدة، ولو القديمة كانت أقل من 3 نقط لوحدها بتتشال */
+    if(miss>=3&&seg<3){out.splice(out.length-seg,seg);st.pos+=seg;seg=0}else if(miss>=3)seg=0;
+    miss=0;last=p;seg++;out.push(Object.assign({},p))}
+  const raw=out.map(p=>p.depth),k=cfg.win;
+  for(let i=0;i<out.length;i++){const d=raw[i];if(d==null){st.noDepth++;continue}const w=[];
+    for(let j=Math.max(0,i-k);j<=Math.min(out.length-1,i+k);j++)if(raw[j]!=null&&Math.abs(out[j].t-out[i].t)<=cfg.gapS*1000)w.push(raw[j]);
+    if(w.length<3)continue;const m=median(w);
+    if(Math.abs(d-m)>Math.max(cfg.jumpM,cfg.jumpRel*m)){out[i].depth=null;st.depth++}}
+  return{pts:out,stats:st}}
+/* رحلة كاملة بالخطوات التلاتة الأولى. tide(t) بترجع ارتفاع المية بالمتر فوق متوسط سطح البحر أو null.
+   بيرجع القرايات النضيفة {t,lat,lon,d,tc} (tc = اتصححت بالمد) وأرقام اللي حصل. */
+function cleanTrip(pts,o){o=o||{};const inst=installCfg(o.install),c=despike(pts,o.cfg),q=[];let tc=0;
+  for(const p of c.pts){if(p.depth==null)continue;const s=surfaceDepth(p.depth,inst);if(s==null)continue;
+    let h=null;try{h=o.tide?o.tide(p.t):null}catch(e){h=null}const ok=typeof h==='number'&&isFinite(h)&&Math.abs(h)<3;
+    if(ok)tc++;q.push({t:p.t,lat:p.lat,lon:p.lon,d:ok?s-h:s,tc:ok})}
+  return{pts:q,install:inst,stats:Object.assign(c.stats,{kept:q.length,tide:tc,inst:inst.ok})}}
+/* trips: [{boat, pts}] (pts من cleanTrip). boat مفتاح بيتعد بيه المراكب وبس، ومابيطلعش في الناتج. */
+function mergeDepths(trips,cfg){cfg=Object.assign({},DEPTH_DEFAULTS,cfg);
+  const ky=cfg.cellM/M_LAT,kx=cfg.cellM/mLon(cfg.refLat),cells=new Map();
+  for(const tr of trips){if(!tr||!tr.pts||!tr.pts.length)continue;const mine=new Map();
+    for(const p of tr.pts){const key=Math.floor(p.lat/ky)+':'+Math.floor(p.lon/kx);let a=mine.get(key);
+      if(!a){a={s:0,n:0,tc:true};mine.set(key,a)}a.s+=p.d;a.n++;if(!p.tc)a.tc=false}
+    for(const [key,a] of mine){let c=cells.get(key);if(!c){c=[];cells.set(key,c)}c.push({d:a.s/a.n,tc:a.tc,boat:String(tr.boat)})}}
+  const out=[];
+  for(const [key,L] of cells){const m=median(L.map(x=>x.d)),keep=L.length>=3?L.filter(x=>Math.abs(x.d-m)<=Math.max(cfg.oddM,cfg.oddRel*m)):L;
+    const ds=keep.map(x=>x.d),d=ds.reduce((s,x)=>s+x,0)/ds.length,spread=Math.max(...ds)-Math.min(...ds),boats=new Set(keep.map(x=>x.boat)).size,tc=keep.every(x=>x.tc);
+    const agree=spread<=cfg.spreadM,conf=agree&&boats>=cfg.highBoats&&tc?'high':agree&&keep.length>=2?'mid':'low';
+    const [i,j]=key.split(':').map(Number);
+    out.push({lat:+((i+.5)*ky).toFixed(6),lon:+((j+.5)*kx).toFixed(6),d:+d.toFixed(1),trips:keep.length,boats,odd:L.length-keep.length,spread:+spread.toFixed(1),tide:tc,conf,word:CH[conf]})}
+  return out.sort((a,b)=>a.lat-b.lat||a.lon-b.lon)}
+
+const api={DEPTH_DEFAULTS,installCfg,surfaceDepth,despike,cleanTrip,mergeDepths,chanceOf,chanceSay,checkRules,rulesOf,demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,ownerStats,anglerText,makeFamilyToken,familyStatus,ALERT_TYPES,ALERT_DEFAULTS,alertCfg,makeAlerts,DT,HOME,_geo:{dist,bearing,move}};
 Object.defineProperty(api,'rate',{get:()=>rate,set:v=>{rate=Math.max(.1,Number(v)||1)}});
 root.BoatData=api;
 if(!hasDom)return;
@@ -296,7 +355,7 @@ function connect(){if(S.conn)return;const def=sources[S.src],ok=def&&def.ready()
     onEnd:()=>{disconnect('الرحلة التجريبية خلصت.')}});
   S.trip=S.conn.trip;alertCtx.trip=S.trip.id;
   store.casts().then(cs=>{alertCtx.casts=cs}).catch(()=>{});
-  rec.start(Object.assign({src:S.src},S.conn.trip)).catch(storeFail);
+  rec.start(Object.assign({src:S.src,install:installLoad()},S.conn.trip)).catch(storeFail);
   staleT=setInterval(()=>{if(S.status==='on'&&S.last&&Date.now()-S.lastAt>10000){S.status='lost';paint()}},3000);
   paint()}
 function disconnect(msg){if(S.conn){try{S.conn.close()}catch(e){}S.conn=null}clearInterval(staleT);S.status='off';S.msg=msg||'';
@@ -371,19 +430,56 @@ function tripsHtml(){const T=S.trips;
     ${sm?`<div class="card"><h2>كان صايد فين (${sm.stops.length})</h2>
       ${sm.stops.length?`<ol class="bd-casts">${sm.stops.map(x=>`<li>من ${clock(x.t0).slice(0,5)} لـ${clock(x.t1).slice(0,5)} (${fmtDur(x.t1-x.t0)}) · عمق ${x.dLo==null?'مش معروف':fmtM(x.dLo)+' لـ'+fmtM(x.dHi)+' متر'}</li>`).join('')}</ol>`:'<p class="muted">المركب ماوقفش 5 دقايق في أي حتة.</p>'}
       <p class="muted">الوقفة هي أي مكان المركب مشي فيه أبطأ من عقدة وشوية لمدة 5 دقايق أو أكتر.</p></div>
-    <div class="card"><h2>الطرحات (${o.casts.length})</h2>${o.casts.length?`<ol class="bd-casts">${o.casts.map(c=>`<li>${clock(c.t).slice(0,5)} · ${c.depth==null?'من غير عمق':fmtM(c.depth)+' متر'}</li>`).join('')}</ol>`:'<p class="muted">مفيش طرحات متسجلة في الرحلة دي.</p>'}</div>`:''}`}
+    ${qualityHtml(o)}<div class="card"><h2>الطرحات (${o.casts.length})</h2>${o.casts.length?`<ol class="bd-casts">${o.casts.map(c=>`<li>${clock(c.t).slice(0,5)} · ${c.depth==null?'من غير عمق':fmtM(c.depth)+' متر'}</li>`).join('')}</ol>`:'<p class="muted">مفيش طرحات متسجلة في الرحلة دي.</p>'}</div>`:''}`}
   return `<div class="card"><h2>رحلاتي القديمة</h2>
     ${T==null?'<p class="muted">بيحمّل…</p>':T.length?`<div class="bd-list">${T.map(t=>`<button data-bd="trip" data-v="${esc(t.id)}"><b>${fmtDate(t.t0)}</b><span>${fmtDur((t.t1||t.t0)-t.t0)} · ${t.n||0} قراية${t.demo?' · تجريبية':''}</span></button>`).join('')}</div>`:'<p class="muted">لسه مفيش رحلات محفوظة على الموبايل ده.</p>'}
     <p class="muted">الرحلات محفوظة على الموبايل ده بس. لو عايز تشوف شكلها من غير ما تستنى رحلة كاملة، ضيف رحلة تجريبية.</p>
-    <div class="rowbtns"><button class="btn bd-2" data-bd="demofull"${S.conn||S.busy?' disabled':''}>${S.busy?'بيضيف…':'ضيف رحلة تجريبية كاملة'}</button></div></div>`}
+    <div class="rowbtns"><button class="btn bd-2" data-bd="demofull"${S.conn||S.busy?' disabled':''}>${S.busy===1?'بيضيف…':'ضيف رحلة تجريبية كاملة'}</button></div></div>
+  ${mergeHtml()}`}
+function mergeHtml(){const m=S.merge,c=k=>m.cells.filter(x=>x.conf===k).length;
+  return `<div class="card"><h2>خريطة الأعماق المشتركة <span class="chip">تحضير</span></h2>
+    <p class="muted">الأعماق من كل الرحلات بتتنضف وتتصحح وتتجمع في مربعات ${DEPTH_DEFAULTS.cellM} متر، ولكل مربع عمق واحد وثقة بالكلام. الرسم على الخريطة لسه.</p>
+    ${m?m.err?`<p class="bd-err">${esc(m.err)}</p>`:`<p>${m.cells.length.toLocaleString('en-US')} مربع من ${m.used} رحلة${m.skip?` (${m.skip} رحلة اتسابت لأن عمق العدسة ماكانش متسجل)`:''}.</p>
+      <ul class="bd-why"><li>ثقة عالية: ${c('high')}</li><li>ثقة متوسطة: ${c('mid')}</li><li>ثقة ضعيفة: ${c('low')}</li></ul>
+      <p class="muted">الرحلات اللي على الموبايل ده كلها من مركب واحد، فالثقة هنا مابتوصلش «عالية». العالية محتاجة 3 مراكب أو أكتر متفقين، والدمج بين المراكب هيبقى على السيرفر لما الرفع يتوصل.</p>`:''}
+    <div class="rowbtns"><button class="btn bd-2" data-bd="merge"${S.busy?' disabled':''}>ادمج رحلات الموبايل ده</button></div>
+    <p class="bd-fix">${FIXED}</p></div>`}
+async function runMerge(){if(S.busy)return;S.busy=2;paint();
+  try{const T=await store.trips(),tr=[];let skip=0;
+    for(const t of T){const i=installCfg(t.install);if(!i.ok){skip++;continue}
+      const ch=await store.chunks(t.id),objs=[].concat(...ch.map(c=>c.pts)).map(p=>({t:p[0],lat:p[1],lon:p[2],depth:p[3]}));
+      tr.push({boat:'this-phone',pts:cleanTrip(objs,{install:t.install,tide:tideFor(objs).fn}).pts})}
+    S.merge={cells:mergeDepths(tr),used:tr.length,skip}}
+  catch(e){S.merge={err:'الدمج فشل: '+((e&&e.message)||e)}}S.busy=0;paint()}
+api.runMerge=runMerge;api.tideFor=tideFor;
+function qualityHtml(o){const q=o.q,i=o.qInst;if(!q)return '';const n=x=>x.toLocaleString('en-US');
+  return `<div class="card"><h2>جودة العمق</h2><ul class="bd-why">
+    <li>اترمى <b>${n(q.depth)}</b> قراية عمق بتقفز و<b>${n(q.pos)}</b> نقطة موقع بتقفز، من <b>${n(q.n)}</b> قراية.</li>
+    ${q.noDepth?`<li>${n(q.noDepth)} قراية جت من غير عمق.</li>`:''}
+    <li>${i.ok?`عمق العدسة <b>${fmtM(i.tdM)} متر</b> والـoffset بتاع الجهاز <b>${fmtM(i.offM)} متر</b>، متسجلين وقت الرحلة${o.trip.demo?' (الجهاز التجريبي بيقيس من السطح)':''}.`:'عمق العدسة والـoffset ماكانوش متسجلين وقت الرحلة دي، فأعماقها مابتدخلش خريطة الأعماق المشتركة.'}</li>
+    ${i.ok?`<li>${q.tide?`اتصحح بالمد <b>${n(q.tide)}</b> من <b>${n(q.kept)}</b> قراية.`:'المد متصححش: '+esc(o.qTide||'مفيش بيانات مد للوقت ده')+'.'}</li>`:''}</ul>
+    <p class="muted">القراية اللي بتقفز هي اللي بعيدة عن اللي قبلها واللي بعدها أكتر من 3 متر وتلت العمق. الحافة الحقيقية مابتترميش لأن القرايات اللي بعدها بتأكدها.</p></div>`}
 function loadTrips(){return store.trips().then(t=>{S.trips=t;if(S.tab==='trips')paint()}).catch(storeFail)}
 function openTrip(id){const trip=(S.trips||[]).find(t=>t.id===id);if(!trip)return Promise.resolve();
   return Promise.all([store.chunks(id),store.casts(id)]).then(([ch,casts])=>{const pts=[].concat(...ch.map(c=>c.pts));
-    S.open={trip,casts,sum:tripSummary(pts)};paint()}).catch(storeFail)}
+    const objs=pts.map(p=>({t:p[0],lat:p[1],lon:p[2],depth:p[3],temp:p[4],sog:p[5],cog:p[6]})),tide=tideFor(objs),
+      cl=cleanTrip(objs,{install:trip.install,tide:tide.fn}),dz=despike(objs).pts.map(p=>[p.t,p.lat,p.lon,p.depth,p.temp,p.sog,p.cog]);
+    S.open={trip,casts,sum:tripSummary(dz),q:cl.stats,qInst:cl.install,qTide:tide.why};paint()}).catch(storeFail)}
+/* المد للرحلة: من كارت المد بتاع التطبيق، بس لو المنطقة المختارة فيه هي أقرب منطقة لمكان الرحلة (في حدود 40 كم).
+   الأيام اللي فيها مستوى بحر حقيقي بتاخد منه، وغير كده من نمط المد المحسوب. لو مفيش، مفيش تصحيح ومكتوب السبب. */
+function tideFor(pts){try{
+  if(typeof AREAS==='undefined'||typeof area==='undefined')return{fn:null,why:'كارت المد بتاع التطبيق مش متحمّل في الشاشة دي'};
+  const ps=pts.filter(p=>p.lat!=null);if(!ps.length)return{fn:null,why:'مفيش مكان للرحلة'};
+  const c={lat:ps.reduce((s,p)=>s+p.lat,0)/ps.length,lon:ps.reduce((s,p)=>s+p.lon,0)/ps.length};let best=null,bd=1e12;
+  for(const a of AREAS){const d=dist(c,{lat:a.lat,lon:a.slon||a.lon});if(d<bd){bd=d;best=a}}
+  if(bd>40000)return{fn:null,why:'الرحلة بعيدة عن كل مناطق المد اللي في التطبيق'};
+  if(best!==area)return{fn:null,why:'المد المتحمّل في التطبيق لـ'+area.name+'، والرحلة قريبة من '+best.name+'. اختار '+best.name+' في الصفحة الرئيسية وافتح الرحلة تاني'};
+  const fn=t=>{if(sea.length&&t>=seaFrom&&t<=seaTo)return seaAt(t);if(tideFit)return tideAt(tideFit,t/3600e3);return null};
+  return{fn,why:''}}catch(e){return{fn:null,why:'المد مش متاح'}}}
 /* رحلة تجريبية كاملة بتتكتب مرة واحدة، ومعاها طرحتين تجريبيتين في نص كل وقفة */
 async function addDemoFull(){if(S.conn||S.busy)return;S.busy=1;paint();
   try{const n=((S.trips||[]).filter(t=>t.demo).length%3)+1,tr=demoTrip(n,{t0:Date.now()-6*3600000-n*86400000}),r=makeRecorder(store,{chunk:30});
-    await r.start({id:tr.id,t0:tr.t0,src:'demo',demo:true});for(const p of tr.points)await r.add(p);await r.stop();
+    await r.start({id:tr.id,t0:tr.t0,src:'demo',demo:true,install:DEMO_INSTALL});for(const p of tr.points)await r.add(p);await r.stop();
     const sm=tripSummary(tr.points.map(p=>[p.t,p.lat,p.lon,p.depth,p.temp,p.sog,p.cog]));
     for(const x of (sm?sm.stops:[]))for(const f of [.3,.7]){const at=x.t0+(x.t1-x.t0)*f,i=tr.points.findIndex(p=>p.t>=at);
       const c=castFrom(tr.points.slice(Math.max(0,i-5),i+1));if(c)await store.putCast(Object.assign({id:tr.id+':c'+c.t,trip:tr.id,demo:1},c))}}
@@ -535,7 +631,17 @@ function devHtml(){const st=ST[S.status],on=!!S.conn;
     ${S.src==='demo'?`<select class="bd-sel" id="bdSeed" aria-label="الرحلة التجريبية"${on?' disabled':''}>${[1,2,3].map(n=>`<option value="${n}"${demoSeed===n?' selected':''}>رحلة تجريبية ${n}</option>`).join('')}</select>`:''}
     <div class="rowbtns">${on?'<button class="btn bd-2" data-bd="off">افصل</button>':'<button class="btn" data-bd="on">اتصل</button>'}</div></div>
   <div class="card"><h2>القراية اللايف</h2><div id="bdTiles">${tilesHtml()}</div></div>
+  ${installHtml()}
   <div class="card" id="bdStore">${storeHtml()}</div>`}
+/* التركيب: رقمين بيتكتبوا مرة واحدة لما الجهاز يتركب على المركب. فاضيين لحد ما حد يكتبهم، ومفيش رقم متخمن. */
+function installLoad(){try{const c=installCfg(JSON.parse(lsG('fishbook-boat-install','{}')));return c.ok?{tdM:c.tdM,offM:c.offM}:null}catch(e){return null}}
+function installHtml(){let raw={};try{raw=JSON.parse(lsG('fishbook-boat-install','{}'))||{}}catch(e){}const c=installCfg(raw),v=x=>x==null?'':x;
+  return `<div class="card"><h2>تركيب الجهاز (مرة واحدة)</h2>
+    <p class="muted">الجهاز بيقيس العمق من العدسة اللي تحت المركب. عشان العمق يبقى من سطح المية، اكتب الرقمين دول مرة واحدة لما الجهاز يتركب.</p>
+    <label class="bd-num"><span>العدسة تحت سطح المية بكام؟</span><input type="number" inputmode="decimal" step="0.1" min="0" max="5" id="bdTd" value="${v(raw.tdM)}" placeholder="—"><i>متر</i></label>
+    <label class="bd-num"><span>الـoffset المكتوب في إعدادات الجهاز (صفر لو مش متظبط)</span><input type="number" inputmode="decimal" step="0.1" min="-5" max="5" id="bdOff" value="${v(raw.offM)}" placeholder="—"><i>متر</i></label>
+    <p class="muted">لو الجهاز نفسه متظبط إنه يقيس من سطح المية، اكتب نفس الرقم في الخانتين. التطبيق بيشيل الـoffset بتاع الجهاز ويحط عمق العدسة مرة واحدة، فالعمق مابيتحسبش مرتين.</p>
+    <p class="${c.ok?'bd-ok':'muted'}">${c.ok?'متسجل. بيتحفظ مع كل رحلة من أولها، والتغيير بيتطبق من الرحلة الجاية.':'لسه مش متسجل. الرحلات من غيره بتتحفظ عادي، بس أعماقها مابتدخلش خريطة الأعماق المشتركة.'}</p></div>`}
 function paint(){const el=$('#bdRoot');if(el)el.innerHTML=html()}
 api.view=()=>{if(!S.stats)statsSoon();return '<div id="bdRoot">'+html()+'</div>'};
 api.connect=connect;api.disconnect=disconnect;
@@ -547,6 +653,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   else if(act==='trip')openTrip(a.dataset.v);
   else if(act==='tripback'){S.open=null;paint()}
   else if(act==='demofull')addDemoFull();
+  else if(act==='merge')runMerge();
   else if(act==='sumcopy'){const t=$('#bdSumTxt');if(t)copyTxt(t.innerText||t.textContent,'الملخص اتنسخ. الزقه في جروب الرحلة.')}
   else if(act==='sumshare'){const t=$('#bdSumTxt'),x=t&&(t.innerText||t.textContent);if(!x)return;
     if(navigator.share)navigator.share({text:x}).catch(()=>{});else copyTxt(x,'الملخص اتنسخ. الزقه في جروب الرحلة.')}
@@ -572,6 +679,9 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='bdSeed'&&!S.c
     const k=alertCfg(c);alertCfgSave(k);if(al==='on'||al==='species')paint();else e.target.value=k[al]}
   if(e.target&&e.target.id==='bdHelpSp'){const h=helpG();h.species=e.target.value;helpS(h);lastWord=null;helpTick(true)}
   if(e.target&&e.target.id==='bdVoice'){const h=helpG();h.voice=e.target.checked;helpS(h);if(!h.voice)try{speechSynthesis.cancel()}catch(x){}}
+  if(e.target&&(e.target.id==='bdTd'||e.target.id==='bdOff')){let raw={};try{raw=JSON.parse(lsG('fishbook-boat-install','{}'))||{}}catch(x){}
+    const k=e.target.id==='bdTd'?'tdM':'offM',val=String(e.target.value).trim(),c=installCfg(Object.assign({},raw,{[k]:val}));
+    if(val===''||c[k]!=null){raw[k]=val===''?'':c[k];lsS('fishbook-boat-install',JSON.stringify(raw))}else e.target.value=raw[k]==null?'':raw[k];paint()}
   if(e.target&&e.target.id==='bdShare'){lsS('fishbook-boat-share',e.target.checked?'1':'0');paint()}});
 window.addEventListener('online',()=>{sync.run().then(statsSoon);storeCard()});
 window.addEventListener('offline',storeCard);
