@@ -174,30 +174,96 @@ function familyStatus(lastT,ended,now){if(lastT==null)return{state:'none',word:'
   if(ended)return{state:'back',word:'المركب رجع'};
   return now-lastT<=15*60000?{state:'sea',word:'المركب في البحر، وآخر خبر من شوية'}:{state:'sea-old',word:'المركب في البحر، وآخر خبر من بدري (غالبًا مفيش شبكة)'}}
 
-const api={demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,ownerStats,anglerText,makeFamilyToken,familyStatus,DT,HOME,_geo:{dist,bearing,move}};
+/* ---------- محرك التنبيهات (أوفلاين، على الموبايل) ----------
+   بياخد كل قراية ويرجع التنبيهات الجديدة. مابيحتاجش نت ولا سيرفر.
+   العمق والحرارة بيتاخدوا بالوسيط (median) لآخر كام قراية، عشان قراية غلط واحدة ماتعملش تنبيه.
+   كل نوع بيتقفل لوحده من cfg.on. pkg = الباقة اللي النوع تبعها (القفل الحقيقي في الجزء 20).
+   الأرقام الافتراضية إعدادات للريس يغيرها، مش قواعد صيد. */
+const ALERT_TYPES={
+  shallow:{label:'المية ضحلة (أمان)',pkg:'boat'},
+  near_cast:{label:'قربت من طرحة قديمة',pkg:'boat'},
+  depth_change:{label:'العمق اتغير',pkg:'angler'},
+  temp_change:{label:'حرارة المية اتغيرت',pkg:'angler'},
+  fish_depth:{label:'العمق مناسب للسمكة',pkg:'angler'},
+  slack_soon:{label:'التوقيفة قربت',pkg:'angler'}};
+const ALERT_DEFAULTS={on:{shallow:true,near_cast:true,depth_change:true,temp_change:true,fish_depth:true,slack_soon:true},
+  shallowM:5,nearM:150,depthDelta:5,tempDelta:.5,slackMin:15,species:''};
+function alertCfg(c){c=c||{};const d=ALERT_DEFAULTS,n=(v,lo,hi,def)=>{v=Number(v);return isFinite(v)&&v>=lo&&v<=hi?v:def};
+  return{on:Object.assign({},d.on,c.on||{}),shallowM:n(c.shallowM,.5,50,d.shallowM),nearM:n(c.nearM,20,2000,d.nearM),
+    depthDelta:n(c.depthDelta,1,100,d.depthDelta),tempDelta:n(c.tempDelta,.1,5,d.tempDelta),slackMin:n(c.slackMin,5,60,d.slackMin),species:String(c.species||'')}}
+const median=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const hhmm=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getHours())+':'+z(d.getMinutes())};
+const r1=v=>v<10?v.toFixed(1):String(Math.round(v));
+/* ctx: {trip: رقم الرحلة الحالية، casts: طرحات محفوظة (القديمة بس هي اللي بتنبه)، slacks(t): أوقات التوقيفة، range(species): [أقل، أكتر] عمق من ملف القواعد} */
+function makeAlerts(cfg,ctx){cfg=alertCfg(cfg);ctx=ctx||{};
+  let dep=[],tmp=[],last=null,dAnchor=null,tAnchor=null,lastAt={},shallowIn=false,inRange=false;
+  const near=new Set(),slackDone=new Set();
+  const can=(k,t,gap)=>cfg.on[k]&&!(lastAt[k]!=null&&t-lastAt[k]<gap);
+  return{cfg,step(p){const out=[],t=p.t,add=(type,text,x)=>{lastAt[type]=t;out.push(Object.assign({type,t,text,pkg:ALERT_TYPES[type].pkg},x||{}))};
+    /* الموقع: القفزة (أسرع من 25 متر في الثانية) بتترمي */
+    let pos=null;if(p.lat!=null&&p.lon!=null){const q={lat:p.lat,lon:p.lon,t};
+      if(!last||(t>last.t&&dist(last,q)/((t-last.t)/1000)<=25)){pos=q;last=q}}
+    if(p.depth!=null&&p.depth>0){dep.push(p.depth);if(dep.length>15)dep.shift()}
+    if(p.temp!=null){tmp.push(p.temp);if(tmp.length>15)tmp.shift()}
+    const dNow=dep.length>=3?median(dep.slice(-5)):null,dSlow=dep.length>=8?median(dep):null,tNow=tmp.length>=8?median(tmp):null;
+    /* المركب رايح أو جاي (3 عقدة أو أسرع): تغير العمق والحرارة مابينبهش، والمرجع بيمشي معاه لحد ما يهدي */
+    const cruise=p.sog!=null&&p.sog>=3;
+    /* 1) المية ضحلة: أمان، بيتعاد بس لما المركب يرجع لمية أعمق بمتر */
+    if(dNow!=null){if(!shallowIn&&dNow<cfg.shallowM){shallowIn=true;if(cfg.on.shallow)add('shallow','خلي بالك، المية ضحلة: العمق '+r1(dNow)+' متر بس.',{level:'high'})}
+      else if(shallowIn&&dNow>cfg.shallowM+1)shallowIn=false}
+    /* 2) العمق اتغير عن آخر مرة نبهنا (أو من أول الرحلة) */
+    if(dSlow!=null){if(dAnchor==null)dAnchor=dSlow;
+      else if(cruise)dAnchor=dSlow;
+      else if(Math.abs(dSlow-dAnchor)>=cfg.depthDelta&&can('depth_change',t,60000)){add('depth_change','العمق '+(dSlow>dAnchor?'زاد':'قل')+': بقى '+r1(dSlow)+' متر بعد ما كان '+r1(dAnchor)+'.');dAnchor=dSlow}
+      else if(!cfg.on.depth_change)dAnchor=dSlow}
+    /* 3) الحرارة اتغيرت */
+    if(tNow!=null){if(tAnchor==null)tAnchor=tNow;
+      else if(cruise)tAnchor=tNow;
+      else if(Math.abs(tNow-tAnchor)>=cfg.tempDelta&&can('temp_change',t,300000)){add('temp_change','حرارة المية '+(tNow>tAnchor?'علت':'نزلت')+': بقت '+tNow.toFixed(1)+' درجة بعد ما كانت '+tAnchor.toFixed(1)+'.');tAnchor=tNow}
+      else if(!cfg.on.temp_change)tAnchor=tNow}
+    /* 4) قرب من طرحة قديمة (من رحلة قبل كده). بيتعاد بس لما تبعد عنها الضعف */
+    if(pos&&ctx.casts)for(const c of ctx.casts){if(c.lat==null||c.trip===ctx.trip)continue;const d=dist(pos,c);
+      if(d<cfg.nearM&&!near.has(c.id)){near.add(c.id);if(can('near_cast',t,120000))add('near_cast','قربت من طرحة قديمة ('+Math.round(d)+' متر)'+(c.depth!=null?'، كان عمقها '+r1(c.depth)+' متر':'')+'، يوم '+new Date(c.t).getDate()+'/'+(new Date(c.t).getMonth()+1)+'.',{cast:c.id})}
+      else if(d>2*cfg.nearM)near.delete(c.id)}
+    /* 5) العمق دخل مدى السمكة اللي الريس مختارها (من ملف القواعد بس، ولو فاضي مفيش تنبيه) */
+    const rg=cfg.species&&ctx.range?ctx.range(cfg.species):null;
+    if(rg&&dSlow!=null){const inside=dSlow>=rg[0]&&dSlow<=rg[1];
+      if(inside&&!inRange&&can('fish_depth',t,300000))add('fish_depth','العمق دلوقتي '+r1(dSlow)+' متر، وده في المدى اللي في القواعد لـ'+cfg.species+' ('+rg[0]+' لـ'+rg[1]+' متر).',{note:true});
+      inRange=inside}
+    /* 6) التوقيفة كمان slackMin دقيقة. مرة واحدة لكل توقيفة */
+    if(cfg.on.slack_soon&&ctx.slacks)for(const s of ctx.slacks(t)||[]){if(slackDone.has(s))continue;
+      if(t>=s-cfg.slackMin*60000&&t<s){slackDone.add(s);add('slack_soon','التوقيفة كمان '+Math.max(1,Math.round((s-t)/60000))+' دقيقة تقريبًا، الساعة '+hhmm(s)+'.')}}
+    return out}}}
+
+const api={demoTrip,demoDepth,addSource,sources,memStore,makeRecorder,makeSync,castFrom,tripSummary,ownerStats,anglerText,makeFamilyToken,familyStatus,ALERT_TYPES,ALERT_DEFAULTS,alertCfg,makeAlerts,DT,HOME,_geo:{dist,bearing,move}};
 Object.defineProperty(api,'rate',{get:()=>rate,set:v=>{rate=Math.max(.1,Number(v)||1)}});
 root.BoatData=api;
 if(!hasDom)return;
 
 /* ---------- 4) الشاشة ---------- */
+const FIXED='الأرقام تقريبية، وبتدق كل ما الصيادين يسجلوا أكتر.';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 const online=()=>navigator.onLine!==false;
 let store;try{store=root.indexedDB?idbStore():memStore()}catch(e){store=memStore()}
-const S={src:'demo',status:'off',conn:null,last:null,n:0,msg:'',stats:null,syncMsg:'',storeErr:'',tab:'dev',ring:[],trip:null,casts:[],castMsg:''};
+const S={src:'demo',status:'off',conn:null,last:null,n:0,msg:'',stats:null,syncMsg:'',storeErr:'',tab:'dev',ring:[],trip:null,casts:[],castMsg:'',alerts:[],alertTop:null,eng:null};
 const rec=makeRecorder(store,{onChunk:()=>{statsSoon();sync.run().then(statsSoon)}});
 const sync=makeSync(store,{online});      /* السيرفر الحقيقي لسه مش متوصل: مفيش sender */
 let staleT=null,statsT=null;
 api.store=store;api.state=S;api.sync=sync;
 
 function connect(){if(S.conn)return;const def=sources[S.src],ok=def&&def.ready();if(!ok||!ok.ok){S.msg=(ok&&ok.why)||'المصدر مش جاهز';paint();return}
-  S.msg='';S.n=0;S.last=null;S.ring=[];S.casts=[];S.castMsg='';
+  S.msg='';S.n=0;S.last=null;S.ring=[];S.casts=[];S.castMsg='';S.alerts=[];S.alertTop=null;
+  alertCtx.trip=null;alertCtx.casts=[];S.eng=makeAlerts(alertCfgLoad(),alertCtx);
   S.conn=def.open({
     onStatus:s=>{S.status=s;paint()},
     onPoint:p=>{S.last=p;S.lastAt=Date.now();S.n++;S.ring.push(p);if(S.ring.length>8)S.ring.shift();
+      const al=S.eng.step(p);if(al.length)onAlerts(al);
       if(S.status!=='on'){S.status='on';paint()}else live();rec.add(p).catch(storeFail)},
     onEnd:()=>{disconnect('الرحلة التجريبية خلصت.')}});
-  S.trip=S.conn.trip;rec.start(Object.assign({src:S.src},S.conn.trip)).catch(storeFail);
+  S.trip=S.conn.trip;alertCtx.trip=S.trip.id;
+  store.casts().then(cs=>{alertCtx.casts=cs}).catch(()=>{});
+  rec.start(Object.assign({src:S.src},S.conn.trip)).catch(storeFail);
   staleT=setInterval(()=>{if(S.status==='on'&&S.last&&Date.now()-S.lastAt>10000){S.status='lost';paint()}},3000);
   paint()}
 function disconnect(msg){if(S.conn){try{S.conn.close()}catch(e){}S.conn=null}clearInterval(staleT);S.status='off';S.msg=msg||'';
@@ -296,6 +362,22 @@ api.addDemoFull=addDemoFull;api.openTrip=openTrip;
 const lsG=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
 const lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const sumCache=new Map();
+
+/* التنبيهات على الشاشة: شريط فوق بآخر تنبيه، واهتزاز، وقايمة في قسم «التنبيهات». الإعدادات على الموبايل ده. */
+const alertCtx={trip:null,casts:[],slacks:null,range:null};
+function alertCfgLoad(){try{return alertCfg(JSON.parse(lsG('fishbook-boat-alerts','{}')))}catch(e){return alertCfg({})}}
+function alertCfgSave(c){lsS('fishbook-boat-alerts',JSON.stringify(c));if(S.eng)S.eng.cfg=Object.assign(S.eng.cfg,alertCfg(c))}
+function onAlerts(list){for(const a of list){S.alerts.unshift(a)}S.alerts.length=Math.min(S.alerts.length,40);
+  S.alertTop=list.find(a=>a.level==='high')||list[list.length-1];
+  if(navigator.vibrate)try{navigator.vibrate(S.alertTop.level==='high'?[200,100,200]:120)}catch(e){}
+  alertBar();if(S.tab==='alerts')paint()}
+function alertBarHtml(){const a=S.alertTop;if(!a)return '';
+  return `<div class="bd-al${a.level==='high'?' bd-al-hi':''}" role="alert"><div><b>${esc(ALERT_TYPES[a.type].label)}</b> · ${hhmm(a.t)}<br>${esc(a.text)}${a.note?'<br><span class="bd-fix">'+FIXED+'</span>':''}</div><button class="bd-x" data-bd="alx" aria-label="اقفل التنبيه">×</button></div>`}
+function alertBar(){const el=$('#bdAlert');if(el)el.innerHTML=alertBarHtml()}
+function alertsHtml(){const L=S.alerts;
+  return `<div class="card"><h2>التنبيهات</h2>
+    <p class="muted">التنبيهات بتشتغل على الموبايل من غير نت. بتبدأ لما الجهاز يتصل، وبتسكت وقت ما المركب رايح أو جاي بسرعة.</p>
+    ${L.length?`<ol class="bd-casts">${L.map(a=>`<li><b>${esc(ALERT_TYPES[a.type].label)}</b> · ${hhmm(a.t)}<br>${esc(a.text)}</li>`).join('')}</ol>`:'<p class="muted">لسه مفيش تنبيهات في الرحلة دي.</p>'}</div>`}
 function tripSum(t){const key=t.id+':'+t.n;if(sumCache.has(key))return Promise.resolve(sumCache.get(key));
   return store.chunks(t.id).then(ch=>{const sm=tripSummary([].concat(...ch.map(c=>c.pts)));sumCache.set(key,sm);return sm})}
 function loadOwner(){S.own=null;return store.trips().then(T=>{S.trips=T;return Promise.all(T.map(tripSum))}).then(sums=>{S.own=ownerStats(sums);if(S.tab==='owner')paint()}).catch(storeFail)}
@@ -342,7 +424,7 @@ function copyTxt(t,ok){const done=()=>{S.sumMsg=ok;paint()};
 function newFamily(){const tok=makeFamilyToken(a=>crypto.getRandomValues(a)),until=new Date();until.setDate(until.getDate()+1);until.setHours(23,59,0,0);
   S.family={token:tok,url:location.origin+location.pathname.replace(/[^/]*$/,'')+'?family='+tok,until:+until,untilTxt:'آخر يوم '+until.getDate()+'/'+(until.getMonth()+1)};S.sumMsg='';paint()}
 
-const TABS=[['dev','الجهاز'],['cap','الريس'],['trips','الرحلات'],['owner','صاحب المركب'],['org','المنظم']];
+const TABS=[['dev','الجهاز'],['cap','الريس'],['alerts','التنبيهات'],['trips','الرحلات'],['owner','صاحب المركب'],['org','المنظم']];
 function html(){const st=ST[S.status],on=!!S.conn;
   return `<style>.bd-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.bd-tabs button{flex:1 0 auto;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-tabs button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
   .bd-bigs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}.bd-big{background:var(--soft);border-radius:16px;padding:12px 14px;text-align:center}.bd-big span,.bd-big i{display:block;font-size:15px;font-style:normal;color:var(--muted);font-weight:700}.bd-big b{display:block;font-size:54px;line-height:1.15;direction:ltr}
@@ -353,10 +435,12 @@ function html(){const st=ST[S.status],on=!!S.conn;
   .bd-sw{display:flex;flex-direction:row;gap:10px;align-items:flex-start;font-size:16px;font-weight:700;margin:10px 0;line-height:1.5}.bd-sw input{width:22px;height:22px;min-height:0;padding:0;flex:none;margin:3px 0 0}
 `+`.bd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.bd-t{background:var(--soft);border-radius:14px;padding:12px 14px}.bd-t span,.bd-t i{display:block;font-size:13px;font-style:normal;color:var(--muted)}.bd-t b{display:block;font-size:28px;line-height:1.3;direction:ltr;text-align:right}
   .bd-st{display:flex;align-items:center;gap:8px;font-weight:800;margin:8px 0}.bd-st u{width:12px;height:12px;border-radius:50%;display:inline-block}.bd-src{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.bd-src button{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-src button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
-  .bd-2{background:var(--soft);color:inherit}.bd-err{color:#c0392b;font-weight:700}.bd-pos{margin-top:10px}.bd-sel{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 12px;margin-bottom:10px;font:inherit}</style>
+  .bd-2{background:var(--soft);color:inherit}.bd-err{color:#c0392b;font-weight:700}.bd-pos{margin-top:10px}.bd-al{display:flex;gap:10px;align-items:flex-start;background:#fff4e0;border:2px solid #d99a1c;border-radius:16px;padding:12px 14px;margin:0 0 12px;line-height:1.7;font-size:17px}.bd-al-hi{background:#fdecea;border-color:#c0392b}.bd-al>div{flex:1}.bd-x{min-height:40px;min-width:40px;border-radius:20px;border:0;background:rgba(0,0,0,.07);font-size:22px;line-height:1}.bd-fix{font-size:13px;color:var(--muted)}
+  .bd-sel{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 12px;margin-bottom:10px;font:inherit}</style>
   <div class="card"><h2>بيانات المركب <span class="chip">تجربة</span></h2><p class="muted">الشاشة دي لسه بتتبني. كل الأرقام هنا تجريبية ومش جاية من جهاز حقيقي.</p></div>
+  <div id="bdAlert">${alertBarHtml()}</div>
   <div class="bd-tabs" role="group" aria-label="أقسام بيانات المركب">${TABS.map(x=>`<button data-bd="tab" data-v="${x[0]}" aria-pressed="${S.tab===x[0]}">${x[1]}</button>`).join('')}</div>
-  ${S.tab==='cap'?capHtml():S.tab==='trips'?tripsHtml():S.tab==='owner'?ownerHtml():S.tab==='org'?orgHtml():devHtml()}`}
+  ${S.tab==='cap'?capHtml():S.tab==='alerts'?alertsHtml():S.tab==='trips'?tripsHtml():S.tab==='owner'?ownerHtml():S.tab==='org'?orgHtml():devHtml()}`}
 function devHtml(){const st=ST[S.status],on=!!S.conn;
   return `<div class="card"><h2>ربط الجهاز</h2>
     <div class="bd-st"><u style="background:${st[1]}"></u><span>${st[0]}${on&&S.src==='demo'?' (تجريبي)':''}</span></div>
@@ -383,6 +467,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   else if(act==='famnew')newFamily();
   else if(act==='famcopy'&&S.family)copyTxt(S.family.url,'اللينك اتنسخ.');
   else if(act==='famoff'){S.family=null;S.sumMsg='اللينك اتلغى.';paint()}
+  else if(act==='alx'){S.alertTop=null;alertBar()}
   else if(act==='cast')addCast();
   else if(act==='uncast')undoCast();
   else if(act==='src'){if(!S.conn){S.src=a.dataset.v;const k=sources[S.src].ready();S.msg=k.ok?'':k.why;paint()}}
