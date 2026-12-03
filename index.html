@@ -3326,7 +3326,7 @@ function bmLandDraw(x,c,sz,fill,stroke,lw){
 function bmLand(){
   if(!BM||!map||!landIx||landLy)return;
   const Ld=L.GridLayer.extend({createTile(c){const r=Math.min(2,window.devicePixelRatio||1),sz=Math.round(256*r),t=document.createElement('canvas');t.width=t.height=sz;
-    const x=t.getContext('2d');if(mapBase==='sat')bmLandDraw(x,c,sz,null,'rgba(255,255,255,.95)',1.6*r);else bmLandDraw(x,c,sz,'#EFE9DC','#8F8370',1.2*r);return t}});
+    const x=t.getContext('2d');if(mapBase==='sat')bmLandDraw(x,c,sz,null,'rgba(255,255,255,.95)',1.6*r);else bmLandDraw(x,c,sz,'#CFCAC0','#5E5648',1.8*r);return t}});
   landLy=new Ld({pane:'landPane',minZoom:12,maxZoom:17,tileSize:256,keepBuffer:1});bmSync()}
 /* أعماق المراكب: مربع لكل 50 متر بنفس ألوان العمق، والثقة بالكلام لما تدوس عليه */
 function bmBoat(){
