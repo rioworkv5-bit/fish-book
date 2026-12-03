@@ -31,4 +31,30 @@ await t('الجزء 9: رحلة تجريبية كاملة: تنبيهات معق
     assert.ok(c('depth_change')>=3&&c('depth_change')<150,'العمق '+c('depth_change'));assert.ok(c('temp_change')<40,'الحرارة '+c('temp_change'));
     assert.ok(a.every(x=>x.text&&!/undefined|NaN|Infinity|null/.test(x.text)&&B.ALERT_TYPES[x.type]))}});
 
+await t('الجزء 10: المية ضحلة: تنبيه واحد، ومايتعادش غير بعد ما المركب يعمق',()=>{
+  const pts=mk(400,i=>({depth:i<100?12:i<150?3.5:i<200?4.8:i<250?12:3}));pts[60].depth=.4;pts[61].depth=.5;
+  const a=only(run(B.makeAlerts({shallowM:5},{}),pts),'shallow');assert.equal(a.length,2,JSON.stringify(a));
+  assert.equal(a[0].level,'high');assert.equal(a[0].pkg,'boat');assert.match(a[0].text,/العمق 3.5 متر/)});
+await t('الجزء 10: التوقيفة: تنبيه واحد قبلها بـ15 دقيقة',()=>{
+  const s1=T0+20*60000,s2=T0+50*60000,a=only(run(B.makeAlerts({},{slacks:()=>[s1,s2]}),mk(1800)),'slack_soon');
+  assert.equal(a.length,2);assert.equal(a[0].t,T0+5*60000);assert.match(a[0].text,/كمان 15 دقيقة/);
+  assert.equal(only(run(B.makeAlerts({slackMin:30},{slacks:()=>[s1]}),mk(600)),'slack_soon')[0].t,T0,'لو فاضل أقل من 30 دقيقة من الأول')});
+await t('الجزء 10: عمق السمكة من القواعد بس، ولو فاضية مفيش تنبيه',()=>{
+  const pts=mk(400,i=>({depth:i<100?10:i<200?25:i<300?40:26}));
+  const rg=n=>n==='مرجان'?[20,30]:null;
+  const a=only(run(B.makeAlerts({species:'مرجان'},{range:rg}),pts),'fish_depth');assert.equal(a.length,2,'دخل المدى مرتين بينهم أكتر من 5 دقايق');
+  assert.ok(a[0].note);assert.match(a[0].text,/مرجان \(20 لـ30 متر\)/);
+  const quick=mk(400,i=>({depth:i<100?10:i<130?25:i<160?40:26}));
+  assert.equal(only(run(B.makeAlerts({species:'مرجان'},{range:rg}),quick),'fish_depth').length,1,'رجع للمدى بعد دقيقة: مايتعادش');
+  assert.equal(only(run(B.makeAlerts({species:'شعور'},{range:rg}),pts),'fish_depth').length,0);
+  assert.equal(only(run(B.makeAlerts({},{range:rg}),pts),'fish_depth').length,0)});
+await t('الجزء 10: كل نوع بيتقفل لوحده',()=>{
+  const pts=mk(600,i=>({depth:i<100?3:i<300?25:40,temp:i<300?24:25,lat:27.3+(i>500?0:.01)}));
+  const ctx=()=>({slacks:()=>[T0+10*60000],range:()=>[20,30],casts:[{id:'o',trip:'old',t:T0,lat:27.3,lon:33.95}]});
+  const all=run(B.makeAlerts({species:'مرجان'},ctx()),pts),kinds=new Set(all.map(x=>x.type));
+  for(const k of Object.keys(B.ALERT_TYPES))if(k!=='near_cast')assert.ok(kinds.has(k),'مفيش '+k);
+  for(const k of Object.keys(B.ALERT_TYPES)){const a=run(B.makeAlerts({species:'مرجان',on:{[k]:false}},ctx()),pts);
+    assert.equal(only(a,k).length,0,k+' اتقفل وبرضه نبه');assert.ok(a.length>0)}
+  const c=B.alertCfg({shallowM:'x',nearM:-3,tempDelta:99,on:{shallow:false}});assert.equal(c.shallowM,5);assert.equal(c.nearM,150);assert.equal(c.tempDelta,.5);assert.equal(c.on.shallow,false);assert.equal(c.on.depth_change,true)});
+
 console.log(ok+' اختبارات عدّت');

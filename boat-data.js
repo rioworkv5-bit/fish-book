@@ -364,7 +364,15 @@ const lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const sumCache=new Map();
 
 /* التنبيهات على الشاشة: شريط فوق بآخر تنبيه، واهتزاز، وقايمة في قسم «التنبيهات». الإعدادات على الموبايل ده. */
-const alertCtx={trip:null,casts:[],slacks:null,range:null};
+/* أوقات التوقيفة من كارت المد والجزر بتاع التطبيق (للمنطقة المختارة فيه). لو الشاشة مفتوحة لوحدها مفيش توقيفة. */
+const appSlacks=t=>{try{if(typeof tideEvents!=='function'||typeof SLACK_LAG==='undefined')return [];
+  return tideEvents(t-2*3600000,t+3*3600000).ev.map(e=>e.t+SLACK_LAG)}catch(e){return []}};
+/* مدى العمق لكل سمكة من ملف القواعد (boat-rules.js). لو فاضي بيرجع null ومفيش تنبيه. */
+function rulesRange(name){const R=root.BoatRules,f=R&&R.species&&R.species[name],d=f&&f.depth;
+  return Array.isArray(d)&&d.length===2&&isFinite(d[0])&&isFinite(d[1])&&d[0]>=0&&d[0]<d[1]?[+d[0],+d[1]]:null}
+const speciesNames=()=>{try{if(typeof SPECIES!=='undefined'&&SPECIES.length)return SPECIES.map(f=>f.name)}catch(e){}
+  return root.BoatRules&&root.BoatRules.species?Object.keys(root.BoatRules.species):[]};
+const alertCtx={trip:null,casts:[],slacks:appSlacks,range:rulesRange};
 function alertCfgLoad(){try{return alertCfg(JSON.parse(lsG('fishbook-boat-alerts','{}')))}catch(e){return alertCfg({})}}
 function alertCfgSave(c){lsS('fishbook-boat-alerts',JSON.stringify(c));if(S.eng)S.eng.cfg=Object.assign(S.eng.cfg,alertCfg(c))}
 function onAlerts(list){for(const a of list){S.alerts.unshift(a)}S.alerts.length=Math.min(S.alerts.length,40);
@@ -374,8 +382,18 @@ function onAlerts(list){for(const a of list){S.alerts.unshift(a)}S.alerts.length
 function alertBarHtml(){const a=S.alertTop;if(!a)return '';
   return `<div class="bd-al${a.level==='high'?' bd-al-hi':''}" role="alert"><div><b>${esc(ALERT_TYPES[a.type].label)}</b> · ${hhmm(a.t)}<br>${esc(a.text)}${a.note?'<br><span class="bd-fix">'+FIXED+'</span>':''}</div><button class="bd-x" data-bd="alx" aria-label="اقفل التنبيه">×</button></div>`}
 function alertBar(){const el=$('#bdAlert');if(el)el.innerHTML=alertBarHtml()}
+const PKG={boat:'باقة أصحاب المراكب',angler:'ماكس الصياد'};
+function alertSetHtml(){const c=alertCfgLoad(),num=(k,lab,u,step)=>`<label class="bd-num"><span>${lab}</span><input type="number" inputmode="decimal" step="${step}" data-al="${k}" value="${c[k]}"><i>${u}</i></label>`;
+  const extra={shallow:num('shallowM','نبهني لو العمق أقل من','متر',.5),near_cast:num('nearM','لو قربت من طرحة قديمة أقل من','متر',10),
+    depth_change:num('depthDelta','لو العمق اتغير','متر أو أكتر',1),temp_change:num('tempDelta','لو الحرارة اتغيرت','درجة أو أكتر',.1),
+    slack_soon:num('slackMin','قبل التوقيفة بـ','دقيقة',5),
+    fish_depth:`<label class="bd-num"><span>السمكة</span><select data-al="species"><option value="">اختار سمكة</option>${speciesNames().map(n=>`<option${n===c.species?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+      ${c.species&&!rulesRange(c.species)?'<p class="muted">مفيش عمق مكتوب للسمكة دي في ملف القواعد لسه، فالتنبيه ده مش هيشتغل لحد ما أحمد يكتبه.</p>':''}`};
+  return `<div class="card"><h2>إعدادات التنبيهات</h2><p class="muted">كل نوع بيتقفل لوحده. الأرقام دي إعداداتك انت، تغيرها زي ما تحب.</p>
+    ${Object.keys(ALERT_TYPES).map(k=>`<div class="bd-alset"><label class="bd-sw"><input type="checkbox" data-al="on" data-v="${k}"${c.on[k]?' checked':''}> <span>${esc(ALERT_TYPES[k].label)} <span class="chip">${PKG[ALERT_TYPES[k].pkg]}</span></span></label>${c.on[k]?extra[k]:''}</div>`).join('')}
+    <p class="muted">التوقيفة بتتحسب من كارت المد والجزر للمنطقة المختارة في التطبيق، وهي تقريبية.</p></div>`}
 function alertsHtml(){const L=S.alerts;
-  return `<div class="card"><h2>التنبيهات</h2>
+  return alertSetHtml()+`<div class="card"><h2>آخر التنبيهات</h2>
     <p class="muted">التنبيهات بتشتغل على الموبايل من غير نت. بتبدأ لما الجهاز يتصل، وبتسكت وقت ما المركب رايح أو جاي بسرعة.</p>
     ${L.length?`<ol class="bd-casts">${L.map(a=>`<li><b>${esc(ALERT_TYPES[a.type].label)}</b> · ${hhmm(a.t)}<br>${esc(a.text)}</li>`).join('')}</ol>`:'<p class="muted">لسه مفيش تنبيهات في الرحلة دي.</p>'}</div>`}
 function tripSum(t){const key=t.id+':'+t.n;if(sumCache.has(key))return Promise.resolve(sumCache.get(key));
@@ -436,6 +454,7 @@ function html(){const st=ST[S.status],on=!!S.conn;
 `+`.bd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.bd-t{background:var(--soft);border-radius:14px;padding:12px 14px}.bd-t span,.bd-t i{display:block;font-size:13px;font-style:normal;color:var(--muted)}.bd-t b{display:block;font-size:28px;line-height:1.3;direction:ltr;text-align:right}
   .bd-st{display:flex;align-items:center;gap:8px;font-weight:800;margin:8px 0}.bd-st u{width:12px;height:12px;border-radius:50%;display:inline-block}.bd-src{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.bd-src button{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700}.bd-src button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
   .bd-2{background:var(--soft);color:inherit}.bd-err{color:#c0392b;font-weight:700}.bd-pos{margin-top:10px}.bd-al{display:flex;gap:10px;align-items:flex-start;background:#fff4e0;border:2px solid #d99a1c;border-radius:16px;padding:12px 14px;margin:0 0 12px;line-height:1.7;font-size:17px}.bd-al-hi{background:#fdecea;border-color:#c0392b}.bd-al>div{flex:1}.bd-x{min-height:40px;min-width:40px;border-radius:20px;border:0;background:rgba(0,0,0,.07);font-size:22px;line-height:1}.bd-fix{font-size:13px;color:var(--muted)}
+  .bd-alset{border-top:1px solid var(--line);padding-top:4px}.bd-num{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0 0 10px;font-size:15px;font-weight:600;white-space:normal}.bd-num span{flex:1 1 auto;min-width:0}.bd-num input{flex:none;width:84px;min-height:42px;text-align:center;direction:ltr}.bd-num select{flex:1 1 140px;width:auto;min-height:42px}.bd-num i{font-style:normal;color:var(--muted);font-size:14px}
   .bd-sel{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 12px;margin-bottom:10px;font:inherit}</style>
   <div class="card"><h2>بيانات المركب <span class="chip">تجربة</span></h2><p class="muted">الشاشة دي لسه بتتبني. كل الأرقام هنا تجريبية ومش جاية من جهاز حقيقي.</p></div>
   <div id="bdAlert">${alertBarHtml()}</div>
@@ -479,6 +498,9 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 });
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='bdSeed'&&!S.conn)demoSeed=Number(e.target.value)||1;
   if(e.target&&e.target.id==='bdOrgTrip'){S.orgTrip=e.target.value;S.sumMsg='';S.orgSum=null;loadOrg()}
+  const al=e.target&&e.target.dataset&&e.target.dataset.al;
+  if(al){const c=alertCfgLoad();if(al==='on')c.on[e.target.dataset.v]=e.target.checked;else if(al==='species')c.species=e.target.value;else c[al]=e.target.value;
+    const k=alertCfg(c);alertCfgSave(k);if(al==='on'||al==='species')paint();else e.target.value=k[al]}
   if(e.target&&e.target.id==='bdShare'){lsS('fishbook-boat-share',e.target.checked?'1':'0');paint()}});
 window.addEventListener('online',()=>{sync.run().then(statsSoon);storeCard()});
 window.addEventListener('offline',storeCard);
