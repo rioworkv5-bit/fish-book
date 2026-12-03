@@ -151,6 +151,7 @@ ul.list .top{display:flex;justify-content:space-between;gap:10px;align-items:fle
 .tide svg{display:block;width:100%;height:auto;margin:10px 0 4px}
 .trow{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
 .trow b{font-weight:800}
+.slk{margin-top:6px;border-top:2px solid var(--line);padding-top:4px}.slk .trow span:first-child{color:#2F7FB5;font-weight:700}.slkw{background:#FFF4E0;color:#7A4A00;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13.5px;line-height:1.6}.slk .btn{margin-top:10px;width:100%}
 html[dir=ltr] .trow{font-size:13px}html[dir=ltr] .trow b{white-space:nowrap}
 .notif{display:flex;flex-direction:column;gap:8px}
 .notif .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
@@ -588,6 +589,17 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
 @media (prefers-reduced-motion:reduce){#tour .thole,#tour .tbub{transition:none}}
 .plb[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.flash{animation:none;outline:3px solid var(--teal)}}
+/* مساعدك */
+.ash .asgr{margin:4px 0 0;font-size:17px;line-height:1.6}
+.astk li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.astk .astx{flex:1 1 180px;font-size:15px;line-height:1.5}.astk .btn{min-height:44px}
+.asdot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:0 0 auto}.asdot.s-good{background:#2E9E5B}.asdot.s-mid{background:#E9B93A}.asdot.s-bad{background:#D64545}
+.list.asup li{padding:0}.asrow{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;width:100%;padding:12px 14px;cursor:pointer;min-height:56px}.asrow:focus-visible{outline:2px solid var(--ring)}
+.asrow .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.asrow .pill{white-space:nowrap}.asb{display:block;font-size:14px}.asbar{display:flex;align-items:center;gap:10px}.asbar .bkb{flex:1}.asbar b{font-size:14px;white-space:nowrap}
+.asq{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.asq .btn{min-height:52px}
+.aslink{all:unset;cursor:pointer;display:block;margin-top:12px;padding:10px 0;font-weight:700;color:var(--teal)}
+.pkl{list-style:none;margin:6px 0 0;padding:0}.pkrow{display:grid;grid-template-columns:1fr 78px 102px;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.pkh{font-size:13px;color:var(--muted);border-top:0;padding:4px 0}.pkn{display:flex;flex-direction:column;min-width:0}.pkn strong{font-size:17px}
+.pks{font-weight:700;font-size:15px;white-space:nowrap;text-align:center}.pkh span:nth-child(2),.pkh span:nth-child(3){text-align:center}.pkb{display:flex;gap:6px}.pkb .btn{min-width:48px;min-height:48px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -849,20 +861,98 @@ function applyLive(wj,mj){
   let ok=s.length>6;for(let i=1;i<s.length;i++)if(s[i].t-s[i-1].t!==3600e3)ok=false;
   sea=ok?s:[];tideEv=[];TIDE_ANCHOR=TIDE_ANCHOR0;if(!ok)return;
   seaFrom=sea[1].t;seaTo=sea[sea.length-2].t;seaMin=Math.min.apply(null,sea.map(p=>p.h));seaMax=Math.max.apply(null,sea.map(p=>p.h));
-  for(let i=1;i<sea.length-1;i++){const a=sea[i-1].h,b=sea[i].h,c=sea[i+1].h,hi=b>a&&b>=c,lo=b<a&&b<=c;if(!hi&&!lo)continue;
-    /* قطع مكافئ على 3 نقط عشان وقت القمة يطلع بالدقيقة مش بالساعة */
-    const den=a-2*b+c,dx=den?0.5*(a-c)/den:0,e={t:sea[i].t+dx*3600e3,high:hi,h:b-0.25*(a-c)*dx},p=tideEv[tideEv.length-1];
-    if(p&&p.high===e.high){if(hi?e.h>p.h:e.h<p.h)tideEv[tideEv.length-1]=e}else tideEv.push(e)}
+  tideEv=seaExt(sea);
   /* الأيام اللي بعد التوقعات: المنحنى التقريبي بيتظبط على آخر مد حقيقي */
   const lastHigh=tideEv.filter(e=>e.high).pop();if(lastHigh)TIDE_ANCHOR=lastHigh.t;
 }
+/* قمم المد وقيعان الجزر من سلسلة كل ساعة */
+function seaExt(S){const out=[];
+  for(let i=1;i<S.length-1;i++){const a=S[i-1].h,b=S[i].h,c=S[i+1].h,hi=b>a&&b>=c,lo=b<a&&b<=c;if(!hi&&!lo)continue;
+    /* قطع مكافئ على 3 نقط عشان وقت القمة يطلع بالدقيقة مش بالساعة */
+    const den=a-2*b+c,dx=den?0.5*(a-c)/den:0,e={t:S[i].t+dx*3600e3,high:hi,h:b-0.25*(a-c)*dx},p=out[out.length-1];
+    if(p&&p.high===e.high){if(hi?e.h>p.h:e.h<p.h)out[out.length-1]=e}else out.push(e)}
+  return out}
 function seaAt(t){const x=(t-sea[0].t)/3600e3,i=Math.max(1,Math.min(sea.length-3,Math.floor(x))),u=x-i,p0=sea[i-1].h,p1=sea[i].h,p2=sea[i+1].h,p3=sea[i+2].h;
   return 0.5*(2*p1+(p2-p0)*u+(2*p0-5*p1+4*p2-p3)*u*u+(3*p1-p0-3*p2+p3)*u*u*u)}
 /* قمم المد وقيعان الجزر بين وقتين: حقيقية لو البيانات مغطية، وإلا تقريبية */
-function tideEvents(a,b){
-  if(sea.length&&a>=seaFrom&&b<=seaTo)return{real:true,ev:tideEv.filter(e=>e.t>=a&&e.t<b)};
-  const ev=[];for(let k=Math.floor((a-TIDE_ANCHOR)/(TIDE_P/2))-1;;k++){const t=TIDE_ANCHOR+k*TIDE_P/2;if(t>=b)break;if(t>=a)ev.push({t,high:((k%2)+2)%2===0})}
+function tideEvents(a,b){const sh=seaSh();
+  if(sea.length&&a>=seaFrom+sh&&b<=seaTo+sh)return{real:true,ev:tideEv.filter(e=>e.t+sh>=a&&e.t+sh<b).map(e=>sh?Object.assign({},e,{t:e.t+sh}):e)};
+  const ev=[];for(let k=Math.floor((a-TIDE_ANCHOR-sh)/(TIDE_P/2))-1;;k++){const t=TIDE_ANCHOR+sh+k*TIDE_P/2;if(t>=b)break;if(t>=a)ev.push({t,high:((k%2)+2)%2===0})}
   return{real:false,ev};
+}
+
+/* ---------- التوقيفة الدقيقة (وضع التجربة) ----------
+   من تقرير reports/Red Sea slack tide prediction.md (3 ديسمبر 2026):
+   1) مستوى البحر من Open-Meteo كل ساعة هو متوسط الساعة، فالقمم بتطلع بدري. قارنّاه بجداول المد المنشورة للغردقة (3 لـ6 ديسمبر 2026):
+      طلع بدري 28 دقيقة في المتوسط (من 17 لـ33، الـ16 مرة كلهم بدري). فبنأخّر المد SEA_SHIFT.
+   2) المد عندنا موجة واقفة: التيار بيقف قرب أعلى مد وأقل جزر، فالتوقيفة بقت على وقت المد نفسه، من غير النص ساعة القديمة.
+   3) المجموعات (SLACK_GRP):
+      A شمال الخليج (الزعفرانة): من المد هنا.
+      B راس غارب: الميه بالكاد بتعلى وتوطى والتيار أقوى ما يكون، فمن مواعيد المد في السويس.
+      C مدخل الخليج (جوبال، الجمشة، طويلة، شدوان، الجونة): التيار في الخليج بيمشي شمال والميه بتعلى في السويس وجنوب وهي بتوطى
+        (NGA Sailing Directions Pub. 172)، فمن مواعيد السويس. ده استنتاج لسه بيتأكد من ملاحظات الصيادين.
+      D الساحل المفتوح (الغردقة، الجفتون، سفاجا، القصير، مرسى علم): من المد هنا، بفترة أوسع لأن الريح بتغلب التيار.
+   4) مواعيد السويس من نقطة نموذج الزعفرانة: المد فيها مع السويس في حدود 5 دقايق في جداول NIOF القديمة.
+   5) الفترة (± دقايق) اختيار مبدئي مش من مرجع، وبتوسع لساعة في الفساد. لما يتجمع SLACK_SURE ملاحظات بتتحسب من انتشارها.
+   6) زرار «التيار وقف دلوقتي»: الفرق بين وقت الملاحظة وأقرب توقيفة محسوبة (قبل التعليم) بيتسجل. التعليم = الوسيط بعد شيل الشاذ
+      (أبعد من 3 أضعاف الانحراف عن الوسيط)، ومتقرّب للصفر كأن فيه SLACK_PRIOR ملاحظات صفر. */
+const SEA_SHIFT=30*60e3,seaSh=()=>labs()?SEA_SHIFT:0;
+const SLACK_GRP={zafarana:'A',rasgharib:'B',gubal:'C',gemsa:'C',tawila:'C',shadwan:'C',gouna:'C',hurghada:'D',giftun:'D',safaga:'D',quseir:'D',marsaalam:'D'};
+const SLACK_WIN={A:30,B:60,C:30,D:60},SLACK_REF={lat:29.11,lon:32.72},SLACK_PRIOR=4,SLACK_SURE=5,SLACK_V=1;
+let refEv=[],refFrom=0,refTo=0,refArea='';const slackTried={},slackSrv={};
+let slackObs=[];try{const x=JSON.parse(localStorage.getItem('fishbook-slackobs')||'[]');if(Array.isArray(x))slackObs=x.filter(o=>o&&typeof o.off==='number').slice(-300)}catch(e){}
+const saveSlackObs=()=>{try{localStorage.setItem('fishbook-slackobs',JSON.stringify(slackObs))}catch(e){}};
+const slackG=()=>SLACK_GRP[area.id]||'D',slackRefG=()=>/[BC]/.test(slackG());
+async function loadSlackRef(){const a=area;if(!slackRefG()||refArea===a.id&&refEv.length)return;
+  try{const j=await fetch('https://marine-api.open-meteo.com/v1/marine?latitude='+SLACK_REF.lat+'&longitude='+SLACK_REF.lon+'&hourly=sea_level_height_msl&timezone=Africa%2FCairo&past_days=1&forecast_days=16').then(r=>r.ok?r.json():null);
+    if(a!==area||!j||!j.hourly||!j.hourly.sea_level_height_msl)return;const off=(j.utc_offset_seconds||0)*1000,S=[];
+    j.hourly.time.forEach((x,i)=>{const v=j.hourly.sea_level_height_msl[i];if(typeof v==='number')S.push({t:Date.parse(x+':00Z')-off,h:v})});
+    if(S.length<24)return;refEv=seaExt(S);refFrom=S[1].t;refTo=S[S.length-2].t;refArea=a.id}catch(e){}
+}
+async function loadSlackSrv(force){const id=area.id;if(!force&&slackSrv[id]!==undefined)return;
+  try{const j=await sbFetch('/rest/v1/slack_stats?select=off_min&area=eq.'+id+'&v=eq.'+SLACK_V+'&order=at.desc&limit=200');slackSrv[id]=Array.isArray(j)?j.map(r=>r.off_min):null}catch(e){slackSrv[id]=null}
+}
+function slackLoad(){const id=area.id;if(!labs()||slackTried[id])return;slackTried[id]=1;
+  Promise.all([loadSlackRef(),loadSlackSrv()]).then(()=>{if(area.id===id&&!busyUI())render()})}
+const median=a=>{const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+/* اللي اتعلمناه من الصيادين في منطقة: n ملاحظة، off الإزاحة بالدقايق، mad الانتشار */
+function slackLearn(id){
+  const sv=slackSrv[id],mine=slackObs.filter(o=>o.area===id&&o.v===SLACK_V&&!o.up).map(o=>o.off);
+  const offs=(sv&&sv.length?sv.concat(mine):slackObs.filter(o=>o.area===id&&o.v===SLACK_V).map(o=>o.off)).filter(x=>typeof x==='number'&&Math.abs(x)<=240);
+  if(!offs.length)return{n:0,off:0,mad:0};
+  const m=median(offs),mad=median(offs.map(x=>Math.abs(x-m))),keep=mad?offs.filter(x=>Math.abs(x-m)<=3*mad):offs,n=keep.length;
+  return{n,off:Math.round(median(keep)*n/(n+SLACK_PRIOR)),mad:Math.round(mad)}}
+/* التوقيفات المحسوبة قبل التعليم */
+function slackBase(a,b){const sh=SEA_SHIFT;
+  if(slackRefG()&&refArea===area.id&&refEv.length&&a>=refFrom+sh&&b<=refTo+sh)return{ref:true,ev:refEv.filter(e=>e.t+sh>=a&&e.t+sh<b).map(e=>({t:e.t+sh,high:e.high}))};
+  return{ref:false,ev:tideEvents(a,b).ev}}
+/* التوقيفات بين وقتين: t نصها، lo و hi أول وآخر الفترة. من غير وضع التجربة: بعد المد بنص ساعة زي الأول */
+function slackList(a,b){
+  if(!labs())return tideEvents(a-SLACK_LAG,b-SLACK_LAG).ev.map(e=>{const t=e.t+SLACK_LAG;return{t,lo:t,hi:t}});
+  const g=slackG(),L=slackLearn(area.id),o=L.off*MIN;
+  return slackBase(a-o,b-o).ev.map(e=>{const t=e.t+o;let w=SLACK_WIN[g];if(L.n>=SLACK_SURE)w=Math.max(15,Math.min(w,2*L.mad));
+    if(isFasad(hijri(new Date(t)).day))w=Math.max(w,60);return{t,lo:t-w*MIN,hi:t+w*MIN,w}})}
+function slackBlock(d,SL,t0,t1){
+  const g=slackG(),L=slackLearn(area.id),now=Date.now(),today=now>=t0&&now<t1,w=weather(d);
+  const fas=isFasad(hijri(d).day),north=!!w.dir&&[1,2,3,4,5].some(i=>w.wind[i]>=BEST_WIND_NOTE&&w.dir[i]>=135&&w.dir[i]<=225);
+  const rows=SL.map(x=>`<div class="trow"><span>توقيفة</span><span>من <b>${tm(x.lo)}</b> لـ <b>${tm(x.hi)}</b></span></div>`).join('')||'<div class="muted">مفيش توقيفة في اليوم ده.</div>';
+  const how={A:'هنا التيار بيقف قرب أعلى مد وأقل جزر.',B:'عند راس غارب الميه بالكاد بتعلى وتوطى والتيار أقوى ما يكون، فالتوقيفة محسوبة من مواعيد المد في السويس.',C:'التيار هنا بيمشي مع مد خليج السويس، فالتوقيفة محسوبة من مواعيد المد في السويس مش من المد هنا.',D:'هنا التيار ضعيف والريح بتغلبه كتير، فالفترة واسعة.'}[g];
+  const refMiss=slackRefG()&&!(refArea===area.id&&refEv.length);
+  const warn=[fas?(today?'النهارده':'اليوم ده')+' فساد: التيار ضعيف، وممكن يفضل ماشي في اتجاه واحد ومايقفش خالص.':'',north?'الرياح الشمال شديدة: ممكن تخلي التيار ماشي جنوب طول الوقت، وتأخر التوقيفة أو تلغيها.':''].filter(Boolean);
+  const learn=L.n>=SLACK_SURE?`اتظبطت من ${L.n} ملاحظة صيادين في ${area.name}.`:L.n?`بنتعلّم من الصيادين: ${L.n} من ${SLACK_SURE} ملاحظات.`:'لسه محدش سجّل توقيفة هنا.';
+  return `<div class="slk">${rows}${warn.map(x=>`<div class="slkw">${x}</div>`).join('')}
+  <div class="muted">${how}${refMiss?' مواعيد السويس لسه بتتحمّل، فمؤقتًا محسوبة من المد هنا.':''} ${learn}</div>
+  ${today?'<button class="btn sm" data-act="slackobs">التيار وقف دلوقتي</button>':''}</div>`}
+/* الصياد داس «التيار وقف دلوقتي» */
+async function slackObsAdd(){
+  const now=Date.now(),{ev}=slackBase(now-6*36e5,now+6*36e5);let best=null,bt=0;
+  for(const e of ev){const d=(now-e.t)/MIN;if(Math.abs(d)<=240&&(best===null||Math.abs(d)<Math.abs(best))){best=d;bt=e.t}}
+  const show=h=>{$('#sheet').innerHTML=`<h2>التيار وقف</h2>${h}<div class="rowbtns"><button class="btn ghost" data-act="close">تمام</button></div>`;$('#ovl').hidden=false};
+  if(best===null){show('<p>معرفناش نحسب التوقيفة المتوقعة دلوقتي، فالملاحظة ما اتسجلتش.</p>');return}
+  const o={area:area.id,t:now,off:Math.round(best),v:SLACK_V};slackObs.push(o);slackObs=slackObs.slice(-300);saveSlackObs();render();
+  const mins=Math.abs(o.off),diff=mins<5?'في ميعادها تقريبًا':`${o.off>0?'بعد':'قبل'} التوقيفة المحسوبة بـ${mins} دقيقة`;
+  show(`<p>سجّلنا إن التيار وقف الساعة <b>${tm(now)}</b> في ${area.name}، ${diff} (كانت محسوبة ${tm(bt)}).</p><p class="muted">كل ما الصيادين يسجّلوا أكتر، التوقيفة بتتظبط للمنطقة دي.${ses?'':' سجّل دخولك عشان ملاحظتك توصل لباقي الصيادين.'}</p>`);
+  if(srvOn()&&ses){try{await sbFetch('/rest/v1/slack_reports',{method:'POST',prefer:'return=minimal',body:{area:o.area,at:new Date(now).toISOString(),off_min:o.off,grp:slackG(),v:SLACK_V}});o.up=1;saveSlackObs();await loadSlackSrv(true)}catch(e){}}
 }
 /* المستخدم مشغول: نافذة مفتوحة، أو بيكتب في خانة، أو في صفحة فيها فورم. ساعتها منعيدش الرسم من ورا ضهره */
 const busyUI=()=>!$('#ovl').hidden||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')||!['home','trips','ask'].includes(view);
@@ -898,16 +988,17 @@ function liveNote(){
 function tideCard(d){
   const a=new Date(d);a.setHours(0,0,0,0);const t0=a.getTime(),t1=t0+864e5,{ev,real}=tideEvents(t0,t1);
   const hd=hijri(d).day,amp=0.3+0.15*Math.cos(2*Math.PI*(hd-15)/14.77),mid=(seaMax+seaMin)/2,half=(seaMax-seaMin)/2||1;
-  const W=320,X=t=>enOn?(t-t0)/864e5*W:W-(t-t0)/864e5*W,Y=real?t=>42-(seaAt(t)-mid)/half*32:t=>42-amp*Math.cos(2*Math.PI*(t-TIDE_ANCHOR)/TIDE_P)/0.45*30;
+  const W=320,X=t=>enOn?(t-t0)/864e5*W:W-(t-t0)/864e5*W,Y=real?t=>42-(seaAt(t-seaSh())-mid)/half*32:t=>42-amp*Math.cos(2*Math.PI*(t-TIDE_ANCHOR)/TIDE_P)/0.45*30;
   let path='';for(let i=0;i<=72;i++){const t=t0+i*1200e3;path+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(t).toFixed(1)}
-  const dots=ev.filter(e=>e.t+SLACK_LAG<t1).map(e=>`<circle cx="${X(e.t+SLACK_LAG).toFixed(1)}" cy="${Y(e.t+SLACK_LAG).toFixed(1)}" r="5" fill="#0B2A3F" stroke="#fff" stroke-width="2"><title>توقيفة ${tm(e.t+SLACK_LAG)}</title></circle>`).join('');
+  const SL=labs()?slackList(t0,t1):null,dot=t=>`<circle cx="${X(t).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="5" fill="#0B2A3F" stroke="#fff" stroke-width="2"><title>توقيفة ${tm(t)}</title></circle>`;
+  const dots=SL?SL.map(x=>`<rect x="${Math.min(X(x.lo),X(x.hi)).toFixed(1)}" y="4" width="${Math.abs(X(x.hi)-X(x.lo)).toFixed(1)}" height="76" fill="#2F7FB5" opacity=".12"/>`+dot(x.t)).join(''):ev.filter(e=>e.t+SLACK_LAG<t1).map(e=>dot(e.t+SLACK_LAG)).join('');
   const ticks=[[0,'12 ص'],[6,'6 ص'],[12,'12 م'],[18,'6 م'],[24,'12 ص']].map(x=>`<text x="${enOn?x[0]/24*W:W-x[0]/24*W}" y="94" font-size="10" fill="#44566A" text-anchor="${x[0]===0?(enOn?'start':'end'):x[0]===24?(enOn?'end':'start'):'middle'}" direction="${enOn?'ltr':'rtl'}">${x[1]}</text>`).join('');
   const now=Date.now(),nowLine=(now>=t0&&now<t1)?`<line x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="4" y2="80" stroke="#B84E0A" stroke-width="2"/><text x="${X(now).toFixed(1)}" y="3" font-size="10" font-weight="700" fill="#0B2A3F" text-anchor="middle" dominant-baseline="hanging" dx="${X(now)<30?16:X(now)>290?-16:0}">دلوقتي</text>`:'';
   return `<div class="card tide"><h2>المد والجزر وأوقات التوقيفة${hq('slack')}</h2>
   <svg viewBox="0 0 ${W} 98" role="img" aria-label="منحنى المد والجزر على مدار اليوم"><line x1="0" x2="${W}" y1="80" y2="80" stroke="#DFE7EC"/><line x1="0" x2="${W}" y1="42" y2="42" stroke="#DFE7EC" stroke-dasharray="3 4"/><path d="${path}" fill="none" stroke="#2F7FB5" stroke-width="2" stroke-linejoin="round"/>${dots}${nowLine}${ticks}</svg>
   <div class="muted">النقط على المنحنى هي أوقات التوقيفة.</div>
-  ${ev.map(e=>`<div class="trow"><span>${e.high?'أعلى مد':'أقل جزر'} <b>${tm(e.t)}</b>${real?` <span style="white-space:nowrap"><span class="muted" dir="ltr">${e.h>0?'+':''}${Math.round(e.h*100)}</span><span class="muted"> سم</span></span>`:''}</span><span>التوقيفة حوالي <b>${tm(e.t+SLACK_LAG)}</b></span></div>`).join('')}
-  <div class="muted" style="border-top:1px solid var(--line);padding-top:8px">${real?'أوقات المد من نموذج Open-Meteo البحري لنقطة في البحر عند '+area.name+'،والارتفاع بالسنتي عن متوسط سطح البحر. النموذج دقته كيلومترات مش مرسى بعينه، فراجعه على الواقع قبل ما تعتمد عليه.':'أوقات تقريبية: توقعات المد الحقيقية بتغطي '+FORECAST_DAYS+' أيام بس.'} التوقيفة محسوبة بعد قمة المد وقاع الجزر بنص ساعة.</div></div>`;
+  ${ev.map(e=>`<div class="trow"><span>${e.high?'أعلى مد':'أقل جزر'} <b>${tm(e.t)}</b>${real?` <span style="white-space:nowrap"><span class="muted" dir="ltr">${e.h>0?'+':''}${Math.round(e.h*100)}</span><span class="muted"> سم</span></span>`:''}</span>${SL?'':`<span>التوقيفة حوالي <b>${tm(e.t+SLACK_LAG)}</b></span>`}</div>`).join('')}${SL?slackBlock(d,SL,t0,t1):''}
+  <div class="muted" style="border-top:1px solid var(--line);padding-top:8px">${real?'أوقات المد من نموذج Open-Meteo البحري لنقطة في البحر عند '+area.name+'،والارتفاع بالسنتي عن متوسط سطح البحر. النموذج دقته كيلومترات مش مرسى بعينه، فراجعه على الواقع قبل ما تعتمد عليه.':'أوقات تقريبية: توقعات المد الحقيقية بتغطي '+FORECAST_DAYS+' أيام بس.'}${SL?' أوقات المد متأخرة نص ساعة عن النموذج، لأن أرقامه متوسط كل ساعة وكانت بتطلع بدري.':' التوقيفة محسوبة بعد قمة المد وقاع الجزر بنص ساعة.'}</div></div>`;
 }
 
 /* ---------- القمر: حساب فلكي على الجهاز، من غير نت ---------- */
@@ -968,7 +1059,7 @@ function bestHours(d){
   const W=[];if(rise)W.push({a:rise.t-45*MIN,b:rise.t+45*MIN,sun:'dawn',p:2});if(set)W.push({a:set.t-45*MIN,b:set.t+45*MIN,sun:'dusk',p:2});
   const {ev,real}=tideEvents(t0-3*36e5,t1);
   const day=t=>rise&&set&&t>=rise.t&&t<=set.t;
-  for(const e of ev){const s=e.t+SLACK_LAG,w={a:s+30*MIN,b:s+120*MIN,tide:true,slack:s};if(w.b<=t0||w.a>=t1)continue;
+  for(const x of slackList(t0-3*36e5,t1)){const s=x.t,w={a:s+30*MIN,b:s+120*MIN,tide:true,slack:s};if(w.b<=t0||w.a>=t1)continue;
     const o=W.find(x=>x.sun&&!x.tide&&x.a<w.b&&w.a<x.b);
     if(o){o.a=Math.min(o.a,Math.max(w.a,o.a-45*MIN));o.b=Math.max(o.b,Math.min(w.b,o.b+45*MIN));o.tide=true;o.slack=s;o.p+=2.5}
     else{w.p=day((w.a+w.b)/2)?2.5:1;W.push(w)}}
@@ -1313,7 +1404,7 @@ function seaCheck(){
 setInterval(seaCheck,60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){seaAsked=0;seaCheck()}});
 /* ---------- إشعار الصبح ---------- */
 let notifOn=false,notifMsg='';
-function nextSlack(){const now=Date.now(),e=tideEvents(now-SLACK_LAG,now-SLACK_LAG+864e5).ev[0];return e?e.t+SLACK_LAG:0}
+function nextSlack(){const now=Date.now(),x=slackList(now,now+864e5)[0];return x?x.t:0}
 /* ---------- تقرير البحر الصبح (وضع التجربة) ----------
    كلمة واحدة للنهارده في المنطقة المختارة: اطلع / خلي بالك / بلاش النهارده.
    الحدود من نفس أرقام مؤشر الصيد: الرياح الوحشة BEST_WIND_BAD (22 عقدة، صفر في score())، والموج 1.5 متر (صفر في score()).
@@ -1807,7 +1898,7 @@ const sayTextOf=vk=>{if(SAY_TEXT[vk])return SAY_TEXT[vk];const[a,b]=vk.split(/-(
   if(a==='explain'&&EXPLAIN[b])return EXPLAIN[b].p.join(' ');
   if(a==='tour'&&TOUR[b])return TOUR[b].c;return ''};
 /* الشرح متسجّل بصوت ياسر في audio/explain/<vk>.mp3 (tools/voice-explain-list.mjs)، ولو الملف ما اشتغلش بيكمّل بصوت الموبايل */
-const VOICE_EX=new Set(['help-score','help-fasad','help-slack','help-knot','help-wave','help-moon','help-whole','explain-home','explain-trips','explain-map','explain-ask','explain-log','tour-0','tour-1','tour-2','tour-3','tour-4','tour-5']);
+const VOICE_EX=new Set(['help-score','help-fasad','help-slack','help-knot','help-wave','help-moon','help-whole','help-pres','explain-home','explain-trips','explain-map','explain-ask','explain-log','tour-0','tour-1','tour-2','tour-3','tour-4','tour-5']);
 
 /* ياسر يشرح الشاشة دي */
 const EXPLAIN={
@@ -2083,7 +2174,7 @@ function mgAngler(full){
 function mgTrip(t,past){
   const bk=t.total-t.left,own=!srvOn()||t.pub===uid();let sq='';for(let i=0;i<t.total;i++)sq+='<i class="seat'+(i<bk?' on':'')+'"></i>';
   const st=past?[bk?'طلع '+bk+' فرد':'من غير حجوزات','chip']:t.left===0?['كاملة','pill s-good']:bk===0?['لسه فاضية','pill s-bad']:['ناقص '+t.left,'pill s-mid'];
-  return `<li><div class="top"><div><strong>${esc(t.boat)}</strong><div class="muted">${areaName(t.area)} · ${tripRange(t)} · ${dWord(t.n)}${own?'':' · ناشرها '+(t.by==='owner'?'صاحب المركب':esc(t.org||'منظم رحلات'))}</div></div><span class="${st[1]}">${st[0]}</span></div>
+  return `<li data-tid="${t.id}"><div class="top"><div><strong>${esc(t.boat)}</strong><div class="muted">${areaName(t.area)} · ${tripRange(t)} · ${dWord(t.n)}${own?'':' · ناشرها '+(t.by==='owner'?'صاحب المركب':esc(t.org||'منظم رحلات'))}</div></div><span class="${st[1]}">${st[0]}</span></div>
     ${past?'':`<div class="seats" role="img" aria-label="محجوز ${bk} من ${t.total}">${sq}</div>`}<span class="muted">محجوز ${bk} · فاضي ${t.left} · ${money(t.price)} جنيه للفرد${t.full>0?' · '+money(t.full)+' للمركب كاملة':''}</span>
     ${past?'':`<div class="rowbtns wrap">${bk?`<button class="btn ghost sm" data-act="mpeople" data-id="${t.id}">المشتركين (${bk})</button>`:''}${own||routes[t.id]?`<button class="btn ghost sm" data-act="routeedit" data-id="${t.id}">${routes[t.id]?'خط السير':'ارسم خط السير'}</button>`:''}${srvOn()&&own?`<button class="btn ghost sm" data-act="edittrip" data-id="${t.id}">عدّل</button><button class="btn ghost sm" data-act="canceltrip" data-id="${t.id}">الغي</button>`:''}<button class="btn ghost sm" data-act="share" data-id="${t.id}">شارك</button></div>`}</li>`;
 }
@@ -2295,6 +2386,74 @@ function mgPeople(d){
   return `<div class="sec"><h2>${word} في الرحلات القادمة</h2>${up.length?up.map(grp).join(''):`<span class="muted">لسه مفيش حجوزات على رحلاتك القادمة.</span>`}</div>
   ${old.length?`<div class="sec"><h2>${word} في رحلات خلصت</h2>${old.map(grp).join('')}</div>`:''}`;
 }
+/* ---------- مساعدك (وضع التجربة): مساعد شخصي لصاحب المركب والمنظم ----------
+   صفحة واحدة بسيطة: سلام وجملة عن الأسبوع، "محتاج منك النهارده" (لحد 5 مهام كل واحدة بزرار)، رحلاتك الجاية،
+   تقرير الشهر في سطرين، وأزرار سريعة. كل رقم هنا جاي من الرحلات والحجوزات الحقيقية، مفيش أرقام من عندنا.
+   الحجوزات الجديدة: بنحفظ أكبر رقم حجز شافه في fb_asBk (رقم الحجز بيزيد مع كل حجز جديد). */
+let asDef=false;
+const asDay=k=>k===iso(today)?'النهارده':k===iso(addDays(today,1))?'بكرة':gDate(fromIso(k));
+const asSeen=()=>Number(lsGet('fb_asBk','-1'));
+const asMark=d=>{const mx=d.myB.reduce((m,b)=>Math.max(m,Number(b.id)||0),0);lsSet('fb_asBk',String(mx))};
+/* حكم البحر في يوم معيّن بنفس قواعد تقرير البحر. null لو لسه مفيش توقعات جو لليوم ده */
+function seaDayV(d){
+  const s=score(d);if(s.prelim)return null;
+  const w=weather(d),idx=[1,2,3,4,5],mxw=Math.max(...idx.map(i=>w.wind[i])),mxv=Math.max(...idx.map(i=>w.wave[i]));
+  return mxw>=BEST_WIND_BAD||mxv>=REP_WAVE_BAD?'no':mxw>=BEST_WIND_NOTE||mxv>=REP_WAVE_NOTE||s.val<REP_SCORE_LOW?'warn':'go';
+}
+function assistTasks(d){
+  const T=[],now=iso(today),soon=iso(addDays(today,3));
+  /* 1. البحر وحش يوم رحلة عليها حجوزات */
+  d.up.filter(t=>t.date>=now&&t.date<=soon&&t.total-t.left>0).forEach(t=>{const v=seaDayV(fromIso(t.date));
+    if(v==='no'||v==='warn')T.push({c:v==='no'?'s-bad':'s-mid',t:`رحلة ${esc(t.boat)} ${asDay(t.date)}: تقرير البحر بيقول "${v==='no'?'بلاش':'خلي بالك'}"، وعليها ${seatsW(t.total-t.left)} محجوزين.`,b:`<button class="btn sm" data-act="mpeople" data-id="${t.id}">ابعت تنبيه للحاجزين</button>`})});
+  /* 2. حجوزات جديدة من آخر مرة */
+  const seen=asSeen();
+  if(seen<0)asMark(d);else{const nw=d.myB.filter(b=>Number(b.id)>seen);
+    if(nw.length)T.push({c:'s-good',t:nw.length===1?`${esc(nw[0].name)} حجز ${nw[0].whole?'المركب كاملة':seatsW(nw[0].seats)} في رحلة ${esc(nw[0].boat)}.`:`جالك ${nw.length} حجوزات جديدة من آخر مرة.`,b:`<button class="btn sm" data-act="asbk" data-id="${nw[0].tripId}">شوف الحجز</button>`})}
+  /* 3. رحلة قربت وفيها أماكن فاضية (الحجز بيتقفل أول ما يوم الرحلة يبدأ) */
+  d.up.filter(t=>t.date>now&&t.date<=soon&&t.left>0).slice(0,2).forEach(t=>T.push({c:'s-mid',t:`رحلة ${esc(t.boat)} ${asDay(t.date)} لسه فيها ${seatsW(t.left)} فاضي، والحجز بيتقفل أول ما يومها يبدأ.`,b:`<button class="btn sm" data-act="share" data-id="${t.id}">ابعتها للناس</button>`}));
+  /* 4. صاحب المركب: رحلة جاية على مركب من غير ريّس */
+  if(d.owner&&capOn){const seenB=new Set();d.up.filter(t=>t.date<=iso(addDays(today,14))).forEach(t=>{const b=d.ownB.find(x=>x.id===t.boatId);
+    if(b&&!b.capt&&b.owner===uid()&&!seenB.has(b.id)){seenB.add(b.id);T.push({c:'s-mid',t:`مركب ${esc(b.name)} عليها رحلة ${asDay(t.date)}، ولسه محددتش الريّس بتاعها.`,b:`<button class="btn sm" data-act="capset" data-id="${b.id}">حدد الريّس</button>`})}})}
+  /* 5. صاحب المركب: رحلة خلصت امبارح ومتسجلش حسابها في إدارة المركب */
+  if(d.owner){const y=iso(addDays(today,-1));d.past.filter(t=>tEnd(t)===y&&!biz.trips.some(x=>x.date===t.date)).forEach(t=>T.push({c:'',t:`رحلة ${esc(t.boat)} خلصت امبارح. اكتب ملخصها: الدخل والمصاريف.`,b:`<button class="btn sm" data-act="asbiz" data-d="${t.date}" data-n="${esc(t.boat)}">اكتب ملخص الرحلة</button>`}))}
+  /* 6. مفيش رحلة في الأسبوع الجاي وفيه أيام حلوة */
+  const wk=iso(addDays(today,7));
+  if(!d.up.some(t=>t.date<=wk)){let g=null;for(let i=1;i<=7&&!g;i++){const x=addDays(today,i),s=score(x);if(!s.prelim&&s.val>=70)g={k:iso(x),v:s.val}}
+    if(g)T.push({c:'s-good',t:`مفيش عندك رحلات الأسبوع ده، ويوم ${asDay(g.k)} مؤشر الصيد ${g.v}%.`,b:`<button class="btn sm" data-act="reptrip" data-b="${d.ownB[0]?d.ownB[0].id:''}" data-d="${g.k}">انشر رحلة يوم ${asDay(g.k)}</button>`})}
+  return T.slice(0,5);
+}
+function mgAssist(d){
+  const R=roleKey(role),nm=String((me&&me.name)||'').trim().split(/\s+/)[0]||'';
+  const wk=iso(addDays(today,6)),wt=d.up.filter(t=>t.date<=wk),wb=wt.reduce((s,t)=>s+t.total-t.left,0),wtot=wt.reduce((s,t)=>s+t.total,0);
+  const sum=wt.length?`عندك ${tripsN(wt.length)} الأسبوع ده، ومحجوز فيهم ${wb} من ${wtot} مكان.`:d.up.length?`مفيش رحلات الأسبوع ده. أقرب رحلة ${asDay(d.up[0].date)}.`:'لسه مفيش رحلات جاية.';
+  const T=assistTasks(d),r=monthRep(d,0);
+  const st=t=>t.left===0?['كاملة','s-good']:t.total-t.left===0?['لسه فاضية','s-bad']:['فيها أماكن','s-mid'];
+  const up=d.up.slice(0,6).map(t=>{const bk=t.total-t.left,p=t.total?Math.round(bk/t.total*100):0,s=st(t);
+    return `<li><button class="asrow" data-act="astrip" data-id="${t.id}"><span class="top"><span><strong>${asDay(t.date)}</strong><span class="muted asb"><bdi>${esc(t.boat)}</bdi>${t.n>1?' · '+dWord(t.n):''}</span></span><span class="pill ${s[1]}">${s[0]}</span></span>
+      <span class="asbar"><span class="bkb"><i class="s-good" style="width:${p}%"></i></span><b>${bk} من ${t.total}</b></span></button></li>`}).join('');
+  return `<div class="sec ash"><h2>${R==='owner'?'مساعد صاحب المركب':'مساعد المنظم'}</h2><p class="asgr">${nm?'أهلًا يا '+esc(nm)+'. ':'أهلًا بيك. '}${sum}</p></div>
+  <div class="sec"><h2>محتاج منك النهارده</h2>${T.length?`<ul class="list astk">${T.map(x=>`<li><span class="asdot ${x.c}"></span><span class="astx">${x.t}</span>${x.b}</li>`).join('')}</ul>`:'<div class="trip"><strong>مفيش حاجة مستعجلة النهارده.</strong><span class="muted">رحلاتك وحجوزاتك ماشية تمام. لو جه حجز جديد أو الجو اتغيّر هتلاقيه هنا.</span></div>'}</div>
+  <div class="sec"><h2>رحلاتك الجاية</h2>${up?`<ul class="list asup">${up}</ul>${d.up.length>6?`<button class="btn ghost" data-act="mtab" data-t="trips">كل الرحلات (${d.up.length})</button>`:''}`:'<span class="muted">مفيش رحلات جاية. انشر رحلة من الزرار اللي تحت.</span>'}</div>
+  <div class="sec"><h2>تقرير الشهر في سطرين</h2><div class="trip" style="gap:4px">
+    <span>${r.ts.length?`${MONTH_NAME(r.m0)}: ${tripsN(r.ts.length)}، ${r.seats} فرد حجزوا من ${r.tot} مكان (${r.pct}%).`:`${MONTH_NAME(r.m0)}: لسه مفيش رحلات الشهر ده.`}</span>
+    ${r.ts.length?`<span>${r.val>0?'قيمة الحجوزات '+money(r.val)+' جنيه.':''}${r.val>0&&R==='owner'&&(r.bt.length||r.ex)?' ':''}${R==='owner'&&(r.bt.length||r.ex)?'الصافي من إدارة المركب '+money(r.inc-r.ex)+' جنيه.':''}</span>`:''}
+    <div class="rowbtns"><button class="btn ghost sm" data-act="${R==='owner'?'mtab':'asrep'}" data-t="rep">التقرير الكامل</button></div></div></div>
+  <div class="sec"><div class="asq"><button class="btn" data-act="mtab" data-t="trips">انشر رحلة</button><button class="btn ghost" data-act="mtab" data-t="people">الحجوزات${d.myB.length?' ('+d.myB.length+')':''}</button>${R==='owner'?'<button class="btn ghost" data-act="mtab" data-t="boats">مراكبي</button>':''}</div>
+    <button class="aslink" data-act="mtab" data-t="over">كل التفاصيل ←</button></div>`;
+}
+/* الحجوزات بشكل أبسط (وضع التجربة): صف لكل حاجز: الاسم، عدد الكراسي، الرحلة، وزرار اتصال وواتساب كبار */
+function mgPeopleSimple(d){
+  asMark(d);
+  const f=mgFocus,list=d.myB.filter(b=>!f||b.tripId===f).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0),now=iso(today);
+  const up=list.filter(b=>tEnd(b)>=now),old=list.filter(b=>tEnd(b)<now).reverse(),ft=f&&trips.find(t=>t.id===f);
+  const row=b=>`<li class="pkrow"><div class="pkn"><strong>${esc(b.name)}</strong><span class="muted">${esc(b.boat)} · ${asDay(b.date)}</span></div><span class="pks">${b.whole?'المركب كاملة':b.seats===1?'كرسي واحد':b.seats===2?'كرسيين':b.seats+(b.seats<=10?' كراسي':' كرسي')}</span>
+    <div class="pkb"><a class="btn ghost" href="tel:${telNum(b.phone)}" aria-label="اتصل بـ ${esc(b.name)}">${PHONE_ICON}</a><a class="btn ghost" href="https://wa.me/${waNum(b.phone)}" target="_blank" rel="noopener noreferrer" aria-label="واتساب ${esc(b.name)}">${WA_ICON}</a></div></li>`;
+  const head='<li class="pkrow pkh"><span>الاسم</span><span>عدد الكراسي</span><span>كلّمه</span></li>';
+  const word=d.owner||d.cap?'الحجوزات':'المشتركين';
+  return `<div class="sec"><h2>${ft?word+' في رحلة '+esc(ft.boat)+' '+asDay(ft.date):word+' الجايين'}</h2>${f?'<button class="btn ghost sm" data-act="asall">كل الحجوزات</button>':''}
+    ${up.length?`<ul class="pkl">${head}${up.map(row).join('')}</ul>`:'<span class="muted">لسه مفيش حجوزات على رحلاتك الجاية. ابعت رحلتك للناس على واتساب.</span>'}</div>
+  ${old.length?`<div class="sec"><h2>${word} في رحلات خلصت</h2><ul class="pkl">${head}${old.map(row).join('')}</ul></div>`:''}`;
+}
 function ownerCal(list){
   const N=28;
   return `<div class="legend"><span><i></i>يوم متاح</span><span><i class="trip"></i>عليه رحلة لسه فيها أماكن</span><span><i class="full"></i>محجوز كامل</span></div>
@@ -2442,10 +2601,11 @@ function manageView(){
   const d=mgData(),R=roleKey(role),nm=String((me&&me.name)||'').trim()||'حسابي';
   const head=on?`<div class="card mgh">${avatar(uid(),me&&me.name,'md',me&&me.avatar)}<div class="fbn"><div class="who"><strong>${esc(nm)}</strong>${me&&me.verified?VERIFIED:''}${isPartner()?PARTNER:''}</div><div class="muted">${ROLE_NAME[me&&me.role]||'صياد'}${isAdmin()?' · إدارة':''}</div></div><button class="btn ghost sm" data-act="acct">الحساب</button></div>`
     :`<div class="sec"><h2>الإدارة</h2>${srvNote()}<span class="muted">ده عرض تجريبي للوحة ${R==='owner'?'صاحب المركب':R==='angler'?'الصياد':'منظم الرحلات'}. غيّر نوع الحساب من تحت عشان تشوف الباقي.</span></div>`;
-  const tabs=(on&&isAdmin()?[['adm','لوحة المالك']]:[]).concat(partnerTab()?[['partner','مهام الشريك']]:[],R==='angler'?[['over','رحلاتي'],['log','سجل صيدي']]:R==='captain'?[['over','الرئيسية'],['cal','الجدول'],['people','الحجوزات']]:[['over','الرئيسية'],['cal','الجدول']].concat(R==='owner'?[['rep','التقارير'],['boats','مراكبي'],['trips','الرحلات'],['people','الحجوزات'],['biz','إدارة المركب']]:[['trips','الرحلات'],['people','المشتركين'],['boats','المراكب']],[['rates','التقييمات']],myBk().length&&on?[['mine','حجوزاتي أنا']]:[],logs.length||mtab==='log'?[['log','سجل صيدي']]:[]));
+  const tabs=(on&&isAdmin()?[['adm','لوحة المالك']]:[]).concat(partnerTab()?[['partner','مهام الشريك']]:[],R==='angler'?[['over','رحلاتي'],['log','سجل صيدي']]:R==='captain'?[['over','الرئيسية'],['cal','الجدول'],['people','الحجوزات']]:(labs()?[['assist','مساعدك']]:[]).concat([['over','الرئيسية'],['cal','الجدول']]).concat(R==='owner'?[['rep','التقارير'],['boats','مراكبي'],['trips','الرحلات'],['people','الحجوزات'],['biz','إدارة المركب']]:[['trips','الرحلات'],['people','المشتركين'],['boats','المراكب']],[['rates','التقييمات']],myBk().length&&on?[['mine','حجوزاتي أنا']]:[],logs.length||mtab==='log'?[['log','سجل صيدي']]:[]));
+  if(labs()&&(R==='owner'||R==='org')&&!asDef){asDef=true;mtab='assist'}
   if(!tabs.some(t=>t[0]===mtab))mtab='over';
-  const chips=tabs.length?`<div class="sec" style="margin-top:14px"><div class="fchips" role="group" aria-label="أقسام الإدارة">${tabs.map(t=>`<button class="fchip" data-act="mtab" data-t="${t[0]}" aria-pressed="${t[0]===mtab}">${t[1]}${t[0]==='people'&&d.myB.length?' ('+d.myB.length+')':''}</button>`).join('')}</div></div>`:'';
-  const body=mtab==='adm'?mgAdmin():mtab==='partner'?mgPartner():mtab==='log'?(can('log')?logView():lockCard('log','سجل الصيد','سجّل صيدك، والتطبيق يتعرف على السمكة من الصورة.')):R!=='angler'&&R!=='captain'&&mtab!=='mine'&&!can('dash')?lockCard('dash','لوحة الإدارة','جدول الكراسي وتقويم المركب ونشر الرحلات والتقييمات.'):R==='angler'?mgAngler(true):R==='captain'?(mtab==='cal'?mgCal(d):mtab==='people'?mgPeople(d):mgCaptain(d)):mtab==='rep'&&R==='owner'?mgReports(d):mtab==='biz'&&R==='owner'?bizView():mtab==='cal'?mgCal(d):mtab==='trips'?mgTrips(d):mtab==='people'?mgPeople(d):mtab==='boats'?mgBoats(d):mtab==='rates'?rateSec(d.owner,d.mine):mtab==='mine'?mgAngler(false):mgOver(d);
+  const chips=tabs.length&&mtab!=='assist'?`<div class="sec" style="margin-top:14px"><div class="fchips" role="group" aria-label="أقسام الإدارة">${tabs.map(t=>`<button class="fchip" data-act="mtab" data-t="${t[0]}" aria-pressed="${t[0]===mtab}">${t[1]}${t[0]==='people'&&d.myB.length?' ('+d.myB.length+')':''}</button>`).join('')}</div></div>`:'';
+  const body=mtab==='adm'?mgAdmin():mtab==='partner'?mgPartner():mtab==='log'?(can('log')?logView():lockCard('log','سجل الصيد','سجّل صيدك، والتطبيق يتعرف على السمكة من الصورة.')):R!=='angler'&&R!=='captain'&&mtab!=='mine'&&!can('dash')?lockCard('dash','لوحة الإدارة','جدول الكراسي وتقويم المركب ونشر الرحلات والتقييمات.'):R==='angler'?mgAngler(true):R==='captain'?(mtab==='cal'?mgCal(d):mtab==='people'?mgPeople(d):mgCaptain(d)):mtab==='rep'&&R==='owner'?mgReports(d):mtab==='biz'&&R==='owner'?bizView():mtab==='cal'?mgCal(d):mtab==='trips'?mgTrips(d):mtab==='assist'?mgAssist(d):mtab==='people'?(labs()?mgPeopleSimple(d):mgPeople(d)):mtab==='boats'?mgBoats(d):mtab==='rates'?rateSec(d.owner,d.mine):mtab==='mine'?mgAngler(false):mgOver(d);
   const pick=(r,l)=>`<button data-act="role" data-r="${r}" aria-pressed="${R===r}">${l}</button>`;
   /* نوع الحساب بيتختار وقت التسجيل وبيتغيّر من نافذة الحساب. هنا بيظهر في العرض التجريبي بس (من غير سيرفر) */
   if(on)return `${head}${chips}${body}`;
@@ -2534,7 +2694,7 @@ function enStart(){
 }
 function enSync(){
   const want=lang==='en'&&labs();
-  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=10';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
+  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=11';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
   else if(!want&&enOn)location.reload();
 }
 /* نوع الحساب: في الفري التغيير مفتوح. في باقة مدفوعة، النوع اللي باقتك مش بتغطيه محتاج ترقية الأول */
@@ -3899,7 +4059,7 @@ function openAcct(){
 }
 /* اسم قسم المجتمع الجديد "البفة": ظاهر في وضع التجربة بس لحد ما يتنزّل للناس */
 const COM=()=>labs()?'البفة':'المجتمع';
-function render(){
+function render(){slackLoad();
   if(tourOn){if(view!=='home')tourEnd();else setTimeout(tourPos,0)}
   if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1')setTimeout(()=>{if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1'&&$('#ovl').hidden)startTour()},900);
   {const pk=labs()?testPlan:'free';if(document.documentElement.dataset.plan!==pk)document.documentElement.dataset.plan=pk;const hp=$('#hPlan');if(hp)hp.hidden=pk!=='max'}
@@ -3953,6 +4113,11 @@ document.addEventListener('click',e=>{
   else if(act==='reptrip'){tripPre={b:Number(a.dataset.b),d:a.dataset.d};mtab='trips';mgFocus=null;render();const el=$('#mgNew');if(el)$('#main').scrollTop=el.offsetTop-80}
   else if(act==='repmonth'){repOff=Number(a.dataset.o)||0;const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top}
   else if(act==='repshare'){const k=a.dataset.k||'',d=mgData();let txt='';if(k[0]==='t'){const t=d.mine.find(x=>x.id===Number(k.slice(1)));if(t)txt=tripReportText(t)}else txt=monthReportText(d,Number(k.slice(1))||0);if(txt)window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')}
+  else if(act==='astrip'){mtab='trips';mgFocus=null;render();const el=document.querySelector('[data-tid="'+a.dataset.id+'"]');if(el){el.classList.add('hl');$('#main').scrollTop=el.offsetTop-90}}
+  else if(act==='asbk'){mtab='people';mgFocus=null;render();$('#main').scrollTop=0}
+  else if(act==='asall'){mgFocus=null;render()}
+  else if(act==='asrep'){mtab='over';render();$('#main').scrollTop=0}
+  else if(act==='asbiz'){mtab='biz';render();const f=$('#bizTripF');if(f){$('#main').scrollTop=f.offsetTop-80;const x=$('#btDate'),y=$('#btName');if(x)x.value=a.dataset.d;if(y&&!y.value)y.value=a.dataset.n||''}}
   else if(act==='mtab'){mtab=a.dataset.t;mgFocus=null;tripPre=null;render();const m=$('#main');if(a.closest('.fchips'))return;const el=mtab==='trips'&&a.classList.contains('btn')&&!a.classList.contains('ghost')?$('#mgNew'):null;m.scrollTop=el?el.offsetTop-80:0}
   else if(act==='admload')loadAdm().then(()=>{}),render();
   else if(act==='admsub'){adm.sub=a.dataset.s;const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top}
@@ -4039,6 +4204,7 @@ document.addEventListener('click',e=>{
   else if(act==='mode'){mode=a.dataset.m;render()}
   else if(act==='help')helpSheet(a.dataset.k);
   else if(act==='explain')explainSheet(a.dataset.s);
+  else if(act==='slackobs'){slackObsAdd()}
   else if(act==='saytext'){const vk=a.dataset.vkey;if(voiceKey()===vk||voiceKey()==='tts')voiceStop();else{const t=sayTextOf(vk);if(VOICE_EX.has(vk))voicePlay(vk,['explain/'+vk],t);else if(t)sayK(vk,t)}}
   else if(act==='tournext'){if(tourI<tourSteps.length-1){tourI++;tourShow()}else tourEnd()}
   else if(act==='tourend')tourEnd();
