@@ -1738,5 +1738,24 @@ window.I18N_EN={
 "في الشهر":"per month",
 "كل رحلة":"per trip",
 "ارسم خط السير في الرحلة الجاية. الصيادين بيحجزوا أكتر لما يعرفوا هيروحوا فين":"Draw the route for the next trip. Anglers book more when they know where they are going",
-"لسه محددتش القبض. امسحه وضيفه تاني بالمبلغ":"Pay not set yet. Delete and add again with the amount"
+"لسه محددتش القبض. امسحه وضيفه تاني بالمبلغ":"Pay not set yet. Delete and add again with the amount",
+"للهدف":"To target",
+"اختار هدف":"Pick a target",
+"توصل الساعة":"Arrive at",
+"جنب البر":"Near shore",
+"ألوان العمق":"Depth colors",
+"عن ألوان العمق":"About the depth colors",
+"علّم مكان تعرفه":"Mark a place you know",
+"نوعه":"Type",
+"بير":"Well",
+"حافة":"Edge",
+"العمق اللي تعرفه بالمتر (لو مش متأكد سيبه فاضي)":"Depth you know in meters (leave empty if unsure)",
+"المكان ده من خبرتي أنا في البحر، مش منقول من خريطة أو تطبيق تاني.":"This place is from my own experience at sea, not copied from another chart or app.",
+"الأماكن دي بتتحفظ على الموبايل ده بس ومحدش غيرك بيشوفها.":"These places are saved on this phone only and nobody else sees them.",
+"علّمته إنت من خبرتك، ومحفوظ على الموبايل ده بس.":"You marked it from your own experience. Saved on this phone only.",
+"امسحه":"Delete",
+"نص الخريطة":"Map center",
+"أقرب مكان معروف:":"Nearest known place:",
+"عمق من أجهزة المراكب:":"Depth from boat sounders:",
+"اعرضها على الخريطة":"Show on the map"
 };

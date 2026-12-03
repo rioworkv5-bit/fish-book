@@ -438,18 +438,18 @@ function tripsHtml(){const T=S.trips;
   ${mergeHtml()}`}
 function mergeHtml(){const m=S.merge,c=k=>m.cells.filter(x=>x.conf===k).length;
   return `<div class="card"><h2>خريطة الأعماق المشتركة <span class="chip">تحضير</span></h2>
-    <p class="muted">الأعماق من كل الرحلات بتتنضف وتتصحح وتتجمع في مربعات ${DEPTH_DEFAULTS.cellM} متر، ولكل مربع عمق واحد وثقة بالكلام. الرسم على الخريطة لسه.</p>
+    <p class="muted">الأعماق من كل الرحلات بتتنضف وتتصحح وتتجمع في مربعات ${DEPTH_DEFAULTS.cellM} متر، ولكل مربع عمق واحد وثقة بالكلام، وبتترسم على الخريطة بنفس ألوان العمق.</p>
     ${m?m.err?`<p class="bd-err">${esc(m.err)}</p>`:`<p>${m.cells.length.toLocaleString('en-US')} مربع من ${m.used} رحلة${m.skip?` (${m.skip} رحلة اتسابت لأن عمق العدسة ماكانش متسجل)`:''}.</p>
       <ul class="bd-why"><li>ثقة عالية: ${c('high')}</li><li>ثقة متوسطة: ${c('mid')}</li><li>ثقة ضعيفة: ${c('low')}</li></ul>
       <p class="muted">الرحلات اللي على الموبايل ده كلها من مركب واحد، فالثقة هنا مابتوصلش «عالية». العالية محتاجة 3 مراكب أو أكتر متفقين، والدمج بين المراكب هيبقى على السيرفر لما الرفع يتوصل.</p>`:''}
-    <div class="rowbtns"><button class="btn bd-2" data-bd="merge"${S.busy?' disabled':''}>ادمج رحلات الموبايل ده</button></div>
+    <div class="rowbtns"><button class="btn bd-2" data-bd="merge"${S.busy?' disabled':''}>ادمج رحلات الموبايل ده</button>${m&&!m.err&&m.cells.length&&typeof root.bmShowBoat==='function'?'<button class="btn" data-bd="mapshow">اعرضها على الخريطة</button>':''}</div>
     <p class="bd-fix">${FIXED}</p></div>`}
 async function runMerge(){if(S.busy)return;S.busy=2;paint();
   try{const T=await store.trips(),tr=[];let skip=0;
     for(const t of T){const i=installCfg(t.install);if(!i.ok){skip++;continue}
       const ch=await store.chunks(t.id),objs=[].concat(...ch.map(c=>c.pts)).map(p=>({t:p[0],lat:p[1],lon:p[2],depth:p[3]}));
       tr.push({boat:'this-phone',pts:cleanTrip(objs,{install:t.install,tide:tideFor(objs).fn}).pts})}
-    S.merge={cells:mergeDepths(tr),used:tr.length,skip}}
+    S.merge={cells:mergeDepths(tr),used:tr.length,skip,demo:T.length>0&&T.every(t=>t.demo)}}
   catch(e){S.merge={err:'الدمج فشل: '+((e&&e.message)||e)}}S.busy=0;paint()}
 api.runMerge=runMerge;api.tideFor=tideFor;
 function qualityHtml(o){const q=o.q,i=o.qInst;if(!q)return '';const n=x=>x.toLocaleString('en-US');
@@ -654,6 +654,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   else if(act==='tripback'){S.open=null;paint()}
   else if(act==='demofull')addDemoFull();
   else if(act==='merge')runMerge();
+  else if(act==='mapshow'){if(S.merge&&S.merge.cells&&typeof root.bmShowBoat==='function')root.bmShowBoat(S.merge.cells,S.merge.demo?'demo':'phone')}
   else if(act==='sumcopy'){const t=$('#bdSumTxt');if(t)copyTxt(t.innerText||t.textContent,'الملخص اتنسخ. الزقه في جروب الرحلة.')}
   else if(act==='sumshare'){const t=$('#bdSumTxt'),x=t&&(t.innerText||t.textContent);if(!x)return;
     if(navigator.share)navigator.share({text:x}).catch(()=>{});else copyTxt(x,'الملخص اتنسخ. الزقه في جروب الرحلة.')}

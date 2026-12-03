@@ -4,6 +4,10 @@
 //      https://www.gmrt.org/services/GridServer?minlongitude=32.9&maxlongitude=36.0&minlatitude=24.5&maxlatitude=28.3&format=esriascii&mresolution=200&layer=topo
 //   2) شعاب ونقط OpenStreetMap من Overpass (out tags geom) لنفس المنطقة.
 // التشغيل:  npm i d3-contour  ثم  node tools/build-map-data.mjs <grid.asc> <osm.json>
+// اليابس بالظبط (data/land.json) وقص خطوط الأعماق عند الساحل: tools/build-land.mjs، يتشغل بعد الملف ده.
+// مكان أطلس الشعاب (Allen Coral Atlas) بعدين: لما أحمد ينزّل ملف المنطقة من حسابه (Geomorphic Zonation وBenthic Habitat، GeoJSON)،
+//   يتضاف هنا جزء 4 يكتب data/reefzones.json (حلقات مضغوطة بنفس pack، ولكل حلقة نوعها: reef flat، reef crest، slope، sand، seagrass…)،
+//   و boat-map.js (reefZones) يرسمها بدل شعاب OSM لما تكون موجودة، مع كتابة «Allen Coral Atlas» في الحقوق.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
