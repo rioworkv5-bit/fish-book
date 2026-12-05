@@ -3672,7 +3672,8 @@ function mapBar(){
   const el=$('#mapBar');if(!el)return;let h;
   if(rt&&!mapSel){el.innerHTML=routeBar();return}
   locSync();
-  if(mapSel&&mapSel.t==='me')h=`<strong>مكانك دلوقتي</strong><div class="pos">${posText(mapSel.lat,mapSel.lon)}</div>
+  if(mapSel&&mapSel.t==='ar'&&ar)h=arBar();
+  else if(mapSel&&mapSel.t==='me')h=`<strong>مكانك دلوقتي</strong><div class="pos">${posText(mapSel.lat,mapSel.lon)}</div>
     <span class="muted">دقة الموبايل: حوالي ${mapSel.acc} متر${mapSel.acc>50?'. ضعيفة، استنى شوية في مكان مفتوح ودوس على الزرار تاني.':''} · الموقع ده مرة واحدة، مش تتبع.</span>${depthLine(mapSel)}
     <div class="rowbtns"><button class="btn" data-act="trackgo">ابدأ التتبع</button><button class="btn ghost" data-act="marksave">احفظ النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`;
   else if(mapSel&&mapSel.t==='trk'){const t=trks.find(x=>x.id===mapSel.id);
@@ -3683,18 +3684,18 @@ function mapBar(){
     h=c?`<strong>صيدة: ${esc(c.species)} · ${c.kg} كجم</strong><span class="muted">${gDate(fromIso(c.date))}${c.time?' · الساعة '+esc(c.time):''}${c.bait?' · طُعم: '+esc(c.bait):''}</span><div class="pos">${posText(c.lat,c.lon)}</div>${depthLine(c)}${fromMe(c)}
     <div class="rowbtns"><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
   else if(mapSel&&mapSel.t==='pin')h=`<strong>${mapSel.title?esc(mapSel.title):"نقطة على الخريطة"}</strong><div class="pos">${posText(mapSel.lat,mapSel.lon)}</div>${depthLine(mapSel)}${fromMe(mapSel)}${bmOn()?bmNear(mapSel):''}
-    <div class="rowbtns"><button class="btn" data-act="marksave">احفظ النقطة</button>${bmCanKnown()?'<button class="btn ghost" data-act="knownopen">علّم مكان تعرفه</button>':''}<button class="btn ghost" data-act="mapclear">إلغاء</button></div>`;
+    ${bmOn()?'<div class="rowbtns"><button class="btn" data-act="arto">ارسم مسار لهنا</button></div>':''}<div class="rowbtns"><button class="btn" data-act="marksave">احفظ النقطة</button>${bmCanKnown()?'<button class="btn ghost" data-act="knownopen">علّم مكان تعرفه</button>':''}<button class="btn ghost" data-act="mapclear">إلغاء</button></div>`;
   else if(mapSel&&mapSel.t==='known'&&bmOn()){const k=known.find(x=>x.id===mapSel.id),T=k&&BM.KNOWN_TYPES[k.type];
     h=k?`<strong translate="no">${esc(k.name)}<span class="chipk" style="background:${T.c}">${T.n}</span></strong><div class="pos">${posText(k.lat,k.lon)}</div>
     ${k.depth!=null?'<span class="dep">العمق من خبرتك: <b>'+k.depth+' متر</b></span>':''}${depthLine(k)}${fromMe(k)}<span class="muted">علّمته إنت من خبرتك، ومحفوظ على الموبايل ده بس.</span>
-    <div class="rowbtns"><button class="btn ghost" data-act="knowndel" data-id="${k.id}">امسحه</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
+    ${bmOn()?'<div class="rowbtns"><button class="btn" data-act="arto">ارسم مسار لهنا</button></div>':''}<div class="rowbtns"><button class="btn ghost" data-act="knowndel" data-id="${k.id}">امسحه</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
   else if(mapSel&&mapSel.t==='bcell'&&bmOn()&&boatSet){const c=boatSet.cells[mapSel.i];
     h=c?`<strong>عمق من أجهزة المراكب: ${c.d.toFixed(1)} متر</strong><span class="dep">${BM.confText(c)}</span>
     <span class="muted">${c.tide?'متصحح بالمد لمتوسط سطح البحر. ':'من غير تصحيح مد. '}ده متوسط مربع ${50} متر، وأدق من الألوان اللي تحته.${boatSet.src==='demo'?' (من رحلة تجريبية)':' (من رحلات الموبايل ده)'}</span>
     <div class="rowbtns"><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
   else if(mapSel&&mapSel.t==='mark'){const m=marks.find(x=>x.id===mapSel.id);
     h=m?`<strong>${esc(m.name)}</strong><div class="pos">${posText(m.lat,m.lon)}</div>${depthLine(m)}${fromMe(m)}
-    <div class="rowbtns"><button class="btn ghost" data-act="markdel" data-id="${m.id}">امسح النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
+    ${bmOn()?'<div class="rowbtns"><button class="btn" data-act="arto">ارسم مسار لهنا</button></div>':''}<div class="rowbtns"><button class="btn ghost" data-act="markdel" data-id="${m.id}">امسح النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
   else if(mapSel&&mapSel.t==='area'){const a=AREAS.find(x=>x.id===mapSel.id);
     h=`<strong>${a.name}</strong>${mapSel.near!=null?'<span class="muted">أقرب منطقة ليها جو في التطبيق ('+BM.fmtNm(mapSel.near)+' ميل من نص الخريطة)</span>':''}${fromMe(a)}<div class="rowbtns"><button class="btn" data-act="areago" data-id="${a.id}">جو ومؤشر صيد ${a.name}</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`}
   if(!h&&!mapNote&&meWatch!==null&&!can('track'))h=`<strong>موقعك ظاهر على الخريطة</strong><span class="muted">تسجيل التراك (خط سيرك في البحر) في باقة ماكس.</span><div class="rowbtns"><button class="btn" data-act="plans">اشترك في ماكس</button><button class="btn ghost" data-act="trackstop">وقّف</button></div>`;
@@ -3702,7 +3703,7 @@ function mapBar(){
     h=`<strong>${meWatch!==null?'التتبع شغال':'أثر آخر حركة'}</strong><span class="muted">مشيت ${nm<10?nm.toFixed(1):Math.round(nm)} ميل بحري${meWatch!==null&&meSpd!==null?' · السرعة '+meSpd.toFixed(1)+' عقدة':''}${meWatch!==null&&meHead!==null?' · الاتجاه '+meHead+'°':''}</span>${labs()?trkOffLine():''}
     <div class="rowbtns">${meWatch!==null?'<button class="btn ghost" data-act="trackstop">وقّف التتبع</button>':''}${labs()&&track.length>1?'<button class="btn" data-act="trksave">احفظ التراك</button>':''}<button class="btn ghost" data-act="trackclear" ${track.length?'':'disabled'}>امسح الأثر</button></div>`}
   if(!h)h=`<span class="muted">${mapNote||'دوس على أي مكان في البحر عشان تشوف إحداثياته وتحفظه نقطة صيد. الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.'}</span>${mapNote?'':exMarks()}${labs()?`<div>${explainBtn('map')}</div>`:''}`;
-  if(labs()&&!mapSel&&!rt)h+=`<div class="rowbtns"><button class="btn ghost sm" data-act="trklist">تراكاتي${trks.length?' ('+trks.length+')':''}</button>${trkOn!==null?'<button class="btn ghost sm" data-act="trkhide">اقفل التراك</button>':''}</div>`;
+  if(labs()&&!mapSel&&!rt)h+=`<div class="rowbtns"><button class="btn ghost sm" data-act="trklist">تراكاتي${trks.length?' ('+trks.length+')':''}</button>${trkOn!==null?'<button class="btn ghost sm" data-act="trkhide">اقفل التراك</button>':''}${ar&&ar.pts?'<button class="btn ghost sm" data-act="arback">المسار المقترح</button>':''}</div>`;
   if(labs()&&!mapSel&&!rt)h+=seaTrip?'<div class="rowbtns"><button class="btn sm" data-act="seaback">رجعت</button><button class="btn ghost sm" data-act="seapos">ابعت مكاني لأهلي</button></div>':'<div class="rowbtns"><button class="btn ghost sm" data-act="seastart">أنا في البحر</button></div>';
   el.innerHTML=h;if(bmOn())bmTop();
 }
@@ -4021,6 +4022,124 @@ function atDepth(lat,lon){
 function atLine(p){
   if(!p||typeof p.lat!=='number')return '';const d=atDepth(p.lat,p.lon);if(d===null)return '';
   return `<span class="dep">عمق من الأطلس: <b>${d<10?d.toFixed(1):Math.round(d)} متر</b> <span class="muted">(من صور الأقمار الصناعية، متوسط مربع 50 متر)</span></span>`}
+/* ---------- المسار الأوتوماتيك (وضع التجربة) ----------
+   من مكانك لأي نقطة على الخريطة: شبكة مربعات حوالين الرحلة (50 متر أو أكبر للرحلات الطويلة، لحد حوالي 360 مربع في الضلع)،
+   المربع مقفول لو فيه يابس، أو شعب (حدود الأطلس، أو OpenStreetMap لو الأطلس مش متحمل)، أو عمقه أقل من الحد اللي اختاره الريس
+   (من ناسا الأول، وبعدين الأطلس). بعدين أقصر طريق (A*) بيدفع زيادة كل ما يقرب من الخطر، وبعدين بنقصّر الخط لأقل عدد نقط
+   من غير ما يعدي جنب الخطر. ده مساعد بس: البيانات ممكن تكون ناقصة، ومش بديل لخرائط الملاحة ولا لعين الريس. */
+let ar=null,arLy=null,arMin=Number(lsGet('fishbook-armin','3'))||3;
+function arDraw(){
+  if(!map)return;if(!arLy)arLy=L.layerGroup().addTo(map);arLy.clearLayers();if(!ar||!ar.pts)return;
+  L.polyline(ar.pts,{color:'#fff',weight:8,opacity:.85,interactive:false}).addTo(arLy);
+  L.polyline(ar.pts,{color:'#F57C00',weight:4.5,opacity:1,dashArray:'10 7',interactive:false}).addTo(arLy);
+  ar.pts.forEach((q,i)=>L.circleMarker(q,{radius:i===0||i===ar.pts.length-1?7:4.5,color:'#fff',weight:2,fillColor:i===0?'#2E7D32':i===ar.pts.length-1?'#C62828':'#F57C00',fillOpacity:1,interactive:false}).addTo(arLy))}
+function arBar(){
+  const mins=[2,3,5].map(m=>`<button class="btn ${m===arMin?'':'ghost '}sm" data-act="armin" data-m="${m}" aria-pressed="${m===arMin}">${m} متر</button>`).join('');
+  if(ar.busy)return `<strong>بنرسم المسار...</strong><span class="muted">بنحسب طريق بعيد عن الشعاب واليابس والمية اللي أقل من ${arMin} متر.</span>`;
+  if(ar.err)return `<strong>معرفناش نرسم مسار</strong><span class="err" role="alert">${esc(ar.err)}</span><span class="muted">أقل عمق يعدي فيه المسار:</span><div class="rowbtns">${mins}</div><div class="rowbtns"><button class="btn ghost" data-act="arclose">قفل</button></div>`;
+  const kts=meSpd&&meSpd>2?meSpd:8,min=Math.round(ar.nm/kts*60),hh=Math.floor(min/60),hw=hh===1?'ساعة':hh===2?'ساعتين':hh+' ساعات',tn=ar.pts.length-2;
+  return `<strong>مسار مقترح لـ ${esc(ar.name)}</strong>
+    <span class="muted">${fmtTrkNm(ar.nm)} ميل بحري · حوالي ${min<60?min+' دقيقة':hw+(min%60?' و'+(min%60)+' دقيقة':'')} بسرعة ${kts.toFixed(0)} عقدة · ${tn>0?tn+(tn>=3&&tn<=10?' لفّات':' لفّة'):'خط مستقيم'}</span>
+    <span class="muted">بيبعد عن اليابس والشعاب والمية اللي أقل من ${arMin} متر. الخط البرتقالي: الأخضر مكانك والأحمر النقطة.</span>
+    ${ar.warn.map(w=>'<span class="err">'+esc(w)+'</span>').join('')}
+    <span class="muted">أقل عمق يعدي فيه:</span><div class="rowbtns">${mins}</div>
+    <span class="muted">ده مساعد بس: البيانات ممكن تكون ناقصة، ومش بديل لخرائط الملاحة الرسمية ولا لعينك.</span>
+    <div class="rowbtns"><button class="btn" data-act="arsave">احفظه وامشي عليه</button><button class="btn ghost" data-act="arclose">قفل</button></div>`}
+function arTarget(){
+  if(!mapSel)return null;if(typeof mapSel.lat==='number')return {lat:mapSel.lat,lon:mapSel.lon,name:mapSel.title||'النقطة دي'};
+  const m=mapSel.t==='mark'?marks.find(x=>x.id===mapSel.id):mapSel.t==='known'?known.find(x=>x.id===mapSel.id):null;
+  return m?{lat:m.lat,lon:m.lon,name:m.name}:null}
+function arTo(){
+  const to=arTarget();if(!to)return;
+  const go2=from=>{mapPin(null);arRun(from,{lat:to.lat,lon:to.lon},to.name)};
+  if(mePos)return go2({lat:mePos.lat,lon:mePos.lon});
+  if(!navigator.geolocation){mapNote='الجهاز ده مش بيدّي الموقع، فمش هنعرف نبدأ المسار منين.';mapSel=null;mapBar();return}
+  ar={busy:true,warn:[]};mapSel={t:'ar'};mapBar();
+  navigator.geolocation.getCurrentPosition(q=>{mePos={lat:q.coords.latitude,lon:q.coords.longitude};meDot();go2({lat:mePos.lat,lon:mePos.lon})},
+    e=>{ar={err:e.code===1?'محتاجين إذن الموقع عشان نبدأ المسار من مكانك. اسمح بيه من إعدادات المتصفح.':'معرفناش نحدد مكانك. جرّب تاني وانت في مكان مفتوح.',warn:[],from:null,to:null,name:to.name};mapBar()},
+    {enableHighAccuracy:true,timeout:20000,maximumAge:30000})}
+async function arRun(from,to,name){
+  ar={busy:true,warn:[],from,to,name};mapSel={t:'ar'};arDraw();mapBar();
+  await new Promise(r=>setTimeout(r,30));
+  let r;try{r=await arFind(from,to,arMin)}catch(e){r={err:'حصلت مشكلة وإحنا بنحسب المسار.'}}
+  if(!ar||ar.from!==from)return;
+  ar=Object.assign({from,to,name,warn:[]},r);arDraw();
+  mapBar();
+  /* الصندوق اللي تحت بيغطي نص الخريطة على الموبايل، فالمسار بيتحط في الجزء اللي فوقه */
+  if(ar.pts&&map){const bh=($('#mapBar')||{}).offsetHeight||0;map.fitBounds(L.latLngBounds(ar.pts),{animate:false,paddingTopLeft:[30,90],paddingBottomRight:[70,bh+20]})}}
+function arSave(){
+  const t={id:Date.now(),name:('مسار لـ '+ar.name).slice(0,30),at:Date.now(),p:ar.pts.map(q=>[Math.round(q[0]*1e5)/1e5,Math.round(q[1]*1e5)/1e5]),nm:ar.nm,kind:'route'};
+  trks.push(t);while(trks.length>30)trks.shift();
+  if(!saveTrks()){trks=trks.filter(x=>x.id!==t.id);ar.warn=['مفيش مكان على الموبايل. امسح تراكات قديمة من «تراكاتي».'];mapBar();return}
+  ar=null;arDraw();trkShow(t.id)}
+/* حلقات الشعاب (مع حدود كل حلقة) من الطبقة اللي على الخريطة، بتتحسب مرة واحدة */
+function arRings(ly){
+  if(!ly)return [];if(ly._arR)return ly._arR;const out=[];
+  const walk=a=>{if(!a.length)return;if(a[0] instanceof L.LatLng||(a[0]&&typeof a[0].lat==='number')){let s=90,w=180,n=-90,e=-180;a.forEach(q=>{if(q.lat<s)s=q.lat;if(q.lat>n)n=q.lat;if(q.lng<w)w=q.lng;if(q.lng>e)e=q.lng});out.push({s,w,n,e,p:a});return}a.forEach(walk)};
+  walk(ly.getLatLngs());return ly._arR=out}
+function arHeap(){const h=[],f=[];return{get n(){return h.length},
+  push(i,v){h.push(i);f.push(v);let k=h.length-1;while(k>0){const q=(k-1)>>1;if(f[q]<=f[k])break;[h[q],h[k]]=[h[k],h[q]];[f[q],f[k]]=[f[k],f[q]];k=q}},
+  pop(){const t=h[0],li=h.pop(),lv=f.pop();if(h.length){h[0]=li;f[0]=lv;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<h.length&&f[l]<f[m])m=l;if(r<h.length&&f[r]<f[m])m=r;if(m===k)break;[h[m],h[k]]=[h[k],h[m]];[f[m],f[k]]=[f[k],f[m]];k=m}}return t}}}
+async function arFind(from,to,minD){
+  const kLat=111320,mid=(from.lat+to.lat)/2,kLon=111320*Math.cos(mid*Math.PI/180);
+  const dM=Math.hypot((to.lat-from.lat)*kLat,(to.lon-from.lon)*kLon);
+  if(dM<30)return {err:'النقطة جنبك على طول.'};
+  if(dM>150000)return {err:'المسافة كبيرة أوي (أكتر من 150 كيلو). اختار مكان أقرب.'};
+  const pad=Math.max(2000,dM*.3);
+  const s=Math.min(from.lat,to.lat)-pad/kLat,n=Math.max(from.lat,to.lat)+pad/kLat,w=Math.min(from.lon,to.lon)-pad/kLon,e=Math.max(from.lon,to.lon)+pad/kLon;
+  const cellM=Math.max(50,Math.ceil(Math.max((n-s)*kLat,(e-w)*kLon)/360)),dLat=cellM/kLat,dLon=cellM/kLon;
+  const W=Math.ceil((e-w)/dLon),H=Math.ceil((n-s)/dLat),N=W*H;
+  /* ملفات الأعماق اللي بتغطي المنطقة لازم تكون متحملة */
+  await Promise.all([...atKeys(s,w,n,e).map(atLoad),...isKeys(s,w,n,e).map(k=>isLoad(k).then(T=>{const P=isT[k];if(P&&T){P.T=T;P.done=1}}))]);
+  /* اليابس والشعاب بيترسموا على كانفس بحجم الشبكة */
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});
+  const P=(la,lo)=>[(lo-w)/dLon,(n-la)/dLat];
+  if(landIx){const list=landIx.cellsIn(w,s,e,n),Q=landIx.q;if(list.length)BM.drawLand(x,list,(X,Y)=>P(Y/Q,X/Q),'#000',null)}
+  /* الشعاب على كانفس تاني: حدود الأطلس بتغطي منصة الشعب كلها (حتى الأجزاء العميقة اللي المراكب بتعدي فوقها)،
+     فالشعب بيقفل المربع بس لو العمق فيه مش معروف أو قريب من الحد */
+  const cr=document.createElement('canvas');cr.width=W;cr.height=H;const xr=cr.getContext('2d',{willReadFrequently:true});
+  const rl=atReef||(det&&det.reef);xr.fillStyle='#000';
+  for(const r of arRings(rl)){if(r.n<s||r.s>n||r.e<w||r.w>e)continue;xr.beginPath();r.p.forEach((q,i)=>{const a=P(q.lat,q.lng);if(i)xr.lineTo(a[0],a[1]);else xr.moveTo(a[0],a[1])});xr.closePath();xr.fill()}
+  const img=x.getImageData(0,0,W,H).data,rimg=xr.getImageData(0,0,W,H).data,blk=new Uint8Array(N);
+  for(let j=0;j<H;j++){const la=n-(j+.5)*dLat;for(let i=0;i<W;i++){const k=j*W+i;if(img[k*4+3]>60){blk[k]=1;continue}
+    const lo=w+(i+.5)*dLon,c=isAt(la,lo);let d=null;
+    if(c&&c.exact)d=c.d;else{const a=atDepth(la,lo);if(a!==null)d=a;else if(c)d=c.d;else{const g=gridDepth(la,lo);if(g!==null&&g<1)d=g}}
+    const reef=rimg[k*4+3]>60;
+    if(reef?(d===null||d<minD+1):(d!==null&&d<minD))blk[k]=1}}
+  /* بُعد كل مربع عن أقرب خطر (لحد 5 مربعات) */
+  const dist=new Uint8Array(N).fill(255),qu=new Int32Array(N);let qh=0,qt=0;
+  for(let k=0;k<N;k++)if(blk[k]){dist[k]=0;qu[qt++]=k}
+  while(qh<qt){const k=qu[qh++],dk=dist[k];if(dk>=5)continue;const i=k%W,j=(k-i)/W;
+    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=W||jj>=H)continue;const kk=jj*W+ii;if(dist[kk]>dk+1){dist[kk]=dk+1;qu[qt++]=kk}}}
+  const clear=cellM<=80?2:1,ok=k=>dist[k]>=clear;
+  const cellOf=q=>{const i=Math.min(W-1,Math.max(0,Math.floor((q.lon-w)/dLon))),j=Math.min(H-1,Math.max(0,Math.floor((n-q.lat)/dLat)));return j*W+i};
+  /* لو البداية أو النهاية جوه منطقة مقفولة (مرسى، أو طرحة على حرف الشعب): أقرب مربع مفتوح */
+  const near=k0=>{if(ok(k0))return k0;const seen=new Uint8Array(N),q=[k0];seen[k0]=1;for(let h=0;h<q.length&&h<60000;h++){const k=q[h];if(ok(k))return k;const i=k%W,j=(k-i)/W;
+    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=W||jj>=H)continue;const kk=jj*W+ii;if(!seen[kk]){seen[kk]=1;q.push(kk)}}}return -1};
+  const k0=cellOf(from),k1=cellOf(to),a0=near(k0),a1=near(k1),warn=[];
+  if(a0<0||a1<0)return {err:'مفيش مية مفتوحة كفاية حوالين البداية أو النهاية.'};
+  const away=(k,kk)=>{const i=k%W,j=(k-i)/W,ii=kk%W,jj=(kk-ii)/W;return Math.round(Math.hypot(i-ii,j-jj)*cellM)};
+  if(a0!==k0)warn.push('مكانك جوه منطقة ضحلة أو شعب أو جنب البر، فالمسار بيبدأ من أقرب مية مفتوحة (حوالي '+away(k0,a0)+' متر). اطلع منها بحذر.');
+  if(a1!==k1)warn.push('النقطة نفسها جوه منطقة ضحلة أو شعب، فالمسار بيوقف قبلها بحوالي '+away(k1,a1)+' متر في مية مفتوحة.');
+  /* A*: كل خطوة بتتكلف أكتر كل ما تقرب من الخطر */
+  const g=new Float32Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),done=new Uint8Array(N),hp=arHeap(),ti=a1%W,tj=(a1-ti)/W;
+  const hz=k=>{const i=k%W,j=(k-i)/W,dx=Math.abs(i-ti),dy=Math.abs(j-tj);return Math.max(dx,dy)+.4142*Math.min(dx,dy)};
+  const pen=k=>{const d=dist[k];return d<=2?4:d===3?2:d===4?1.4:1};
+  g[a0]=0;hp.push(a0,hz(a0));let found=false;
+  while(hp.n){const k=hp.pop();if(done[k])continue;done[k]=1;if(k===a1){found=true;break}const i=k%W,j=(k-i)/W;
+    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=W||jj>=H)continue;const kk=jj*W+ii;if(done[kk]||!ok(kk))continue;
+      if(a&&b&&(!ok(j*W+ii)||!ok(jj*W+i)))continue;
+      const c=g[k]+(a&&b?1.4142:1)*pen(kk);if(c<g[kk]){g[kk]=c;prev[kk]=k;hp.push(kk,c+hz(kk))}}}
+  if(!found)return {err:'مفيش طريق مفتوح بعمق '+minD+' متر أو أكتر بين مكانك والنقطة دي. جرّب عمق أقل، أو اختار نقطة تانية.',warn};
+  const path=[];for(let k=a1;k>=0;k=prev[k])path.push(k);path.reverse();
+  /* تقصير الخط: من كل نقطة لأبعد نقطة نقدر نروحلها في خط مستقيم من غير ما نعدي جنب خطر */
+  const see=(ka,kb)=>{const ia=ka%W,ja=(ka-ia)/W,ib=kb%W,jb=(kb-ib)/W,st=Math.max(Math.abs(ib-ia),Math.abs(jb-ja))*2;
+    for(let t=1;t<st;t++){const ii=Math.round(ia+(ib-ia)*t/st),jj=Math.round(ja+(jb-ja)*t/st),kk=jj*W+ii;if(!ok(kk)||dist[kk]<Math.min(3,clear+1))return false}return true};
+  const keep=[path[0]];let at=0;
+  while(at<path.length-1){let b=path.length-1;while(b>at+1&&!see(path[at],path[b]))b--;keep.push(path[b]);at=b}
+  const cen=k=>{const i=k%W,j=(k-i)/W;return [n-(j+.5)*dLat,w+(i+.5)*dLon]};
+  const pts=[[from.lat,from.lon]];keep.forEach((k,i)=>{if((i===0&&k===k0)||(i===keep.length-1&&k===k1))return;pts.push(cen(k))});if(a1===k1)pts.push([to.lat,to.lon]);
+  return {pts,nm:routeNm(pts),cellM,warn}}
 /* أعماق المراكب: مربع لكل 50 متر بنفس ألوان العمق، والثقة بالكلام لما تدوس عليه */
 function bmBoat(){
   if(!BM||!map)return;if(boatLy){map.removeLayer(boatLy);boatLy=null}
@@ -4373,6 +4492,11 @@ document.addEventListener('click',e=>{
   else if(act==='rtshare')shareRoute();
   else if(act==='rtclose'){rt=null;drawRoute();mapBar()}
   else if(act==='mapclear'){mapSel=null;mapNote='';mapPin(null);mapBar()}
+  else if(act==='arto'){if(bmOn())arTo()}
+  else if(act==='armin'){if(ar&&!ar.busy){arMin=Number(a.dataset.m)||3;lsSet('fishbook-armin',String(arMin));arRun(ar.from,ar.to,ar.name)}}
+  else if(act==='arsave'){if(ar&&ar.pts)arSave()}
+  else if(act==='arback'){if(ar){mapPin(null);mapSel={t:'ar'};mapBar()}}
+  else if(act==='arclose'){ar=null;arDraw();mapSel=null;mapPin(null);mapBar()}
   else if(act==='marksave'){if(!can('marks'))lockSheet('marks','احفظ طرحاتك','سجّل أماكن الصيد بتاعتك على الخريطة وارجعلها تاني.');else if(!can('marksMany')&&marks.length>=PRO_MARKS)lockSheet('marksMany','طرحات من غير حد','البرو بيحفظ لحد '+PRO_MARKS+' طرحة.');else openMarkSave()}
   else if(act==='markdel'){marks=marks.filter(m=>m.id!==Number(a.dataset.id));saveMarks();mapSel=null;drawMarks();mapBar()}
   else if(act==='areago'){const id=a.dataset.id;mapSel=null;if(AREAS.find(x=>x.id===id)===area)go('home');else{view='home';try{location.hash='home'}catch(e){}setArea(id)}drawMarks()}
