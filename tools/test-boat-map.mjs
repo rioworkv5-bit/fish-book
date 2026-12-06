@@ -5,7 +5,7 @@ vm.runInThisContext(fs.readFileSync(new URL('../boat-map.js',import.meta.url),'u
 const M=globalThis.BoatMap,J=f=>JSON.parse(fs.readFileSync(new URL('../data/'+f,import.meta.url),'utf8'));
 let n=0;const ok=(name,f)=>{f();n++;console.log('✓',name)};
 
-ok('الألوان: رملي في الضحل، أزرق غامق في العميق، ومتدرجة',()=>{
+ok('الألوان: زيتوني في الضحل، تركواز غامق في العميق، ومتدرجة',()=>{
   assert.deepEqual(M.depthRGB(0),M.depthRGB(2));
   const sh=M.depthRGB(1),deep=M.depthRGB(800),mid=M.depthRGB(25);
   assert.ok(sh[0]>sh[2],'الضحل مش أزرق');assert.ok(deep[2]>deep[0]&&deep[2]<140,'العميق أزرق غامق');assert.ok(mid[1]>mid[0],'المتوسط أخضر/تركواز');
