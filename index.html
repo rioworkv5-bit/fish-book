@@ -393,8 +393,8 @@ main[hidden]{display:none}
 .kn{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--kc);border:2.5px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.45);color:var(--kc)}
 .kn svg{transform:rotate(45deg)}
 /* ===== شكل الخريطة المبسّط (وضع التجربة): 4 زراير بس، الطبقات في لوحة، ملء الشاشة، الشريط بيتصغّر ===== */
-#mbFs,#mbLay{display:none}
-#mapWrap.l2 #mbFs,#mapWrap.l2 #mbLay{display:flex}
+#mbFs,#mbLay,#mbCt{display:none}
+#mapWrap.l2 #mbFs,#mapWrap.l2 #mbLay,#mapWrap.l2 #mbCt{display:flex}
 #mapWrap.l2 #mbBase,#mapWrap.l2 #mbSea,#mapWrap.l2 #mbDet,#mapWrap.l2 #mbShade{display:none}
 #mapWrap.l2 #mbTrk{position:static}
 #mapWrap.l2 .mtools{top:10px}#mapWrap.l2 .leaflet-top{top:0}
@@ -402,7 +402,98 @@ main[hidden]{display:none}
 #mapWrap.l2 #mLeg{top:auto;bottom:96px}
 #mapWrap.l2 .mbar{bottom:12px;padding:10px 12px;gap:6px;max-height:55%;overflow:auto}
 #mapWrap.l2 .mbar.min{left:auto;right:auto;inset-inline-start:10px;padding:6px;border-radius:999px;flex-direction:row}
-#mapWrap.l2 .mxb{width:40px;height:40px;margin-top:-20px}
+#mapWrap.l2 .mxb{width:44px;height:44px;margin-top:-22px;border-radius:12px;border:2px solid #fff;background:var(--brand);color:#fff;box-shadow:0 3px 10px rgba(14,42,68,.45)}
+#mapWrap.l2 #mxW{left:calc(50% - 142px)}#mapWrap.l2 #mxI{left:calc(50% + 98px)}
+/* علامة النص: خطوط رفيعة طويلة وفاضية في النص، والعمق في مربع غامق فوقها */
+#mapWrap.l2 .mx i{left:-96px;top:-96px;width:192px;height:192px;
+  background:linear-gradient(to right,#fff 0 82px,transparent 82px 110px,#fff 110px) center/100% 2px no-repeat,
+             linear-gradient(to bottom,#fff 0 82px,transparent 82px 110px,#fff 110px) center/2px 100% no-repeat,
+             linear-gradient(#fff,#fff) center/10px 2px no-repeat,linear-gradient(#fff,#fff) center/2px 10px no-repeat;
+  filter:drop-shadow(0 0 1px #0E2A44) drop-shadow(0 0 1px #0E2A44)}
+#mapWrap.l2 .mx span{left:0;top:-140px;transform:translateX(-50%);background:rgba(22,35,47,.88);border:1.5px solid rgba(255,255,255,.35);border-radius:12px;padding:5px 14px;font-size:18px}
+/* ===== شكل الخريطة الاحترافي (وضع التجربة): الخريطة على الشاشة كلها، والأدوات زجاج غامق بأيقونات بيضا ===== */
+#mapWrap.l2{--gl:rgba(12,23,34,.74);--glb:rgba(255,255,255,.13);--acc:#3FD3E3;background:#0F2233}
+#mapWrap.l2 .gl,#mapWrap.l2 .mtools,#mapWrap.l2 .leaflet-bar,#mapWrap.l2 .mxb,#mapWrap.l2 .mx span,#mapWrap.l2 #mTop,#mapWrap.l2 .mbar.dock,#mapWrap.l2 #mLeg,#mapWrap.l2 #mScale{
+  background:var(--gl);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid var(--glb);box-shadow:0 8px 24px rgba(4,12,20,.35);color:#fff}
+#app.m2>header{display:none}
+#app.m2 #mapWrap{margin:0;border-radius:0;box-shadow:none}
+#mapWrap.l2 .mtools{top:12px;right:12px;gap:2px;padding:4px;border-radius:16px}
+#mapWrap.l2.tp .mtools{top:84px}
+#mapWrap.l2 .mbtn{width:44px;height:44px;border-radius:12px;background:transparent;color:#fff;box-shadow:none}
+#mapWrap.l2 .mbtn svg{width:21px;height:21px;stroke-width:1.8}
+#mapWrap.l2 .mbtn[aria-pressed="true"]{background:rgba(63,211,227,.18);color:var(--acc)}
+#mapWrap.l2 #mbLoc{margin-top:5px;position:relative}
+#mapWrap.l2 #mbLoc::before{content:'';position:absolute;top:-4px;left:8px;right:8px;height:1px;background:var(--glb)}
+#mapWrap.l2 .leaflet-top{top:0}#mapWrap.l2.tp .leaflet-top{top:72px}
+#mapWrap.l2 .leaflet-top.leaflet-left .leaflet-control{margin:12px 0 0 12px}
+#mapWrap.l2 .leaflet-bar{border-radius:16px;overflow:hidden;padding:4px}
+#mapWrap.l2 .leaflet-bar a{width:44px;height:44px;line-height:42px;background:transparent;color:#fff;border:0;border-radius:12px;font:300 26px var(--font)}
+#mapWrap.l2 .leaflet-bar a:first-child{border-bottom:0;position:relative}
+#mapWrap.l2 .leaflet-bar a:first-child::after{content:'';position:absolute;bottom:-1px;left:8px;right:8px;height:1px;background:var(--glb)}
+#mapWrap.l2 .leaflet-bar a.leaflet-disabled{color:rgba(255,255,255,.3)}
+#mapWrap.l2 .leaflet-control-scale{display:none}
+#mapWrap.l2 .leaflet-control-attribution{max-width:58vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px;line-height:14px;padding:0 6px;background:rgba(12,23,34,.5);color:rgba(255,255,255,.75);border-radius:8px 0 0 0;cursor:pointer}
+#mapWrap.l2 .leaflet-control-attribution a{color:#BFEFF5}
+#mapWrap.l2 .leaflet-control-attribution.open{max-width:92vw;white-space:normal}
+/* شريط الأرقام فوق: المسافة والسرعة ووقت الوصول */
+#mapWrap.l2 #mTop{top:10px;left:10px;right:10px;border-radius:18px;overflow:hidden}
+#mapWrap.l2 #mTop div{padding:8px 4px 9px;border-color:var(--glb)}
+#mapWrap.l2 #mTop span{font:600 10.5px var(--font);letter-spacing:.2px;opacity:.65}
+#mapWrap.l2 #mTop b{font:700 24px/1.1 var(--font)}
+#mapWrap.l2 #mTop div:nth-child(2) b{color:var(--acc)}
+/* علامة النص */
+#mapWrap.l2 .mxb{border-radius:14px;color:#fff;font:700 20px var(--font)}
+#mapWrap.l2 .mxb svg{width:22px;height:22px}
+#mapWrap.l2 .mx span{border-radius:12px;padding:4px 14px;font:700 19px var(--font);letter-spacing:.3px;top:-142px}
+/* المسطرة بالميل البحري */
+#mScale{display:none}
+#mapWrap.l2 #mScale{display:block;position:absolute;left:12px;bottom:86px;z-index:1000;border-radius:10px;padding:4px 8px 5px;font:700 11px var(--font);font-variant-numeric:tabular-nums;pointer-events:none}
+#mScale i{display:block;height:6px;margin-top:3px;border:2px solid #fff;border-top:0;border-radius:0 0 2px 2px}
+#mapWrap.l2 .mbar:not(.dock)~#mScale{display:none}
+/* الشريط اللي تحت: لما مفيش حاجة مختارة بيبقى رصيف صغير في النص */
+#mapWrap.l2 .mbar.dock{left:50%;right:auto;bottom:14px;transform:translateX(-50%);flex-direction:row;gap:2px;padding:4px;border-radius:18px;max-height:none;overflow:visible}
+.dk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:76px;min-height:54px;padding:4px 10px;border:0;border-radius:14px;background:transparent;color:#fff;font:600 11.5px var(--font);white-space:nowrap}
+.dk svg{width:21px;height:21px}
+.dk.on{background:rgba(63,211,227,.18);color:var(--acc)}
+.dk+.dk{position:relative}.dk+.dk::before{content:'';position:absolute;right:-1px;top:12px;bottom:12px;width:1px;background:var(--glb)}
+/* لما تختار مكان: لوحة من تحت لازقة في الحافة */
+#mapWrap.l2 .mbar:not(.dock){left:0;right:0;bottom:0;border-radius:22px 22px 0 0;padding:20px 16px 14px;box-shadow:0 -10px 30px rgba(4,12,20,.3);max-height:58%}
+#mapWrap.l2 .mbar:not(.dock)::before{content:'';position:absolute;top:7px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:#D3DDE3}
+#mapWrap.l2 .mbar:not(.dock) strong{font-size:17px}
+#mapWrap.l2 .mbar .pos{font-size:14px;font-weight:700;color:var(--muted)}
+#mapWrap.l2 .mbar .rowbtns .btn{min-height:46px;border-radius:14px}
+/* جدول الألوان */
+#mapWrap.l2 #mLeg{left:12px;top:auto;bottom:130px;border-radius:14px;padding:8px 8px 6px}
+#mapWrap.l2 #mLeg ol,#mapWrap.l2 #mLeg .u{color:#fff}
+/* لوحة الطبقات */
+/* لوحة الطبقات الغامقة: نوع الخريطة، وبعدين اللي فوقها، وبعدين المفاتيح */
+.sheet:has(.lyd){background:#121A22;color:#fff;padding:10px 0 22px;gap:0}
+.sheet:has(.lyd)::before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#3A4652;margin:0 auto 10px}
+.lyd .lh{display:flex;align-items:center;justify-content:space-between;padding:4px 20px 14px}
+.lyd .lh h2{flex:1;margin:0;font-size:24px;color:#fff;text-align:start}
+.lyd .x{width:36px;height:36px;border-radius:50%;border:0;background:#2A3540;color:#C9D3DB;display:flex;align-items:center;justify-content:center}
+.lyd .ls{padding:12px 20px 8px;font:700 15px var(--font);color:#8C99A5;background:#0D141B}
+.lyd .tl{display:flex;gap:14px;padding:16px 16px 18px;background:#1B242D;overflow-x:auto}
+.lyd .tl button{flex:0 0 78px;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;color:#E8EEF2;font:600 12.5px/1.3 var(--font);padding:0;text-align:center}
+.lyd .tl svg{width:70px;height:70px;border-radius:16px;border:3px solid transparent;box-sizing:content-box;display:block}
+.lyd .tl button[aria-pressed="true"]{color:#3FD3E3}
+.lyd .tl button[aria-pressed="true"] svg{border-color:#3FD3E3;box-shadow:0 0 0 2px #121A22 inset}
+.lyd .rows{background:#1B242D;margin-top:10px}
+.lyd .rw{display:flex;align-items:center;gap:12px;padding:14px 20px;border-top:1px solid #26313B}
+.lyd .rw:first-child{border-top:0}
+.lyd .rw .t{flex:1;display:flex;flex-direction:column;gap:2px}.lyd .rw b{font-size:16px;font-weight:600}.lyd .rw span{font-size:12.5px;color:#8C99A5}
+.lyd .sw{background:#3A4652}.lyd .sw[aria-pressed="true"]{background:#16A9BB}
+.lyd .more{all:unset;cursor:pointer;display:block;margin:14px 20px 0;color:#3FD3E3;font:700 14px var(--font)}
+.lyb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}
+.lyb button{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0 0 8px;border:2px solid transparent;border-radius:16px;background:#F2F6F8;color:var(--ink);font:700 14px var(--font);overflow:hidden}
+.lyb button i{display:block;height:64px}
+.lyb .c i{background:repeating-radial-gradient(circle at 30% 120%,transparent 0 9px,rgba(255,255,255,.55) 9px 10px),linear-gradient(160deg,#E8D9A0 0,#8CC8B4 30%,#2E7FBF 60%,#123E72 100%)}
+.lyb .s i{background:radial-gradient(ellipse 60% 40% at 20% 35%,rgba(240,225,180,.9),transparent 70%),linear-gradient(118deg,#7A8A5C 0 24%,#CDBE90 24% 30%,#58B5AE 30% 40%,#2A7A93 40% 62%,#123E5E 62%)}
+.lyb button[aria-pressed="true"]{border-color:#16A9BB;box-shadow:0 4px 12px rgba(22,169,187,.25)}
+.lyb button[aria-pressed="true"]::after{content:'✓';position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:50%;background:#16A9BB;color:#fff;font:800 13px/22px var(--font);text-align:center}
+.lyl .ic{flex:none;width:40px;height:40px;border-radius:12px;background:#EEF4F7;color:#0E2A44;display:flex;align-items:center;justify-content:center}
+.lyl .ic svg{width:21px;height:21px}
+.lyl .sw[aria-pressed="true"]{background:#16A9BB}
 .mbh{display:flex;align-items:center;gap:6px}.mbh .muted{flex:1;font-size:13px}
 .mbx{border:0;background:#EEF4F7;color:var(--ink);border-radius:999px;min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;font:800 16px var(--font)}
 .mbar.min .mbx{background:var(--brand);color:#fff;padding:0 14px;gap:6px;font-size:14px}
@@ -415,8 +506,6 @@ main[hidden]{display:none}
 .sw[aria-pressed="true"]{background:var(--brand)}.sw[aria-pressed="true"]::after{left:28px}
 .seg{display:flex;gap:6px;background:#EEF4F7;border-radius:14px;padding:4px}.seg button{flex:1;min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--ink);font:700 15px var(--font)}
 .seg button[aria-pressed="true"]{background:var(--brand);color:#fff;box-shadow:0 2px 6px rgba(14,42,68,.25)}
-.slk{display:flex;gap:10px;flex-wrap:wrap;font:700 12px var(--font);color:var(--muted)}.slk i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:4px}
-.sll{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;font:800 11px var(--font);color:#fff;border-radius:6px;padding:0 4px;line-height:15px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .mbar .chipk{display:inline-block;color:#fff;border-radius:999px;padding:1px 9px;font:700 12px var(--font);margin-inline-start:6px}
 .knf .ck{display:flex;flex-direction:row;align-items:flex-start;gap:8px;font-weight:600}.knf .ck input{width:auto;min-height:0;margin-top:4px}
 /* ===== لوحة الإدارة ===== */
@@ -638,6 +727,7 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
   <div class="mtools">
     <button class="mbtn" id="mbLay" data-act="maplay" aria-label="طبقات الخريطة: ألوان العمق وخطوط العمق والشعاب" title="الطبقات"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5"/></svg></button>
     <button class="mbtn" id="mbFs" data-act="mapfs" aria-pressed="false" aria-label="الخريطة ملء الشاشة" title="ملء الشاشة"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="mbtn" id="mbCt" data-act="ctog" aria-pressed="true" aria-label="خطوط العمق: إظهار أو إخفاء" title="خطوط العمق"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c5 0 8 3 8 7s-3 8-8 8-8-3-8-7"/><path d="M12 8c2.8 0 4.5 1.6 4.5 3.8S14.8 16 12 16s-4.5-1.7-4.5-4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg></button>
     <button class="mbtn" id="mbBase" data-act="mapbase" aria-pressed="false" aria-label="بدّل بين خريطة الأعماق وصور القمر الصناعي" title="أعماق / قمر صناعي"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
     <button class="mbtn" id="mbSea" data-act="mapsea" aria-pressed="true" aria-label="إظهار العلامات الملاحية" title="العلامات الملاحية"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 11h8M4 14a8 8 0 0 0 16 0"/></svg></button>
     <button class="mbtn" id="mbDet" data-act="mapdet" aria-pressed="true" aria-label="إظهار خطوط الأعماق والشعاب" title="خطوط الأعماق والشعاب"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/></svg></button>
@@ -651,6 +741,7 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
   <button class="mxb" id="mxW" data-act="mxwx" aria-label="الجو عند نص الخريطة" title="الجو هنا" hidden><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="3"/><path d="M8 3v1M3 9h1M4.5 5.5l.7.7M11.5 5.5l-.7.7"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A3 3 0 0 0 8 20z" fill="#fff"/></svg></button>
   <button class="mxb" id="mxI" data-act="mxinfo" aria-label="معلومات عن نص الخريطة" title="إيه هنا؟" hidden>؟</button>
   <div class="mbar" id="mapBar" aria-live="polite"></div>
+  <div id="mScale" aria-hidden="true"></div>
 </div>
 <nav aria-label="الأقسام">
   <button data-view="home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/></svg>الرئيسية</button>
@@ -3731,10 +3822,15 @@ function mapBar(){
     <div class="rowbtns">${meWatch!==null?'<button class="btn ghost" data-act="trackstop">وقّف التتبع</button>':''}${labs()&&track.length>1?'<button class="btn" data-act="trksave">احفظ التراك</button>':''}<button class="btn ghost" data-act="trackclear" ${track.length?'':'disabled'}>امسح الأثر</button></div>`}
   if(!h)h=`<span class="muted">${mapNote||'دوس على أي مكان في البحر عشان تشوف إحداثياته وتحفظه نقطة صيد. الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.'}</span>${mapNote?'':exMarks()}${labs()?`<div>${explainBtn('map')}</div>`:''}`;
   el.classList.remove('min');
+  el.classList.remove('dock');
   if(bmOn()&&!mapSel&&!rt){
-    if(barMin){el.classList.add('min');el.innerHTML=`<button class="mbx" data-act="mbmax" aria-label="كبّر الشريط"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>${meWatch!==null?'التتبع شغال':seaTrip?'أنا في البحر':'الأدوات'}</button>`;bmTop();return}
     const st=(track.length>1||meWatch!==null)&&!mapNote?h:'';
-    h=`<div class="mbh"><span class="muted">${mapNote||'دوس على أي مكان في البحر'}</span><button class="mbx" data-act="maphelp" aria-label="شرح الخريطة">؟</button><button class="mbx" data-act="mbmin" aria-label="صغّر الشريط"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>${st}
+    if(!st&&!mapNote){const dk=(act,ic,t,on)=>'<button class="dk'+(on?' on':'')+'" data-act="'+act+'">'+IC[ic]+'<span>'+t+'</span></button>';
+      el.classList.add('dock');
+      el.innerHTML=dk('trklist','list','تراكاتي'+(trks.length?' ('+trks.length+')':''))+(ar&&ar.pts?dk('arback','route','المسار'):'')
+        +(seaTrip?dk('seaback','home','رجعت',true)+dk('seapos','send','ابعت مكاني'):dk('seastart','buoy','أنا في البحر'))+dk('maphelp','help','مساعدة');
+      bmTop();mScale();return}
+    h=`<div class="mbh"><span class="muted">${mapNote||''}</span><button class="mbx" data-act="maphelp" aria-label="شرح الخريطة">؟</button></div>${st}
     <div class="rowbtns"><button class="btn ghost sm" data-act="trklist">تراكاتي${trks.length?' ('+trks.length+')':''}</button>${trkOn!==null?'<button class="btn ghost sm" data-act="trkhide">اقفل التراك</button>':''}${ar&&ar.pts?'<button class="btn ghost sm" data-act="arback">المسار المقترح</button>':''}${seaTrip?'<button class="btn sm" data-act="seaback">رجعت</button><button class="btn ghost sm" data-act="seapos">ابعت مكاني</button>':'<button class="btn ghost sm" data-act="seastart">أنا في البحر</button>'}</div>`;
     el.innerHTML=h;bmTop();return}
   if(labs()&&!mapSel&&!rt)h+=`<div class="rowbtns"><button class="btn ghost sm" data-act="trklist">تراكاتي${trks.length?' ('+trks.length+')':''}</button>${trkOn!==null?'<button class="btn ghost sm" data-act="trkhide">اقفل التراك</button>':''}${ar&&ar.pts?'<button class="btn ghost sm" data-act="arback">المسار المقترح</button>':''}</div>`;
@@ -3845,18 +3941,18 @@ async function loadDetail(){
     lblLy=L.layerGroup().addTo(map);
     if(c.grid)loadDepthGrid(c.grid);
     map.attributionControl.addAttribution('خطوط: GMRT · شعاب وأسماء: © OpenStreetMap, GeoNames');
-    map.on('moveend',mapDetail);map.on('moveend',slSync);mapDetail();if(labs())bmStart();
+    map.on('moveend',mapDetail);mapDetail();if(labs())bmStart();
   }catch(e){detLoad=false}
 }
 /* بيتنادى مع كل تحريك: يظهر المستويات المناسبة للتكبير ويرسم الأرقام والأسماء اللي جوه الشاشة بس */
 function mapDetail(){
   $('#mbDet').setAttribute('aria-pressed',detOn);
   if(!map||!det)return;if(BM)bmSync();const z=map.getZoom(),b=map.getBounds(),sat=mapBase==='sat'||(bmOn()&&shadeOn&&!!shadeLy),reefRed=bmOn()&&shadeOn&&mapBase!=='sat';
-  for(const k in det.lv){const ly=det.lv[k].ly,on=detOn&&(z>=10||(z>=8&&CMID.includes(+k))||CMAIN.includes(+k));
+  for(const k in det.lv){const ly=det.lv[k].ly,on=detOn&&!(bmOn()&&(!slOn||z>=11))&&(z>=10||(z>=8&&CMID.includes(+k))||CMAIN.includes(+k));
     if(on){ly.setStyle({color:sat?'#EAF7FF':'#1F5F8B'});if(!map.hasLayer(ly))ly.addTo(map)}else map.removeLayer(ly)}
   const rf=bmOn()&&atReef?atReef:det.reef,rfo=rf===det.reef?atReef:det.reef;if(rfo)map.removeLayer(rfo);
   /* شعاب الأطلس بتغطي كل الضحل تقريبًا، فبنرسم حدودها بالأحمر ومليانها خفيف عشان ألوان العمق تحتها تبان */
-  if(detOn&&z>=9){rf.setStyle(reefRed?(rf===atReef?{color:'#8E1F18',weight:1.4,fillColor:'#8E1F18',fillOpacity:.18}:{color:'#FFF1C9',weight:1.2,fillColor:'#8E1F18',fillOpacity:.72}):mapBase==='sat'?{color:'#FFE66D',weight:1.3,fillOpacity:0}:{color:'#1B7F5C',weight:1.3,fillColor:'#9AD9B0',fillOpacity:.5});if(!map.hasLayer(rf))rf.addTo(map)}else map.removeLayer(rf);
+  if(detOn&&z>=9){rf.setStyle(reefRed?(rf===atReef?{color:'#E0553B',weight:1,opacity:.85,fillColor:'#E0553B',fillOpacity:.08}:{color:'#FFF1C9',weight:1.2,fillColor:'#8E1F18',fillOpacity:.72}):mapBase==='sat'?{color:'#FFE66D',weight:1.3,fillOpacity:0}:{color:'#1B7F5C',weight:1.3,fillColor:'#9AD9B0',fillOpacity:.5});if(!map.hasLayer(rf))rf.addTo(map)}else map.removeLayer(rf);
   lblLy.clearLayers();if(!detOn||z<9)return;
   let n=0;
   if(z>=10)for(const k in det.lv){if(!map.hasLayer(det.lv[k].ly))continue;
@@ -3907,7 +4003,7 @@ async function loadDepthGrid(meta){
   try{const img=new Image();img.src='data/depth.png';await img.decode();
     const c=document.createElement('canvas');c.width=meta.w;c.height=meta.h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
     const px=x.getImageData(0,0,meta.w,meta.h).data,d=new Uint16Array(meta.w*meta.h);for(let i=0;i<d.length;i++)d[i]=px[i*4]<<8|px[i*4+1];
-    dg={w:meta.w,h:meta.h,cell:meta.cell,x0:meta.x0,y1:meta.y1,d};if(BM)bmGrid();mapCross();
+    dg={w:meta.w,h:meta.h,cell:meta.cell,x0:meta.x0,y1:meta.y1,d};if(BM)bmGrid();mapCross();ctRedraw();
   }catch(e){}
 }
 /* عمق بالمتر عند نقطة (استكمال بين 4 خلايا). 0 = بر. null = بره الشبكة */
@@ -3979,7 +4075,7 @@ async function isStart(){
     Promise.all(isKeys(so,w,n,e).map(isLoad)).then(list=>{const x=t.getContext('2d');
       list.forEach(T=>{if(!T)return;for(let i=0;i<T.n;i++){const la=T.lat[i],lo=T.lon[i];if(la<so-isIdx.cellLat||la>n+isIdx.cellLat||lo<w-isIdx.cellLon||lo>e+isIdx.cellLon)continue;
         const x0=(BM.lonPx(lo-isIdx.cellLon/2,c.z)-ox)*r,x1=(BM.lonPx(lo+isIdx.cellLon/2,c.z)-ox)*r,y0=(BM.latPx(la+isIdx.cellLat/2,c.z)-oy)*r,y1=(BM.latPx(la-isIdx.cellLat/2,c.z)-oy)*r;
-        x.fillStyle=BM.depthCss(T.d[i]);x.fillRect(x0,y0,Math.max(2*r,x1-x0),Math.max(2*r,y1-y0))}});
+        const rd=Math.max(1.6*r,(x1-x0)/2);x.fillStyle=BM.depthCss(T.d[i]);x.beginPath();x.arc((x0+x1)/2,(y0+y1)/2,rd,0,7);x.fill()}});
       done(null,t)}).catch(()=>done(null,t));
     return t}});
   /* فوق رسمة الشعاب (عشان الأعماق جوه الشعب تبان) وتحت اليابس */
@@ -4028,11 +4124,11 @@ async function atStart(){
     const ox=c.x*256,oy=c.y*256,w=BM.tileLon(ox,c.z),e=BM.tileLon(ox+256,c.z),n=BM.tileLat(oy,c.z),so=BM.tileLat(oy+256,c.z);
     const ks=atKeys(so,w,n,e);if(!ks.length){setTimeout(()=>done(null,t),0);return t}
     Promise.all(ks.map(atLoad)).then(()=>{const x=t.getContext('2d'),img=x.createImageData(sz,sz),D=img.data;let any=false;
-      for(let py=0;py<sz;py++){const la=BM.tileLat(oy+py+.5,c.z);for(let px=0;px<sz;px++){const d=atDepth(la,BM.tileLon(ox+px+.5,c.z));if(d===null)continue;
+      for(let py=0;py<sz;py++){const la=BM.tileLat(oy+py+.5,c.z);for(let px=0;px<sz;px++){const d=atDepthB(la,BM.tileLon(ox+px+.5,c.z));if(d===null)continue;
         const q=BM.depthRGB(d),o=(py*sz+px)*4;D[o]=q[0];D[o+1]=q[1];D[o+2]=q[2];D[o+3]=235;any=true}}
       if(any)x.putImageData(img,0,0);done(null,t)}).catch(()=>done(null,t));
     return t}});
-  atLy=new G({minZoom:11,maxZoom:17,zIndex:6,keepBuffer:1});bmSync();mapCross();mapBar();
+  atLy=new G({minZoom:11,maxZoom:17,zIndex:6,keepBuffer:1});bmSync();mapCross();mapBar();ctRedraw();
   try{const r=await getJson('data/atlas-reefs.json');atReef=L.polygon(r.reefs.map(x=>[unpack(x.p,r.q)]),{renderer:L.canvas({padding:.3}),interactive:false,color:'#1B7F5C',weight:1.3,fillColor:'#9AD9B0',fillOpacity:.5});mapDetail()}catch(e){}
 }
 function atKeys(s,w,n,e){
@@ -4048,40 +4144,73 @@ function atLoad(k){
     img.onerror=()=>{delete atT[k];ok(null)};img.src='data/atlas/'+k+'.png'});
   return P}
 /* عمق الأطلس بالمتر عند نقطة، أو null لو مفيش قيمة أو الملف لسه بيتحمل (وساعتها بيبدأ يحمله) */
+/* الأطلس معمول من صور الأقمار الصناعية، والقمر مش بيشوف القاع بعد حوالي 10 متر: في البحر المفتوح كله بيدّي 12 لـ 14 متر غلط.
+   فبناخد منه بس الأقل من AT_MAX، والأعمق بيتقري من ناسا أو من شبكة الأعماق العالمية. */
+const AT_MAX=8;
 function atDepth(lat,lon){
   if(!atIdx||!bmOn())return null;const I=atIdx,gy=Math.floor((I.y1-lat)/I.cell),gx=Math.floor((lon-I.x0)/I.cell);
   if(gy<0||gx<0||gy>=I.h||gx>=I.w)return null;const k=Math.floor(gy/I.tile)+'_'+Math.floor(gx/I.tile);if(!I.tiles[k])return null;
   const P=atT[k]||atLoad(k);if(!P.T){if(!P.done){P.done=1;P.then(T=>{if(T){mapCross();mapBar()}})}return null}
-  const v=P.T.d[(gy%I.tile)*P.T.w+(gx%I.tile)];return v?v/10:null}
-/* ---------- خطوط العمق القريبة حوالين الشعاب (وضع التجربة) ----------
-   2 و5 و10 و20 متر، متتبعة من عمق الأطلس (مربعات 50 متر) بسكربت atlas_contours.py، ومتقسمة ملفات صغيرة في data/atlas-lines.
-   بتتحمل لما تقرب (تكبير 12 وأكتر) للحتة اللي على الشاشة بس. */
-let slOn=lsGet('fishbook-shallow','1')==='1',slIdx=null,slLy=null,slLbl=null,slBusy=false;const slT={};
-const SL_STY={2:{c:'#B3261E',w:1.8},5:{c:'#E8730C',w:1.5},10:{c:'#0D5C99',w:1.3},20:{c:'#152238',w:1.1}};
-async function slStart(){
-  if(slIdx||slBusy||!bmOn())return;slBusy=true;
-  try{const I=await getJson('data/atlas-lines/index.json');I.has=new Set(I.tiles);slIdx=I}catch(e){slBusy=false;return}
-  slLy=L.layerGroup();slLbl=L.layerGroup();slSync()}
+  const v=P.T.d[(gy%I.tile)*P.T.w+(gx%I.tile)];return v&&v<AT_MAX*10?v/10:null}
+/* ---------- خطوط العمق الكتير (وضع التجربة) ----------
+   بتترسم على الموبايل نفسه لكل مربع من الخريطة: بناخد العمق كل 4 بكسل (من الأطلس لو أقل من 8 متر، وإلا من شبكة الأعماق العالمية)
+   ونوصّل النقط اللي ليها نفس العمق (marching squares). كل ما تقرب، الخطوط بتكتر: كل 2 متر في الضحل وكل 5 و10 و50 في العميق.
+   الخطوط التقيلة اللي عليها أرقام: 10 و20 و50 و100 و200 و500 و1000. */
+let slOn=lsGet('fishbook-shallow','1')==='1',ctLy=null;
+function ctLevels(z,lo,hi){
+  const st=z>=14?[[20,2],[50,5],[200,10],[1000,50],[3000,100]]:z>=13?[[50,5],[100,10],[500,50],[3000,100]]:[[20,10],[100,20],[500,100],[3000,250]];
+  const out=[];let d=z>=14?2:z>=13?5:10;
+  for(const [lim,s] of st){d=Math.ceil(d/s)*s;for(;d<=lim;d+=s)if(d>=lo&&d<=hi)out.push(d)}
+  return out}
+const ctMajor=d=>[10,20,50,100,200,500,1000,1500,2000].includes(d);
+/* عمق الأطلس بالمتر (بالاستكمال بين 4 مربعات لو كلهم ضحلين) أو null */
+function atDepthB(lat,lon){
+  if(!atIdx)return null;const I=atIdx,fy=(I.y1-lat)/I.cell-.5,fx=(lon-I.x0)/I.cell-.5,y=Math.floor(fy),x=Math.floor(fx);
+  const g=(yy,xx)=>{if(yy<0||xx<0||yy>=I.h||xx>=I.w)return null;const P=atT[Math.floor(yy/I.tile)+'_'+Math.floor(xx/I.tile)];if(!P||!P.T)return null;const v=P.T.d[(yy%I.tile)*P.T.w+(xx%I.tile)];return v&&v<AT_MAX*10?v/10:null};
+  const a=g(y,x),b=g(y,x+1),c=g(y+1,x),d=g(y+1,x+1);
+  if(a===null||b===null||c===null||d===null){const n=g(Math.round(fy),Math.round(fx));return n}
+  const u=fx-x,v=fy-y;return (a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v}
+/* شبكة الأعماق العالمية خشنة (حوالي نص كيلو)، فبناخد متوسط 9 نقط حوالين المكان عشان الخطوط تطلع منحنية مش مكسّرة،
+   وبناخد الأقل من المتوسط والقيمة نفسها عشان راس الشعب الضحلة متتمسحش وتبان أعمق من الحقيقة */
+function ctDepth(lat,lon){const a=atDepthB(lat,lon);if(a!==null)return a;const g=gridDepth(lat,lon);if(g===null||!dg)return g;
+  const h=dg.cell*.7;let t=0,n=0;for(const dy of [-h,0,h])for(const dx of [-h,0,h]){const v=gridDepth(lat+dy,lon+dx);if(v!==null){t+=v;n++}}return Math.min(g,t/n)}
+function ctStart(){
+  if(ctLy||!map)return;
+  const G=L.GridLayer.extend({createTile(c,done){
+    const sz=256,S=4,N=sz/S+1,t=document.createElement('canvas');t.width=t.height=sz;
+    const ox=c.x*256,oy=c.y*256,w=BM.tileLon(ox,c.z),e=BM.tileLon(ox+256,c.z),n=BM.tileLat(oy,c.z),so=BM.tileLat(oy+256,c.z);
+    Promise.all(atKeys(so,w,n,e).map(atLoad)).then(()=>{
+      const v=new Float32Array(N*N);let lo=1e9,hi=-1;
+      for(let j=0;j<N;j++){const la=BM.tileLat(oy+j*S,c.z);for(let i=0;i<N;i++){const d=ctDepth(la,BM.tileLon(ox+i*S,c.z));v[j*N+i]=d===null?NaN:d;if(d!==null){if(d<lo)lo=d;if(d>hi)hi=d}}}
+      if(hi<0){done(null,t);return}
+      const x=t.getContext('2d'),lv=ctLevels(c.z,lo,hi),labs=[];x.lineJoin='round';
+      for(const L0 of lv){const maj=ctMajor(L0);x.beginPath();let seg=null;
+        for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){
+          const a=v[j*N+i],b=v[j*N+i+1],cc=v[(j+1)*N+i+1],d=v[(j+1)*N+i];if(a!==a||b!==b||cc!==cc||d!==d)continue;
+          const k=(a>L0?8:0)|(b>L0?4:0)|(cc>L0?2:0)|(d>L0?1:0);if(k===0||k===15)continue;
+          const X=i*S,Y=j*S,f=(p,q)=>(L0-p)/(q-p);
+          const T=[X+f(a,b)*S,Y],R=[X+S,Y+f(b,cc)*S],B=[X+f(d,cc)*S,Y+S],Lf=[X,Y+f(a,d)*S];
+          const P={1:[Lf,B],2:[B,R],3:[Lf,R],4:[T,R],5:[Lf,T,B,R],6:[T,B],7:[Lf,T],8:[Lf,T],9:[T,B],10:[T,R,Lf,B],11:[T,R],12:[Lf,R],13:[B,R],14:[Lf,B]}[k];
+          for(let q=0;q<P.length;q+=2){x.moveTo(P[q][0],P[q][1]);x.lineTo(P[q+1][0],P[q+1][1]);if(maj&&!seg&&P[q][0]>30&&P[q][0]<226&&P[q][1]>20&&P[q][1]<236)seg=P[q]}}
+        const dark=L0<15&&mapBase!=='sat';x.strokeStyle=dark?'rgba(14,42,68,'+(maj?.7:.45)+')':'rgba(255,255,255,'+(maj?.9:.6)+')';x.lineWidth=maj?1.5:.8;x.stroke();
+        if(seg&&c.z>=12&&labs.length<3&&!labs.some(p=>Math.hypot(p[0]-seg[0],p[1]-seg[1])<60))labs.push([seg[0],seg[1],L0,dark])}
+      x.font='700 11px '+getComputedStyle(document.body).fontFamily;x.textAlign='center';x.textBaseline='middle';
+      for(const [lx,ly,d,dark] of labs){x.lineWidth=3;x.strokeStyle=dark?'rgba(255,255,255,.9)':'rgba(14,42,68,.75)';x.strokeText(d,lx,ly);x.fillStyle=dark?'#0E2A44':'#fff';x.fillText(d,lx,ly)}
+      done(null,t)}).catch(()=>done(null,t));
+    return t}});
+  ctLy=new G({minZoom:11,maxZoom:19,zIndex:8,keepBuffer:1});slSync()}
 function slSync(){
-  if(!map||!slIdx)return;const on=bmOn()&&slOn&&map.getZoom()>=12;
-  if(!on){map.removeLayer(slLy);map.removeLayer(slLbl);return}
-  if(!map.hasLayer(slLy))slLy.addTo(map);if(!map.hasLayer(slLbl))slLbl.addTo(map);
-  const b=map.getBounds(),I=slIdx,T=I.tile,cv=slLy.cv||(slLy.cv=L.canvas({padding:.3}));
-  const r0=Math.floor(Math.floor((I.y1-b.getNorth())/I.cell)/T),r1=Math.floor(Math.floor((I.y1-b.getSouth())/I.cell)/T),c0=Math.floor(Math.floor((b.getWest()-I.x0)/I.cell)/T),c1=Math.floor(Math.floor((b.getEast()-I.x0)/I.cell)/T);
-  const want=[];for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const k=r+'_'+c;if(I.has.has(k))want.push(k)}
-  want.forEach(k=>{if(slT[k])return;slT[k]={p:getJson('data/atlas-lines/'+k+'.json').then(j=>{
-    const lv={};for(const d in j.l){const s=SL_STY[d]||SL_STY[20];lv[d]=j.l[d].map(a=>unpack(a,j.q));
-      L.polyline(lv[d],{renderer:cv,interactive:false,color:s.c,weight:s.w,opacity:.9}).addTo(slLy)}
-    slT[k].lv=lv;slLabels()}).catch(()=>{delete slT[k]})}});
-  slLabels()}
-/* أرقام العمق على الخطوط: رقم واحد في نص كل خط طويل، لحد 16 رقم في الشاشة عشان متزحمش */
-function slLabels(){
-  if(!slLbl||!map)return;slLbl.clearLayers();if(!map.hasLayer(slLy)||map.getZoom()<13)return;
-  const b=map.getBounds();let n=0;
-  for(const k in slT){const lv=slT[k].lv;if(!lv)continue;
-    for(const d in lv)for(const ln of lv[d]){if(n>=16)return;if(ln.length<14)continue;const m=ln[ln.length>>1];if(!b.contains(m))continue;n++;
-      L.marker(m,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="sll" style="background:${(SL_STY[d]||SL_STY[20]).c}">${d}</span>`,iconSize:[0,0]})}).addTo(slLbl)}}}
+  ctBtn();if(!map)return;if(!ctLy){if(bmOn()&&BM)ctStart();return}
+  if(bmOn()&&slOn){if(!map.hasLayer(ctLy))ctLy.addTo(map)}else map.removeLayer(ctLy)}
+function ctBtn(){const b=$('#mbCt');if(b){b.setAttribute('aria-pressed',slOn);b.setAttribute('aria-label',slOn?'اخفي خطوط العمق':'اظهر خطوط العمق')}}
+const ctRedraw=()=>{if(ctLy&&map&&map.hasLayer(ctLy))ctLy.redraw()};
 /* ---------- شكل الخريطة المبسّط (وضع التجربة) ---------- */
+const IC={"list":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6h11M9 12h11M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1\"/><circle cx=\"4.5\" cy=\"12\" r=\"1\"/><circle cx=\"4.5\" cy=\"18\" r=\"1\"/></svg>","buoy":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6\"/></svg>","help":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6\"/><circle cx=\"12\" cy=\"17\" r=\".6\" fill=\"currentColor\"/></svg>","route":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"6\" cy=\"19\" r=\"2\"/><circle cx=\"18\" cy=\"5\" r=\"2\"/><path d=\"M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7\"/></svg>","home":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg>","send":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/></svg>"};
+/* مسطرة بالميل البحري: أقرب رقم مدوّر يطلع حوالي 90 بكسل */
+function mScale(){
+  const el=$('#mScale');if(!el||!map||!bmOn())return;const sz=map.getSize(),y=sz.y/2,p1=map.containerPointToLatLng([sz.x/2-45,y]),p2=map.containerPointToLatLng([sz.x/2+45,y]);
+  const nm=p1.distanceTo(p2)/1852,nice=[.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100].reduce((b,v)=>v<=nm?v:b,.01);
+  el.innerHTML=(nice<1?String(nice).replace(/^0/,'0'):nice)+' ميل<i style="width:'+Math.round(nice/nm*90)+'px"></i>'}
 let mfs=false,barMin=lsGet('fishbook-barmin','0')==='1',legOn=lsGet('fishbook-legend','0')==='1';
 function mapFs(on){
   mfs=on;const a=$('#app');if(a)a.classList.toggle('mfs',on);const b=$('#mbFs');if(b){b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'اخرج من ملء الشاشة':'الخريطة ملء الشاشة')}
@@ -4089,22 +4218,22 @@ function mapFs(on){
     if(!on&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}
   setTimeout(()=>{if(map)map.invalidateSize()},80);setTimeout(()=>{if(map)map.invalidateSize()},400)}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&mfs)mapFs(false)});
+const LTH={"plain":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><rect width=\"70\" height=\"70\" fill=\"#CFE6F2\"/><path d=\"M0 52q18-6 28 4t14 14H0z\" fill=\"#F1E3A8\"/><path d=\"M0 44q20-4 30 8t16 18\" fill=\"none\" stroke=\"#5FB07A\" stroke-width=\"5\"/><path d=\"M40 0q-6 20 8 34t22 10M55 0q-4 14 8 24\" fill=\"none\" stroke=\"#3C6E91\" stroke-width=\"1.4\"/></svg>","lines":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><rect width=\"70\" height=\"70\" fill=\"#1E5F8E\"/><path d=\"M0 54q16-4 24 6t10 10H0z\" fill=\"#E9D79A\"/><path d=\"M22 0q-8 24 8 40t20 30\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M28 0q-7 26 8 40t20 27\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M34 0q-6 28 8 40t20 24\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M40 0q-5 30 8 40t20 21\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M46 0q-4 32 8 40t20 18\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M52 0q-3 34 8 40t20 15\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M58 0q-2 36 8 40t20 12\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M64 0q-1 38 8 40t20 9\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/></svg>","none":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><rect width=\"70\" height=\"70\" fill=\"#F4F6F7\"/><path d=\"M0 50q14-2 22 8t12 12H0z\" fill=\"#C9CED2\"/><path d=\"M38 0q-6 22 10 34t22 8M54 0q-2 12 10 20\" fill=\"none\" stroke=\"#9AA3AA\" stroke-width=\"1.4\"/></svg>","sat":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><defs><linearGradient id=\"lgS\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8A9468\"/><stop offset=\".35\" stop-color=\"#D9CDA3\"/><stop offset=\".5\" stop-color=\"#7FCFC4\"/><stop offset=\".75\" stop-color=\"#2E8C9A\"/><stop offset=\"1\" stop-color=\"#0F4660\"/></linearGradient></defs><rect width=\"70\" height=\"70\" fill=\"url(#lgS)\"/><path d=\"M8 20q10-6 18 2t4 16q-10 4-16-4t-6-14z\" fill=\"#6B7A52\" opacity=\".8\"/></svg>","shade":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><defs><linearGradient id=\"lgD\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#E8D9A0\"/><stop offset=\".3\" stop-color=\"#8CC8B4\"/><stop offset=\".55\" stop-color=\"#2E7FBF\"/><stop offset=\"1\" stop-color=\"#123E72\"/></linearGradient></defs><rect width=\"70\" height=\"70\" fill=\"url(#lgD)\"/><path d=\"M0 46q14-6 24 4t10 20\" fill=\"none\" stroke=\"#E0553B\" stroke-width=\"4\"/><path d=\"M30 10q8 6 4 14t6 10\" fill=\"none\" stroke=\"#E0553B\" stroke-width=\"3\"/></svg>"};
+/* لوحة الطبقات: نوع الخريطة (عادية أو بخطوط العمق)، وبعدين اللي فوقها (ولا حاجة، قمر صناعي، ألوان العمق)، وبعدين مفاتيح الباقي */
 function openLayers(){
-  const row=(k,on,t,s)=>`<li><div class="t"><b>${t}</b>${s?'<span>'+s+'</span>':''}</div><button type="button" class="sw" data-act="lyt" data-k="${k}" aria-pressed="${on}" aria-label="${t}"></button></li>`;
-  $('#sheet').innerHTML=`<h2>طبقات الخريطة</h2>
-  <div class="seg" role="group" aria-label="نوع الخريطة"><button type="button" data-act="lybase" data-b="chart" aria-pressed="${mapBase==='chart'}">خريطة</button><button type="button" data-act="lybase" data-b="sat" aria-pressed="${mapBase==='sat'}">قمر صناعي</button></div>
-  <ul class="lyl">
-  ${row('sl',slOn,'خطوط العمق حوالين الشعاب','بتبان لما تقرب على الشعاب. كل لون عمق:')}
-  <li style="border:0;padding-top:0"><div class="slk">${[2,5,10,20].map(d=>`<span><i style="background:${SL_STY[d].c}"></i>${d} م</span>`).join('')}</div></li>
-  ${row('shade',shadeOn,'ألوان العمق','الأحمر والأصفر ضحل، والأزرق الغامق عميق.')}
-  ${row('leg',legOn,'جدول الألوان على الخريطة','يوريك كل لون عمقه كام.')}
-  ${row('det',detOn,'حدود الشعاب وخطوط الأعماق البعيدة','حدود الشعب، وخطوط 20 متر لحد 1000 متر، وأسامي الأماكن.')}
-  ${row('sea',mapSea,'العلامات الملاحية','الفنارات والشمندورات.')}
-  </ul>
-  <div class="rowbtns"><button class="btn ghost" data-act="mapleg">عن ألوان العمق</button><button class="btn" data-act="close">تمام</button></div>`;
+  const ov=mapBase==='sat'?'sat':shadeOn?'shade':'none';
+  const tile=(act,k,on,t)=>`<button type="button" data-act="${act}" data-k="${k}" aria-pressed="${on}">${LTH[k]}<span>${t}</span></button>`;
+  const row=(k,on,t,sub)=>`<div class="rw"><div class="t"><b>${t}</b>${sub?'<span>'+sub+'</span>':''}</div><button type="button" class="sw" data-act="lyt" data-k="${k}" aria-pressed="${on}" aria-label="${t}"></button></div>`;
+  $('#sheet').innerHTML=`<div class="lyd"><div class="lh"><h2>طبقات الخريطة</h2><button class="x" data-act="close" aria-label="قفل"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ls">نوع الخريطة</div>
+  <div class="tl" role="group" aria-label="نوع الخريطة">${tile('lych','plain',!slOn,'خريطة عادية')}${tile('lych','lines',slOn,'خريطة بخطوط العمق')}</div>
+  <div class="ls">فوق الخريطة</div>
+  <div class="tl" role="group" aria-label="فوق الخريطة">${tile('lyov','none',ov==='none','ولا حاجة')}${tile('lyov','sat',ov==='sat','قمر صناعي')}${tile('lyov','shade',ov==='shade','ألوان العمق')}</div>
+  <div class="rows">${row('det',detOn,'الشعاب والأسامي','حدود الشعب وأسامي الأماكن')}${row('sea',mapSea,'العلامات الملاحية','الفنارات والشمندورات')}${row('leg',legOn,'جدول الألوان','كل لون عمقه كام')}</div>
+  <button class="more" data-act="mapleg">عن ألوان العمق ومصادرها</button></div>`;
   $('#ovl').hidden=false}
 function layerToggle(k){
-  if(k==='sl'){slOn=!slOn;lsSet('fishbook-shallow',slOn?'1':'0');slStart();slSync()}
+  if(k==='sl'){slOn=!slOn;lsSet('fishbook-shallow',slOn?'1':'0');slSync();mapDetail()}
   else if(k==='shade'){shadeOn=!shadeOn;lsSet('fishbook-shade',shadeOn?'1':'0');mapDetail();bmSync()}
   else if(k==='leg'){legOn=!legOn;lsSet('fishbook-legend',legOn?'1':'0');bmSync()}
   else if(k==='det'){detOn=!detOn;mapDetail()}
@@ -4261,7 +4390,9 @@ function bmLegend(){
 function bmSync(){
   const on=bmOn(),sat=mapBase==='sat',show=on&&shadeOn;
   const wrap=$('#mapWrap');if(wrap){wrap.classList.toggle('bm',on);wrap.classList.toggle('l2',on);if(!on)wrap.classList.remove('tp')}
-  if(!on&&mfs)mapFs(false);if(on&&!slIdx)slStart();else slSync();
+  if(!on&&mfs)mapFs(false);slSync();
+  {const ap=$('#app'),m2=on&&!!wrap&&!wrap.hidden;if(ap&&ap.classList.contains('m2')!==m2){ap.classList.toggle('m2',m2);if(map)setTimeout(()=>map.invalidateSize(),50)}}
+  if(on&&map){const at=map.getContainer().querySelector('.leaflet-control-attribution');if(at&&!at.dataset.t){at.dataset.t=1;at.addEventListener('click',e=>{if(e.target.tagName!=='A')at.classList.toggle('open')})}if(!map._msc){map._msc=1;map.on('zoomend moveend',mScale)}mScale()}
   const b=$('#mbShade');if(b){b.hidden=!on;b.setAttribute('aria-pressed',show)}
   ['#mLeg'].forEach(s=>{const e=$(s);if(e)e.hidden=!(show&&legOn)});['#mxW','#mxI'].forEach(s=>{const e=$(s);if(e)e.hidden=!on});if(!on){const e=$('#mTop');if(e)e.hidden=true}
   if(!map)return;
@@ -4460,7 +4591,7 @@ function render(){slackLoad();
   if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1')setTimeout(()=>{if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1'&&$('#ovl').hidden)startTour()},900);
   {const pk=labs()?testPlan:'free';if(document.documentElement.dataset.plan!==pk)document.documentElement.dataset.plan=pk;const hp=$('#hPlan');if(hp)hp.hidden=pk!=='max'}
   $('#hAcct').innerHTML=acctChip();const nc=$('#navCom');if(nc)nc.textContent=COM();enSync();
-  const isMap=view==='map';$('#main').hidden=isMap;$('#mapWrap').hidden=!isMap;if(!isMap&&mfs)mapFs(false);
+  const isMap=view==='map';$('#main').hidden=isMap;$('#mapWrap').hidden=!isMap;if(!isMap&&mfs)mapFs(false);if(!isMap)$('#app').classList.remove('m2');
   if(isMap){$('#main').innerHTML='';document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});showMap();return}
   if(['plans','safety','biz','prices','boatdata'].includes(view)&&!labs())view='home';
   $('#main').innerHTML=labsBar()+(view==='home'?home():view==='plans'?plansView():view==='prices'?pricesView():view==='safety'?safetyView():view==='boatdata'?boatDataView():view==='biz'?(can('biz')?bizView():lockCard('biz','إدارة المركب','الطاقم ومصاريف كل رحلة وحصص البحرية وتقرير المكسب.')):view==='trips'?tripsView():view==='ask'?(can('ask')?askView():lockCard('ask','اسأل فيش بوك','اسأل عن أحسن أيام الصيد وخطط لشهر قدام.')):view==='log'?logView():view==='community'?communityView():manageView());
@@ -4584,7 +4715,10 @@ document.addEventListener('click',e=>{
   else if(act==='maplay'){if(bmOn())openLayers()}
   else if(act==='lyt')layerToggle(a.dataset.k);
   else if(act==='lybase'){setMapBase(a.dataset.b);openLayers()}
+  else if(act==='lych'){const on=a.dataset.k==='lines';if(slOn!==on){slOn=on;lsSet('fishbook-shallow',on?'1':'0');slSync();mapDetail()}openLayers()}
+  else if(act==='lyov'){const k=a.dataset.k,sh=k==='shade';if(shadeOn!==sh){shadeOn=sh;lsSet('fishbook-shade',sh?'1':'0')}setMapBase(k==='sat'?'sat':'chart');mapDetail();bmSync();openLayers()}
   else if(act==='mapfs')mapFs(!mfs);
+  else if(act==='ctog'){slOn=!slOn;lsSet('fishbook-shallow',slOn?'1':'0');slSync();mapDetail()}
   else if(act==='maphelp')openMapHelp();
   else if(act==='mbmin'||act==='mbmax'){barMin=act==='mbmin';lsSet('fishbook-barmin',barMin?'1':'0');mapBar()}
   else if(act==='mxinfo'){if(bmOn()){const c=map.getCenter();mapSel={t:'pin',lat:c.lat,lon:c.lng,title:'نص الخريطة'};mapPin(mapSel);mapBar();fetchDepth(mapSel)}}
