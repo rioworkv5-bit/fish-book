@@ -964,7 +964,16 @@ const LAB_AREAS=[
   {id:'hamata',name:'حماطة',lat:24.28,lon:35.46},
   {id:'berenice',name:'برنيس',lat:23.90,lon:35.56},
   {id:'shalatin',name:'شلاتين',lat:23.13,lon:35.68},
-  {id:'aburamad',name:'أبو رماد',lat:22.38,lon:36.45}];
+  {id:'aburamad',name:'أبو رماد',lat:22.38,lon:36.45},
+  /* سينا: الشط الشرقي لخليج السويس من فوق لتحت، وبعدين خليج العقبة */
+  {id:'sedr',name:'راس سدر',lat:29.58,lon:32.65,wm:'ecmwf_wam025'},
+  {id:'aburudeis',name:'أبو رديس',lat:28.87,lon:33.13},
+  {id:'tor',name:'الطور',lat:28.21,lon:33.55},
+  {id:'rasmohamed',name:'راس محمد',lat:27.70,lon:34.27},
+  {id:'sharm',name:'شرم الشيخ',lat:27.85,lon:34.36},
+  {id:'dahab',name:'دهب',lat:28.49,lon:34.55},
+  {id:'nuweiba',name:'نويبع',lat:28.97,lon:34.71,wm:'ecmwf_wam025'},
+  {id:'taba',name:'طابا',lat:29.44,lon:34.91}];
 /* بنفتكر على الجهاز إنها ظاهرة، عشان المنطقة المحفوظة ترجع من أول فتحة قبل ما الحساب يتحمّل */
 function labAreas(on){if(on===AREAS.includes(LAB_AREAS[0]))return;
   if(on)AREAS.push(...LAB_AREAS);else AREAS.splice(AREAS.indexOf(LAB_AREAS[0]),LAB_AREAS.length);
@@ -1043,7 +1052,7 @@ function tideEvents(a,b){const sh=seaSh();
    6) زرار «التيار وقف دلوقتي»: الفرق بين وقت الملاحظة وأقرب توقيفة محسوبة (قبل التعليم) بيتسجل. التعليم = الوسيط بعد شيل الشاذ
       (أبعد من 3 أضعاف الانحراف عن الوسيط)، ومتقرّب للصفر كأن فيه SLACK_PRIOR ملاحظات صفر. */
 const SEA_SHIFT=30*60e3,seaSh=()=>labs()?SEA_SHIFT:0;
-const SLACK_GRP={suez:'A',sokhna:'A',zaafarana:'A',shukeir:'C',quweih:'D',wadigemal:'D',portghalib:'D',hamata:'D',berenice:'D',shalatin:'D',aburamad:'D',rasgharib:'B',gubal:'C',gemsa:'C',tawila:'C',shadwan:'C',gouna:'C',hurghada:'D',giftun:'D',safaga:'D',quseir:'D',marsaalam:'D'};
+const SLACK_GRP={sedr:'A',aburudeis:'A',tor:'C',rasmohamed:'D',sharm:'D',dahab:'D',nuweiba:'D',taba:'D',suez:'A',sokhna:'A',zaafarana:'A',shukeir:'C',quweih:'D',wadigemal:'D',portghalib:'D',hamata:'D',berenice:'D',shalatin:'D',aburamad:'D',rasgharib:'B',gubal:'C',gemsa:'C',tawila:'C',shadwan:'C',gouna:'C',hurghada:'D',giftun:'D',safaga:'D',quseir:'D',marsaalam:'D'};
 const SLACK_WIN={A:30,B:60,C:30,D:60},SLACK_REF={lat:29.11,lon:32.72},SLACK_PRIOR=4,SLACK_SURE=5,SLACK_V=1;
 let refEv=[],refFrom=0,refTo=0,refArea='';const slackTried={},slackSrv={};
 let slackObs=[];try{const x=JSON.parse(localStorage.getItem('fishbook-slackobs')||'[]');if(Array.isArray(x))slackObs=x.filter(o=>o&&typeof o.off==='number').slice(-300)}catch(e){}
