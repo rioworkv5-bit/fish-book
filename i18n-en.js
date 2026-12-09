@@ -1175,6 +1175,7 @@ window.I18N_EN={
 "كلمة السر الجديدة":"New password",
 "كلمة السر ضعيفة":"Password is too weak",
 "كلمة سر جديدة":"New password",
+"تغيير كلمة السر":"Change password",
 "كمّل البيانات والصور":"Complete details and photos",
 "كمّلها عشان الصيادين يشوفوا مركبك":"Complete them so anglers can see your boat",
 "كويس":"Good",

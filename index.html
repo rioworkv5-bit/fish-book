@@ -1897,14 +1897,18 @@ async function startRecovery(){
     saveSes({access_token:r.access_token,refresh_token:r.refresh_token,expires_in:r.expires_in,user:await res.json()});
     await loadSrv();
     if(r.oauth){if(me&&me.created_at&&Date.now()-new Date(me.created_at).getTime()<180e3)firstRoleSheet();return}
-    $('#sheet').innerHTML=`<h2>كلمة سر جديدة</h2><span class="muted" dir="ltr" style="text-align:right">${esc(ses.user.email)}</span>
+    newPwSheet(false);
+  }catch(e){await loadSrv();if(r.oauth)oauthBad();else recovBad()}
+}
+/* نافذة كلمة سر جديدة: من لينك "نسيت كلمة السر"، أو من زرار "تغيير كلمة السر" في الحساب (cancel) */
+function newPwSheet(cancel){
+  $('#sheet').innerHTML=`<h2>كلمة سر جديدة</h2><span class="muted" dir="ltr" style="text-align:right">${esc(ses.user.email)}</span>
     <form id="newPwForm" novalidate>
       <label for="nPw">كلمة السر الجديدة (6 حروف أو أرقام على الأقل)<input id="nPw" type="password" maxlength="72" autocomplete="new-password" dir="ltr"></label>
       <label for="nPw2">اكتبها تاني<input id="nPw2" type="password" maxlength="72" autocomplete="new-password" dir="ltr"></label>
       <div class="err" id="nErr" role="alert"></div>
-      <div class="rowbtns"><button class="btn" type="submit">احفظ كلمة السر</button></div></form>`;
-    $('#ovl').hidden=false;
-  }catch(e){await loadSrv();if(r.oauth)oauthBad();else recovBad()}
+      <div class="rowbtns"><button class="btn" type="submit">احفظ كلمة السر</button>${cancel?'<button class="btn ghost" type="button" data-act="close">إلغاء</button>':''}</div></form>`;
+  $('#ovl').hidden=false;
 }
 /* الإشعارات (Web Push): الاشتراك بيتحفظ في push_subs، والإرسال من دالة push على السيرفر */
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&/^https?:$/.test(location.protocol);
@@ -4619,6 +4623,7 @@ function openAcct(){
     ${partnerTab()?'<button class="q" data-act="acctgo" data-v="partner">مهام الشريك المؤسس</button>':''}
     ${labs()||WEL_LIVE?'<button class="q" data-act="welcome">رسالة الترحيب: إزاي تستفيد من التطبيق</button>':''}${labs()?'<button class="q" data-act="tourgo">اعرض جولة التطبيق تاني</button>':''}
     <button class="q" data-act="myav">صورة الحساب</button>
+    ${labs()?'<button class="q" data-act="chpw">تغيير كلمة السر</button>':''}
     <button class="q" data-act="roleopen">نوع الحساب: ${ROLE_NAME[me&&me.role]||'صياد'} (تغيير)</button>
     ${isAdmin()?'<button class="q" data-act="acctgo" data-v="adm">لوحة المالك: المشتركين وأرقام التطبيق</button>':''}
     ${isAdmin()?`<button class="q" data-act="labs"><strong>وضع التجربة: ${labsFlag?'شغال':'مقفول'}</strong><br><span class="muted">${labsFlag?'بتشوف الحاجات الجديدة قبل ما تنزل للناس. دوس عشان تشوف التطبيق زي باقي الناس.':'بتشوف التطبيق زي باقي الناس. دوس عشان تشوف الحاجات الجديدة.'} محدش غيرك بيشوف الزرار ده.</span></button>`:''}
@@ -4735,6 +4740,7 @@ document.addEventListener('click',e=>{
   else if(act==='welsay')welPlay();
   else if(act==='welstop')welStop();
   else if(act==='lang'){if(labs()){lang=lang==='en'?'ar':'en';lsSet('fishbook-lang',lang);closeSheet();render()}}
+  else if(act==='chpw'){if(uid())newPwSheet(true)}
   else if(act==='labs'){if(isAdmin()){labsFlag=!labsFlag;lsSet('fishbook-labs',labsFlag?'1':'0');openAcct();render()}}
   else if(act==='plans'){closeSheet();if(labs())go('plans')}
   else if(act==='labgo'){if(labs())go(a.dataset.v)}
