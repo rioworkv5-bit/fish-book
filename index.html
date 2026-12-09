@@ -951,12 +951,37 @@ const AREAS=[
   {id:'safaga',name:'سفاجا',lat:26.75,lon:34.02},
   {id:'quseir',name:'القصير',lat:26.10,lon:34.33},
   {id:'marsaalam',name:'مرسى علم',lat:25.07,lon:34.95}];
+/* باقي ساحل البحر الأحمر من السويس لأبو رماد: لسه في وضع التجربة (للإدارة بس).
+   wm: نموذج الموج المعتاد مفيهوش بيانات في أول الخليج، فالموج هناك من نموذج ECMWF.
+   وقت الإطلاق: ننقلهم جوه AREAS، ونشيل labAreas و syncAreas، ونضيفهم في دالة الإشعارات وأسئلة ياسر وأصوات التقرير. */
+const LAB_AREAS=[
+  {id:'suez',name:'السويس',lat:29.88,lon:32.55,wm:'ecmwf_wam025'},
+  {id:'sokhna',name:'العين السخنة',lat:29.58,lon:32.45,wm:'ecmwf_wam025'},
+  {id:'shukeir',name:'راس شقير',lat:28.12,lon:33.32},
+  {id:'quweih',name:'القويح',lat:26.36,lon:34.20},
+  {id:'portghalib',name:'بورت غالب',lat:25.53,lon:34.66},
+  {id:'wadigemal',name:'وادي الجمال',lat:24.66,lon:35.14},
+  {id:'hamata',name:'حماطة',lat:24.28,lon:35.46},
+  {id:'berenice',name:'برنيس',lat:23.90,lon:35.56},
+  {id:'shalatin',name:'شلاتين',lat:23.13,lon:35.68},
+  {id:'aburamad',name:'أبو رماد',lat:22.38,lon:36.45}];
+/* بنفتكر على الجهاز إنها ظاهرة، عشان المنطقة المحفوظة ترجع من أول فتحة قبل ما الحساب يتحمّل */
+function labAreas(on){if(on===AREAS.includes(LAB_AREAS[0]))return;
+  if(on)AREAS.push(...LAB_AREAS);else AREAS.splice(AREAS.indexOf(LAB_AREAS[0]),LAB_AREAS.length);
+  try{localStorage.setItem('fishbook-labareas',on?'1':'0')}catch(e){}}
+try{if(localStorage.getItem('fishbook-labareas')==='1')labAreas(true)}catch(e){}
+function syncAreas(){if(ses&&!me)return; /* الحساب لسه بيتحمّل */
+  labAreas(labs());if(!AREAS.includes(area))setArea('hurghada')}
 let area=AREAS[0];try{const s=localStorage.getItem('fishbook-area'),f=AREAS.find(a=>a.id===s);if(f)area=f}catch(e){}
 /* الجو متوسط 3 نماذج عالمية من Open-Meteo في طلب واحد: الأمريكي GFS (اللي Windfinder ماشي عليه)، الأوروبي ECMWF، الألماني ICON (بيغطي أسبوع بس) */
 const WX_MODELS=['gfs_seamless','ecmwf_ifs025','icon_seamless'];
 let wxN=1; /* عدد النماذج اللي رجعت فعلًا في آخر تحميل */
 const wxUrl=a=>'https://api.open-meteo.com/v1/forecast?latitude='+a.lat+'&longitude='+a.lon+'&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,pressure_msl&wind_speed_unit=kn&timezone=Africa%2FCairo&past_days=31&forecast_days=16&models='+WX_MODELS.join(',');
 const seaUrl=a=>'https://marine-api.open-meteo.com/v1/marine?latitude='+a.lat+'&longitude='+(a.slon||a.lon)+'&hourly=wave_height,sea_level_height_msl&timezone=Africa%2FCairo&past_days=1&forecast_days=16';
+async function seaGet(a){const j=await fetch(seaUrl(a)).then(r=>r.ok?r.json():null);
+  if(j&&j.hourly&&a.wm){const w=await fetch(seaUrl(a).replace('wave_height,sea_level_height_msl','wave_height')+'&models='+a.wm).then(r=>r.ok?r.json():null).catch(()=>null);
+    if(w&&w.hourly)j.hourly.wave_height=w.hourly.wave_height}
+  return j}
 let realWx={},sea=[],tideEv=[],seaFrom=0,seaTo=0,seaMin=0,seaMax=0,live='loading',liveAt=0;
 function applyLive(wj,mj){
   const days={},put=(j,map)=>{const h=j.hourly;h.time.forEach((s,i)=>{const o=days[s.slice(0,10)]=days[s.slice(0,10)]||{},hr=Number(s.slice(11,13));
@@ -1018,7 +1043,7 @@ function tideEvents(a,b){const sh=seaSh();
    6) زرار «التيار وقف دلوقتي»: الفرق بين وقت الملاحظة وأقرب توقيفة محسوبة (قبل التعليم) بيتسجل. التعليم = الوسيط بعد شيل الشاذ
       (أبعد من 3 أضعاف الانحراف عن الوسيط)، ومتقرّب للصفر كأن فيه SLACK_PRIOR ملاحظات صفر. */
 const SEA_SHIFT=30*60e3,seaSh=()=>labs()?SEA_SHIFT:0;
-const SLACK_GRP={zafarana:'A',rasgharib:'B',gubal:'C',gemsa:'C',tawila:'C',shadwan:'C',gouna:'C',hurghada:'D',giftun:'D',safaga:'D',quseir:'D',marsaalam:'D'};
+const SLACK_GRP={suez:'A',sokhna:'A',zaafarana:'A',shukeir:'C',quweih:'D',wadigemal:'D',portghalib:'D',hamata:'D',berenice:'D',shalatin:'D',aburamad:'D',rasgharib:'B',gubal:'C',gemsa:'C',tawila:'C',shadwan:'C',gouna:'C',hurghada:'D',giftun:'D',safaga:'D',quseir:'D',marsaalam:'D'};
 const SLACK_WIN={A:30,B:60,C:30,D:60},SLACK_REF={lat:29.11,lon:32.72},SLACK_PRIOR=4,SLACK_SURE=5,SLACK_V=1;
 let refEv=[],refFrom=0,refTo=0,refArea='';const slackTried={},slackSrv={};
 let slackObs=[];try{const x=JSON.parse(localStorage.getItem('fishbook-slackobs')||'[]');if(Array.isArray(x))slackObs=x.filter(o=>o&&typeof o.off==='number').slice(-300)}catch(e){}
@@ -1080,7 +1105,7 @@ const busyUI=()=>!$('#ovl').hidden||/^(INPUT|TEXTAREA|SELECT)$/.test((document.a
 /* quiet: تحديث تلقائي في الخلفية، من غير ما يغيّر حاجة لو فشل أو المستخدم مشغول */
 async function loadLive(quiet){
   const a=area;
-  try{const [wj,mj]=await Promise.all([fetch(wxUrl(a)).then(r=>{if(!r.ok)throw new Error('wx');return r.json()}),fetch(seaUrl(a)).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  try{const [wj,mj]=await Promise.all([fetch(wxUrl(a)).then(r=>{if(!r.ok)throw new Error('wx');return r.json()}),seaGet(a).catch(()=>null)]);
     if(!wj||!wj.hourly||!wj.hourly.time)throw new Error('wx');
     if(a!==area)return; /* المستخدم غيّر المنطقة والتحميل شغال */
     applyLive(wj,mj);live='ok';liveAt=Date.now();
@@ -4597,7 +4622,7 @@ function openAcct(){
 }
 /* اسم قسم المجتمع الجديد "البفة": ظاهر في وضع التجربة بس لحد ما يتنزّل للناس */
 const COM=()=>labs()?'البفة':'المجتمع';
-function render(){slackLoad();
+function render(){syncAreas();slackLoad();
   if(tourOn){if(view!=='home')tourEnd();else setTimeout(tourPos,0)}
   if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1')setTimeout(()=>{if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1'&&$('#ovl').hidden)startTour()},900);
   {const pk=labs()?testPlan:'free';if(document.documentElement.dataset.plan!==pk)document.documentElement.dataset.plan=pk;const hp=$('#hPlan');if(hp)hp.hidden=pk!=='max'}
