@@ -754,6 +754,7 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
     <button class="mbtn" id="mbShade" data-act="mapshade" aria-pressed="true" aria-label="ألوان العمق" title="ألوان العمق" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M4 9h16M4 15h16"/></svg></button>
     <button class="mbtn" id="mbLoc" data-act="maploc" aria-pressed="false" aria-label="تابع موقعي على الخريطة" title="تابع موقعي"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button class="mbtn" id="mbTrk" data-act="trackgo" aria-pressed="false" aria-label="شغّل أو وقّف التتبع" title="التتبع" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h7a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h7"/></svg></button>
+    <button class="mbtn" id="mbSonar" data-act="sonargo" aria-label="ربط السونار بالتطبيق" title="ربط السونار"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-5 3 10 3-14 3 12 2-3h4"/></svg></button>
     <button class="mbtn" id="mbSight" data-act="sightgo" aria-label="سجّل سمكة شفتها" title="سجّل سمكة"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
   </div>
   <div class="mx" aria-hidden="true"><i></i><span id="mapXd"></span><b id="mapXf"></b></div>
@@ -2090,6 +2091,25 @@ const EXPLAIN={
   ask:{t:'اسأل',p:['هنا أسئلة جاهزة عن أحسن الأيام والحمل والفساد والرحلات، والإجابة بتطلع على طول.','وتحت تقدر تكتب سؤالك لياسر عن الطعم والعدة ومواسم السمك.','وزرار «أسعار السمك النهارده» بيوريك أسعار جملة سمك البحر في سوق العبور.']},
   log:{t:'سجل صيدي',p:['هنا بتسجّل صيدك: صورة السمكة ونوعها ووزنها واليوم والساعة.','التطبيق بيحفظ مع كل صيدة الرياح والحمل والفساد في يومها.','لما تسجّل 3 صيدات أو أكتر بيطلعلك تحليل: بتصطاد أحسن في أنهي أيام وأنهي ظروف.']}};
 const explainBtn=s=>labs()&&EXPLAIN[s]?`<button type="button" class="xpl" data-act="explain" data-s="${s}">${SPK_ICON()}ياسر يشرح الشاشة دي</button>`:'';
+/* ربط السونار: بيشرح خطوات ربط كل ماركة بتطبيقها هي، ويوضح إن تطبيقنا لسه ما بيقراش من السونار */
+const SONAR_KEYS=['g','l','h','r','f','d'];
+const SONAR={
+  g:{n:'Garmin',s:'ECHOMAP وGPSMAP (اللي فيها Wi-Fi)',st:['من شاشة السونار افتح الإعدادات (رمز الترس).','دوّر على Wi-Fi أو ActiveCaptain وفعّله. لو مالقيتهوش، يبقى موديلك من غير Wi-Fi.','قبل أي حاجة: ما تعملش «فورمات» لكارت الميموري، لأن ده بيمسح النقط المحفوظة.','على الموبايل نزّل تطبيق ActiveCaptain من متجر التطبيقات.','من إعدادات الواي فاي في الموبايل اختار الشبكة اللي اسمها بيبدأ بـ Garmin، واكتب كلمة السر اللي على شاشة الجهاز.','افتح تطبيق ActiveCaptain، وقرّب الموبايل من الجهاز (حوالي 30 متر). التطبيق بيحدّث الخرايط والبرنامج.'],no:'تطبيقنا ما بيقراش الأعماق ولا الأسماك من جهاز Garmin. اللي تقدر تعمله: تحط نقطة على الخريطة عند الصيدة، وتكتب العمق بإيدك.'},
+  l:{n:'Lowrance / Simrad / B&G',s:'أجهزة Navico (Lowrance وSimrad وB&G)',st:['من شاشة الجهاز افتح الإعدادات (Settings).','دوّر على Wi-Fi أو Network وفعّله. اكتب اسم الشبكة وكلمة السر اللي بتظهر.','على الموبايل من إعدادات الواي فاي اتصل بالشبكة دي.','نزّل تطبيق Simrad أو Lowrance (حسب ماركة جهازك) وافتحه، واختار جهازك من القايمة.','لو عايز العمق يظهر في تطبيق Navionics، محتاج وحدة إضافية اسمها GoFree WIFI-1 يركّبها فني.'],no:'تطبيقنا ما بيقراش الشاشة ولا العمق من Simrad أو Lowrance. تطبيق الماركة هو اللي بيشوف البيانات.'},
+  h:{n:'Humminbird',s:'موديلات 700 و800 و900 و1100',st:['من شاشة الجهاز افتح القايمة (Menu)، وبعدين Advanced Setup (إعدادات متقدمة).','دوّر على NMEA Output وخليه ON (شغال). الخيار ده في الموديلات دي بس.','الإشارة دي بتطلع على سلك، مش Wi-Fi. عشان توصلها بالموبايل محتاج جهاز وسيط اسمه WLN10 أو WLN30 يركّبه فني.','بعد ما الفني يركّب الوسيط، وصّل الموبايل بالشبكة اللي بيعملها.','التطبيق اللي يعرض البيانات دي لازم يقرأ NMEA، وتطبيقنا لسه ما بيقراهاش.'],no:'ممكن تشوف العمق في تطبيق خارجي يقرأ NMEA، بس تطبيقنا لسه ما بيقراه.'},
+  r:{n:'Raymarine',s:'موديلات Dragonfly أو Wi-Fish',st:['من شاشة الجهاز افتح الإعدادات وفعّل الـ Wi-Fi.','على الموبايل اتصل بشبكة الجهاز من إعدادات الواي فاي، واكتب كلمة السر اللي على الشاشة.','نزّل تطبيق Navionics Boating. ده تطبيق منفصل عن تطبيقنا.','افتح Navionics Boating واختار الجهاز واتصل بيه. العمق والسونار هتشوفهم هناك.','لو جهازك Axiom أو Element ومحتاج توصله بالموبايل بشبكة NMEA، ده شغل فني.'],no:'تطبيقنا ما بيقراش من Raymarine. تقدر تكتب العمق بإيدك على نقطة في الخريطة.'},
+  f:{n:'Furuno',s:'أجهزة Furuno',st:['افتح دليل الجهاز (الكتاب اللي جه معاه) أو موقع Furuno.','دوّر على كلمة NMEA أو Wi-Fi.','لو لقيت NMEA 0183 أو NMEA 2000، اعرض الصفحة دي على الفني أو على المحل اللي باعه.','لو مالقتش حاجة من دول، الجهاز ده ممكن ما يتوصلش بالموبايل خالص. ما تقلقش، تقدر تسجل النقط بإيدك.'],no:'معلوماتي عن Furuno مش متأكدة. اتأكد من المحل قبل ما تشتري أي وسيط.'},
+  d:{n:'Deeper',s:'Deeper (Pro أو Pro+)',st:['نزّل تطبيق FishDeeper من المتجر، واعمل حساب مجاني (لازم).','شغّل جهاز Deeper، وعلى الموبايل افتح الواي فاي.','اختار شبكة Deeper اللي ظهرت، واكتب كلمة السر لو طلبتها (اقرأها من دليل الجهاز).','افتح تطبيق FishDeeper وهيتوصل بالجهاز.','جهاز واحد بس بيتوصل في نفس الوقت. لو موبايل تاني متوصل، افصله الأول.','لو موبايلك iPhone والاتصال بيقطع، اطفي Wi-Fi Assist من إعدادات الموبايل.'],no:'Deeper بيشتغل بـ Wi-Fi مش بلوتوث. تطبيقنا ما بيقراش منه. الأعماق بتظهر في تطبيق FishDeeper.'}
+};
+function sonarSheet(k){
+  const top='<p class="muted">التطبيق بتاعنا لسه ما بيقراش من السونار مباشرة. الخطوات دي بتوصّل السونار بتطبيقه هو، وتقدر تسجّل أي نقطة وعمقها بإيدك من الخريطة.</p>';
+  if(!SONAR[k]){
+    $('#sheet').innerHTML=`<h2>ربط السونار</h2><p class="hlp">أنهي سونار عندك؟</p>${top}<div class="rowbtns" style="flex-wrap:wrap">${SONAR_KEYS.map(x=>`<button class="btn ghost" type="button" data-act="sonarb" data-b="${x}">${SONAR[x].n}</button>`).join('')}</div><div class="rowbtns"><button class="btn ghost" type="button" data-act="close">تمام</button></div>`;
+  }else{
+    const S=SONAR[k];
+    $('#sheet').innerHTML=`<h2>ربط ${S.n}</h2><p class="hlp"><b>${S.s}</b></p>${top}<ol class="xpll">${S.st.map(l=>`<li>${l}</li>`).join('')}</ol><p class="hlp"><b>حدود تطبيقنا:</b> ${S.no}</p><div class="rowbtns"><button class="btn ghost" type="button" data-act="sonargo">غيّر السونار</button><button class="btn ghost" type="button" data-act="close">تمام</button></div>`;
+  }
+  $('#ovl').hidden=false}
 function explainSheet(s){const x=EXPLAIN[s];if(!x)return;
   $('#sheet').innerHTML=`<h2>ياسر يشرح: ${x.t}</h2><ol class="xpll">${x.p.map(l=>`<li>${l}</li>`).join('')}</ol>
   <div class="rowbtns">${sayBtn('explain-'+s,'اسمع من ياسر')}${s==='home'?'<button class="btn ghost" type="button" data-act="tourgo">اعرض الجولة</button>':''}<button class="btn ghost" type="button" data-act="close">تمام</button></div>`;$('#ovl').hidden=false}
@@ -4941,6 +4961,8 @@ document.addEventListener('click',e=>{
   else if(act==='arclose'){ar=null;arDraw();mapSel=null;mapPin(null);mapBar()}
   else if(act==='marksave'){if(!can('marks'))lockSheet('marks','احفظ طرحاتك','سجّل أماكن الصيد بتاعتك على الخريطة وارجعلها تاني.');else if(!can('marksMany')&&marks.length>=PRO_MARKS)lockSheet('marksMany','طرحات من غير حد','البرو بيحفظ لحد '+PRO_MARKS+' طرحة.');else openMarkSave()}
   else if(act==='markdel'){marks=marks.filter(m=>m.id!==Number(a.dataset.id));saveMarks();mapSel=null;drawMarks();mapBar()}
+  else if(act==='sonargo'){sonarSheet(null)}
+  else if(act==='sonarb'){sonarSheet(a.dataset.b)}
   else if(act==='sightgo'){sightOpen()}
   else if(act==='sightsave'){sightSave(a)}
   else if(act==='areago'){const id=a.dataset.id;mapSel=null;if(AREAS.find(x=>x.id===id)===area)go('home');else{view='home';try{location.hash='home'}catch(e){}setArea(id)}drawMarks()}
