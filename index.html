@@ -4189,7 +4189,9 @@ function crossFish(d){
   /* قاع معروف بس المية أضحل من مدى كل سمكه (زي سطح الشعب): بنقول كده بدل ما نكتب سمك مش هيبقى هنا */
   const t=(hab?window.FISH_HABS[hab]+' · ':'')+(a.length?'متوقع: '+a.map(f=>(now.has(f.name)?'★ ':'')+f.name).join('، ')+(seen?' · من تسجيلات قريبة':''):hab?'ضحل، السمك على الحرف القريب':'');
   /* الأسماك اللي اتسجّلت قريب من مركز الخريطة (حوالي 1 كم): تسجيلاتك + التسجيلات المعتمدة */
-  const hereNames=[...new Set([...(sights||[]),...(pubSights||[])].filter(s=>Math.abs(s.lat-c.lat)<0.01&&Math.abs(s.lon-c.lng)<0.01).map(s=>s.fish))];
+  /* لو موقعك شغّال بنستخدمه، لو لأ بنستخدم مركز الخريطة */
+  const rp=mePos?{lat:mePos.lat,lng:mePos.lon}:c;
+  const hereNames=[...new Set([...(sights||[]),...(pubSights||[])].filter(s=>Math.abs(s.lat-rp.lat)<0.01&&Math.abs(s.lon-rp.lng)<0.01).map(s=>s.fish))];
   const tt=t+(hereNames.length?' · مسجّل هنا: '+hereNames.join('، '):'');
   crossFishMemo={k,t:tt};return tt}
 function crossSet(t,d){const el=$('#mapXd');if(el)el.textContent=t;const f=$('#mapXf');if(f)f.textContent=typeof d==='number'?crossFish(d):''}
