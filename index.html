@@ -381,6 +381,8 @@ main[hidden]{display:none}
 .medot i{display:none;position:absolute;left:50%;top:-15px;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom:11px solid #1E88E5;filter:drop-shadow(0 0 1px #fff)}
 .medot.h i{display:block}
 #mbTrk{position:absolute;bottom:0;right:54px}
+.sgt{display:inline-block;white-space:nowrap;font-size:11px;background:#0B2A3F;color:#fff;border-radius:8px;padding:1px 6px;transform:translate(-50%,-50%);opacity:.92}
+.sightgrid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .trkl{list-style:none;margin:6px 0 10px;padding:0}.trkl li{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.trkl li>div:first-child{display:flex;flex-direction:column}
 .medot{display:block;width:18px;height:18px;border-radius:50%;background:#1E88E5;border:3px solid #fff;box-shadow:0 0 0 6px rgba(30,136,229,.25)}
 .leaflet-container .leaflet-control-attribution{font-size:10px}
@@ -752,6 +754,8 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
     <button class="mbtn" id="mbShade" data-act="mapshade" aria-pressed="true" aria-label="ألوان العمق" title="ألوان العمق" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M4 9h16M4 15h16"/></svg></button>
     <button class="mbtn" id="mbLoc" data-act="maploc" aria-pressed="false" aria-label="تابع موقعي على الخريطة" title="تابع موقعي"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button class="mbtn" id="mbTrk" data-act="trackgo" aria-pressed="false" aria-label="شغّل أو وقّف التتبع" title="التتبع" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h7a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h7"/></svg></button>
+    <button class="mbtn" id="mbSight" data-act="sightgo" aria-label="سجّل سمكة شفتها" title="سجّل سمكة" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
+    <button class="mbtn" id="mbSightV" data-act="sightview" aria-pressed="false" aria-label="اعرض السمك اللي سجّلته على الخريطة" title="سجّلاتي" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
   <div class="mx" aria-hidden="true"><i></i><span id="mapXd"></span><b id="mapXf"></b></div>
   <div id="mTop" hidden aria-live="off"></div>
@@ -2231,6 +2235,7 @@ function fgView(){
   const L=Ls.find(x=>x.id===fgLayer)||Ls[0],list=G.filter(f=>f.layer===L.id).sort((a,b)=>(now.has(b.name)?1:0)-(now.has(a.name)?1:0));
   return `<div class="sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">دليل السمك والطُعم</h2><button class="btn ghost sm" data-act="fgclose">رجوع</button></div>
   <p class="muted" style="margin:0">البحر تلات طبقات، وكل طبقة ليها سمكها وطُعمها. دوس على الطبقة، وبعدين على السمكة.</p>
+  <p class="muted" style="margin:0">الأنواع دي <strong>توقعات</strong> مش أكيدة. كل سمكة بتسجّلها من الخريطة بتزود دقة التوقعات، وإحنا لسه في البداية.</p>
   <div class="fgSeaBig" role="group" aria-label="طبقات البحر">${Ls.map(x=>`<button class="fgL fg-${x.id}" data-act="fglayer" data-id="${x.id}" aria-pressed="${x.id===L.id}"><strong>${esc(x.name)}</strong><span>${esc(x.range)}</span></button>`).join('')}</div>
   <div class="card"><strong>${esc(L.name)}</strong><div class="muted">${esc(L.note)}</div>
   <div class="fgList">${list.map(f=>`<button class="fgFish" data-act="fgfish" data-n="${esc(f.name)}"><span><strong>${now.has(f.name)?'★ ':''}${esc(f.name)}</strong> <span class="muted">${esc(f.bait.slice(0,2).join('، '))}</span></span><span aria-hidden="true">‹</span></button>`).join('')}</div></div>
@@ -3883,7 +3888,7 @@ const mkIcon=(cls,size)=>L.divIcon({className:'',html:`<span class="${cls}"></sp
 function mapBar(){
   const el=$('#mapBar');if(!el)return;let h;
   if(rt&&!mapSel){el.classList.remove('min');el.innerHTML=routeBar();return}
-  locSync();
+  locSync();sightSync();
   if(mapSel&&mapSel.t==='ar'&&ar)h=arBar();
   else if(mapSel&&mapSel.t==='me')h=`<strong>مكانك دلوقتي</strong><div class="pos">${posText(mapSel.lat,mapSel.lon)}</div>
     <span class="muted">دقة الموبايل: حوالي ${mapSel.acc} متر${mapSel.acc>50?'. ضعيفة، استنى شوية في مكان مفتوح ودوس على الزرار تاني.':''} · الموقع ده مرة واحدة، مش تتبع.</span>${depthLine(mapSel)}
@@ -3930,6 +3935,49 @@ function mapBar(){
   if(labs()&&!mapSel&&!rt)h+=`<div class="rowbtns"><button class="btn ghost sm" data-act="trklist">تراكاتي${trks.length?' ('+trks.length+')':''}</button>${trkOn!==null?'<button class="btn ghost sm" data-act="trkhide">اقفل التراك</button>':''}${ar&&ar.pts?'<button class="btn ghost sm" data-act="arback">المسار المقترح</button>':''}</div>`;
   if(labs()&&!mapSel&&!rt)h+=seaTrip?'<div class="rowbtns"><button class="btn sm" data-act="seaback">رجعت</button><button class="btn ghost sm" data-act="seapos">ابعت مكاني لأهلي</button></div>':'<div class="rowbtns"><button class="btn ghost sm" data-act="seastart">أنا في البحر</button></div>';
   el.innerHTML=h;if(bmOn())bmTop();
+}
+/* ---------- تسجيل السمك اللي بتشوفه على الخريطة ----------
+   زرار «سجّل سمكة» بيفتح قايمة الأنواع، والصيدة بتتحفظ في جدول fish_sightings بمكانك (لو GPS شغال) وعمقه ونوع القاع.
+   زرار «سجلّاتي» بيحط علامات صغيرة لسجلّاتك إنت بس، ومقفول من الأول عشان الخريطة متتلخبطش. */
+let sightLy=null,sightOn=lsGet('fishbook-sightview','0')==='1',sights=null,sightLoading=false;
+function sightSync(){
+  const on=srvOn()&&!!uid();
+  ['#mbSight','#mbSightV'].forEach(id=>{const el=$(id);if(el)el.hidden=!on});
+  const v=$('#mbSightV');if(v)v.setAttribute('aria-pressed',sightOn);
+  if(on&&sightOn&&sights===null&&!sightLoading)sightLoad();
+}
+function sightDraw(){
+  if(!map)return;if(!sightLy)sightLy=L.layerGroup().addTo(map);sightLy.clearLayers();
+  if(!sightOn||!sights)return;
+  sights.forEach(s=>L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',html:`<span class="sgt">${esc(s.fish)}</span>`,iconSize:[0,0]}),title:s.fish+' · '+gDate(new Date(s.at))}).addTo(sightLy));
+}
+async function sightLoad(){
+  if(!srvOn()||!uid()||sightLoading)return;sightLoading=true;
+  try{sights=await sbFetch('/rest/v1/fish_sightings?select=fish,lat,lon,hab,depth,at&order=at.desc&limit=500')||[]}catch(e){sights=[]}
+  sightLoading=false;sightDraw();
+}
+function sightToggle(){
+  sightOn=!sightOn;lsSet('fishbook-sightview',sightOn?'1':'0');
+  if(sightOn&&sights===null)sightLoad();else sightDraw();sightSync();
+}
+function sightOpen(){
+  if(!srvOn()||!uid()){$('#sheet').innerHTML=`<div class="lock"><h2>سجّل دخول الأول</h2><span class="muted">عشان تحفظ اللي شفته على حسابك لازم تكون داخل.</span></div><div class="rowbtns"><button class="btn" data-act="acct">الحساب</button><button class="btn ghost" data-act="close">قفل</button></div>`;$('#ovl').hidden=false;return}
+  const p=mePos?{lat:mePos.lat,lon:mePos.lon,me:true}:{lat:map.getCenter().lat,lon:map.getCenter().lng,me:false};
+  const hb=hbAt(p.lat,p.lon),hab=hb?window.HAB_CODES[hb]:'',dep=gridDepth(p.lat,p.lon);
+  const names=(window.FISH_GUIDE||[]).map(f=>f.name);
+  $('#sheet').innerHTML=`<h2>سجّل سمكة شفتها</h2><span class="muted">${p.me?'بمكانك دلوقتي':'بمركز الخريطة (مفيش GPS)'}${hab?' · '+window.FISH_HABS[hab]:''}${dep!==null?' · عمق حوالي '+Math.round(dep)+' م':''}. محدش غيرك بيشوف اللي بتسجّله.</span>
+    <span class="muted">التوقعات على الخريطة مش أكيدة. كل سمكة بتسجّلها بتزود دقة التوقعات، وإحنا لسه في البداية.</span>
+    <div id="sightMsg" class="muted" aria-live="polite"></div>
+    <div class="sightgrid">${names.map(n=>`<button class="q" data-act="sightsave" data-f="${esc(n)}" data-lat="${p.lat}" data-lon="${p.lon}" data-hab="${hab}" data-dep="${dep===null?'':Math.round(dep)}">${esc(n)}</button>`).join('')}</div>
+    <div class="rowbtns"><button class="btn ghost" data-act="close">قفل</button></div>`;
+  $('#ovl').hidden=false;
+}
+async function sightSave(a){
+  const body={fish:a.dataset.f,lat:+a.dataset.lat,lon:+a.dataset.lon,hab:a.dataset.hab||null,depth:a.dataset.dep===''?null:+a.dataset.dep,at:new Date().toISOString()};
+  const msg=$('#sightMsg');
+  try{await sbFetch('/rest/v1/fish_sightings',{method:'POST',prefer:'return=minimal',body});
+    if(sights)sights.unshift(body);if(msg)msg.textContent='اتسجّل: '+body.fish+'. كل تسجيل بيزود دقة التوقعات.';if(sightOn)sightDraw();}
+  catch(e){if(msg)msg.textContent='ما اتسجّلش، جرّب تاني بعد شوية.'}
 }
 function drawMarks(){
   if(!map)return;markLy.clearLayers();areaLy.clearLayers();
@@ -4135,7 +4183,7 @@ function crossFish(d){
   const k=hab+'|'+Math.round(d)+'|'+new Date().getMonth();if(crossFishMemo.k===k)return crossFishMemo.t;
   const now=new Set(inSeasonOn(new Date()).map(f=>f.name)),a=window.fishForSpot(d,hab,n=>now.has(n)).filter(f=>d>=f.w[0]*0.7&&d<=f.w[1]).slice(0,3);
   /* قاع معروف بس المية أضحل من مدى كل سمكه (زي سطح الشعب): بنقول كده بدل ما نكتب سمك مش هيبقى هنا */
-  const t=(hab?window.FISH_HABS[hab]+' · ':'')+(a.length?'غالبًا: '+a.map(f=>(now.has(f.name)?'★ ':'')+f.name).join('، '):hab?'ضحل، السمك على الحرف القريب':'');
+  const t=(hab?window.FISH_HABS[hab]+' · ':'')+(a.length?'متوقع: '+a.map(f=>(now.has(f.name)?'★ ':'')+f.name).join('، '):hab?'ضحل، السمك على الحرف القريب':'');
   crossFishMemo={k,t};return t}
 function crossSet(t,d){const el=$('#mapXd');if(el)el.textContent=t;const f=$('#mapXf');if(f)f.textContent=typeof d==='number'?crossFish(d):''}
 function mapCross(){
@@ -4881,6 +4929,9 @@ document.addEventListener('click',e=>{
   else if(act==='arclose'){ar=null;arDraw();mapSel=null;mapPin(null);mapBar()}
   else if(act==='marksave'){if(!can('marks'))lockSheet('marks','احفظ طرحاتك','سجّل أماكن الصيد بتاعتك على الخريطة وارجعلها تاني.');else if(!can('marksMany')&&marks.length>=PRO_MARKS)lockSheet('marksMany','طرحات من غير حد','البرو بيحفظ لحد '+PRO_MARKS+' طرحة.');else openMarkSave()}
   else if(act==='markdel'){marks=marks.filter(m=>m.id!==Number(a.dataset.id));saveMarks();mapSel=null;drawMarks();mapBar()}
+  else if(act==='sightgo'){sightOpen()}
+  else if(act==='sightsave'){sightSave(a)}
+  else if(act==='sightview'){sightToggle()}
   else if(act==='areago'){const id=a.dataset.id;mapSel=null;if(AREAS.find(x=>x.id===id)===area)go('home');else{view='home';try{location.hash='home'}catch(e){}setArea(id)}drawMarks()}
   else if(act==='cancelbk')openCancelBk(Number(a.dataset.id));
   else if(act==='canceltrip')openCancelTrip(Number(a.dataset.id));

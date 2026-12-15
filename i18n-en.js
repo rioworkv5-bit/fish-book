@@ -343,6 +343,8 @@ window.I18N_EN={
 "التقييمات":"Ratings",
 "التنبيه شغال":"Alert is on",
 "التوقعات مختلفة":"Forecasts differ",
+"توقعات":"Forecasts",
+"مش أكيدة":"not certain",
 "التوقعات مختلفة، رياح من":"Forecasts differ, wind from",
 "التوقيفة الجاية":"Next slack",
 "التوقيفة حوالي":"Slack around",
