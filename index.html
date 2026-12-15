@@ -755,7 +755,7 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
     <button class="mbtn" id="mbLoc" data-act="maploc" aria-pressed="false" aria-label="تابع موقعي على الخريطة" title="تابع موقعي"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button class="mbtn" id="mbTrk" data-act="trackgo" aria-pressed="false" aria-label="شغّل أو وقّف التتبع" title="التتبع" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h7a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h7"/></svg></button>
     <button class="mbtn" id="mbSight" data-act="sightgo" aria-label="سجّل سمكة شفتها" title="سجّل سمكة"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
-    <button class="mbtn" id="mbSightV" data-act="sightview" aria-pressed="false" aria-label="اعرض السمك اللي سجّلته على الخريطة" title="سجّلاتي"<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="mbtn" id="mbSightV" data-act="sightview" aria-pressed="false" aria-label="اعرض السمك اللي سجّلته على الخريطة" title="سجّلاتي"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
   <div class="mx" aria-hidden="true"><i></i><span id="mapXd"></span><b id="mapXf"></b></div>
   <div id="mTop" hidden aria-live="off"></div>
@@ -4176,14 +4176,27 @@ function hbAt(lat,lon){
 /* تحت علامة النص: نوع القاع وأكتر 3 أنواع سمك عليه (من fish-guide.js)، واللي في موسمه الأول.
    مفيش أطلس هنا: عمق 30 متر وأكتر = مية مفتوحة، وأقل من كده بالعمق بس. */
 let crossFishMemo={k:'',t:''};
+/* التسجيلات المعتمدة من الإدارة بس (من view fish_sightings_public)، من غير أي بيانات عن اللي سجّل */
+let pubSights=null,pubLoading=false;
+function pubSightStart(){
+  if(pubLoading||pubSights!==null)return;pubLoading=true;
+  sbFetch('/rest/v1/fish_sightings_public?select=fish,lat,lon&order=at.desc&limit=2000',{noAuth:true})
+    .then(r=>{pubSights=Array.isArray(r)?r:[];pubLoading=false;crossFishMemo={k:'',t:''};mapCross()})
+    .catch(()=>{pubSights=[];pubLoading=false});
+}
 function crossFish(d){
   if(!labs()||typeof window.fishForSpot!=='function'||!map)return '';
   const c=map.getCenter(),hb=hbAt(c.lat,c.lng),hab=hb?window.HAB_CODES[hb]:d>=30?'open':null;
   if(!hab&&!(d>=2))return '';
   const k=hab+'|'+Math.round(d)+'|'+new Date().getMonth();if(crossFishMemo.k===k)return crossFishMemo.t;
-  const now=new Set(inSeasonOn(new Date()).map(f=>f.name)),a=window.fishForSpot(d,hab,n=>now.has(n)).filter(f=>d>=f.w[0]*0.7&&d<=f.w[1]).slice(0,3);
+  const now=new Set(inSeasonOn(new Date()).map(f=>f.name));
+  if(pubSights===null)pubSightStart();
+  /* السمك اللي اتسجّل قريب (حوالي 2 كم) من تسجيلات معتمدة بيطلع الأول */
+  const near=n=>pubSights?pubSights.filter(s=>s.fish===n&&Math.abs(s.lat-c.lat)<0.02&&Math.abs(s.lon-c.lng)<0.02).length:0;
+  const all=window.fishForSpot(d,hab,n=>now.has(n)).filter(f=>d>=f.w[0]*0.7&&d<=f.w[1]).sort((x,y)=>near(y.name)-near(x.name));
+  const a=all.slice(0,3),seen=a.some(f=>near(f.name)>0);
   /* قاع معروف بس المية أضحل من مدى كل سمكه (زي سطح الشعب): بنقول كده بدل ما نكتب سمك مش هيبقى هنا */
-  const t=(hab?window.FISH_HABS[hab]+' · ':'')+(a.length?'متوقع: '+a.map(f=>(now.has(f.name)?'★ ':'')+f.name).join('، '):hab?'ضحل، السمك على الحرف القريب':'');
+  const t=(hab?window.FISH_HABS[hab]+' · ':'')+(a.length?'متوقع: '+a.map(f=>(now.has(f.name)?'★ ':'')+f.name).join('، ')+(seen?' · من تسجيلات قريبة':''):hab?'ضحل، السمك على الحرف القريب':'');
   crossFishMemo={k,t};return t}
 function crossSet(t,d){const el=$('#mapXd');if(el)el.textContent=t;const f=$('#mapXf');if(f)f.textContent=typeof d==='number'?crossFish(d):''}
 function mapCross(){
