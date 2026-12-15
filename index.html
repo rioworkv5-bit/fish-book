@@ -754,8 +754,8 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
     <button class="mbtn" id="mbShade" data-act="mapshade" aria-pressed="true" aria-label="ألوان العمق" title="ألوان العمق" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M4 9h16M4 15h16"/></svg></button>
     <button class="mbtn" id="mbLoc" data-act="maploc" aria-pressed="false" aria-label="تابع موقعي على الخريطة" title="تابع موقعي"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button class="mbtn" id="mbTrk" data-act="trackgo" aria-pressed="false" aria-label="شغّل أو وقّف التتبع" title="التتبع" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h7a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h7"/></svg></button>
-    <button class="mbtn" id="mbSight" data-act="sightgo" aria-label="سجّل سمكة شفتها" title="سجّل سمكة" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
-    <button class="mbtn" id="mbSightV" data-act="sightview" aria-pressed="false" aria-label="اعرض السمك اللي سجّلته على الخريطة" title="سجّلاتي" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="mbtn" id="mbSight" data-act="sightgo" aria-label="سجّل سمكة شفتها" title="سجّل سمكة"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
+    <button class="mbtn" id="mbSightV" data-act="sightview" aria-pressed="false" aria-label="اعرض السمك اللي سجّلته على الخريطة" title="سجّلاتي"<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
   <div class="mx" aria-hidden="true"><i></i><span id="mapXd"></span><b id="mapXf"></b></div>
   <div id="mTop" hidden aria-live="off"></div>
@@ -3941,10 +3941,10 @@ function mapBar(){
    زرار «سجلّاتي» بيحط علامات صغيرة لسجلّاتك إنت بس، ومقفول من الأول عشان الخريطة متتلخبطش. */
 let sightLy=null,sightOn=lsGet('fishbook-sightview','0')==='1',sights=null,sightLoading=false;
 function sightSync(){
-  const on=srvOn()&&!!uid();
-  ['#mbSight','#mbSightV'].forEach(id=>{const el=$(id);if(el)el.hidden=!on});
+  /* الزراير ظاهرة للكل. اللي مش داخل بيتقال له يسجّل دخول لما يدوس */
+  ['#mbSight','#mbSightV'].forEach(id=>{const el=$(id);if(el)el.hidden=false});
   const v=$('#mbSightV');if(v)v.setAttribute('aria-pressed',sightOn);
-  if(on&&sightOn&&sights===null&&!sightLoading)sightLoad();
+  if(srvOn()&&uid()&&sightOn&&sights===null&&!sightLoading)sightLoad();
 }
 function sightDraw(){
   if(!map)return;if(!sightLy)sightLy=L.layerGroup().addTo(map);sightLy.clearLayers();
