@@ -87,6 +87,20 @@ h2{font-size:17px;font-weight:800;margin:0;text-wrap:balance}
 .btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
 .q{display:block;width:100%;text-align:right;min-height:52px;padding:12px 18px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-weight:700}
 .ans{display:flex;flex-direction:column;gap:10px}
+.fgEntry{display:flex;align-items:center;gap:14px;width:100%;text-align:right;padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.fgEntry>span:last-child{display:flex;flex-direction:column;gap:2px}
+.fgSea{display:flex;flex-direction:column;width:54px;height:54px;border-radius:14px;overflow:hidden;flex-shrink:0}
+.fgSea i{flex:1}.fgSea i:nth-child(1){background:#9ED8EC}.fgSea i:nth-child(2){background:#3D9BC4}.fgSea i:nth-child(3){background:#E7C98E}
+.fgSeaBig{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.fgL{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:64px;padding:10px 16px;border:0;text-align:right;font-size:15px}
+.fgL span{font-size:13px;opacity:.85}
+.fg-top{background:#CDEBF5;color:#0B3D52}.fg-mid{background:#5FAED3;color:#06273A}.fg-bot{background:#E9D3A6;color:#4A3208}
+.fgL[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--ink);font-weight:800}
+.fgList{display:flex;flex-direction:column;margin-top:6px}
+.fgFish{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;padding:8px 2px;border:0;border-top:1px solid var(--line);background:none;text-align:right;color:var(--ink)}
+.fgCard{gap:8px}.fgRow{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:baseline}
+.fgHint{font-size:13px;color:var(--muted)}.fgHint button{border:0;background:none;color:var(--accent);font-weight:700;padding:0;text-decoration:underline}
+button.chip{border:0;color:inherit;cursor:pointer}
 .ans p{margin:0}
 .ybox{display:flex;flex-direction:column;gap:10px}.ylist{display:flex;flex-direction:column;gap:8px}
 .ym{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}
@@ -445,6 +459,10 @@ main[hidden]{display:none}
 #mapWrap.l2 .mxb{border-radius:14px;color:#fff;font:700 20px var(--font)}
 #mapWrap.l2 .mxb svg{width:22px;height:22px}
 #mapWrap.l2 .mx span{border-radius:12px;padding:4px 14px;font:700 19px var(--font);letter-spacing:.3px;top:-142px}
+/* السمك المتوقع على العمق ده: تحت علامة النص */
+.mx b{position:absolute;left:16px;top:8px;white-space:nowrap;background:#0E2A44;color:#fff;font:700 13px var(--font);border-radius:10px;padding:2px 10px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.mx b:empty{display:none}
+#mapWrap.l2 .mx b{left:0;top:108px;transform:translateX(-50%);background:var(--gl);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid var(--glb);border-radius:12px;padding:4px 12px;font:600 14px var(--font)}
 /* المسطرة بالميل البحري */
 #mScale{display:none}
 #mapWrap.l2 #mScale{display:block;position:absolute;left:12px;bottom:86px;z-index:1000;border-radius:10px;padding:4px 8px 5px;font:700 11px var(--font);font-variant-numeric:tabular-nums;pointer-events:none}
@@ -735,7 +753,7 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
     <button class="mbtn" id="mbLoc" data-act="maploc" aria-pressed="false" aria-label="تابع موقعي على الخريطة" title="تابع موقعي"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button class="mbtn" id="mbTrk" data-act="trackgo" aria-pressed="false" aria-label="شغّل أو وقّف التتبع" title="التتبع" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h7a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h7"/></svg></button>
   </div>
-  <div class="mx" aria-hidden="true"><i></i><span id="mapXd"></span></div>
+  <div class="mx" aria-hidden="true"><i></i><span id="mapXd"></span><b id="mapXf"></b></div>
   <div id="mTop" hidden aria-live="off"></div>
   <div id="mLeg" hidden></div>
   <button class="mxb" id="mxW" data-act="mxwx" aria-label="الجو عند نص الخريطة" title="الجو هنا" hidden><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="3"/><path d="M8 3v1M3 9h1M4.5 5.5l.7.7M11.5 5.5l-.7.7"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A3 3 0 0 0 8 20z" fill="#fff"/></svg></button>
@@ -757,6 +775,7 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
 
 <script src="yasser-faq.js"></script>
 <script src="prices.js"></script>
+<script src="fish-guide.js"></script>
 <script>
 const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const WDS=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
@@ -1303,7 +1322,7 @@ const inSeasonOn=d=>{const m=d.getMonth()+1,dd=d.getDate();return SPECIES.filter
 /* أحسن شهر للنوع الأول، وبعدين الباقي */
 const seasonSorted=d=>{const m=d.getMonth()+1,a=inSeasonOn(d);return a.filter(f=>f.pk.includes(m)).concat(a.filter(f=>!f.pk.includes(m)))};
 const isPeak=(f,d)=>f.pk.includes(d.getMonth()+1);
-const fishLine=d=>{const a=seasonSorted(d),m=d.getMonth()+1;return `<div style="margin-top:8px"><span class="muted" style="font-weight:700">سمك الموسم في اليوم ده: </span>${a.length?a.map(f=>'<span class="chip"'+(f.note?' title="'+esc(f.note)+'"':'')+'>'+(isPeak(f,d)?'★ ':'')+esc(f.name)+'</span>').join(' '):'<span class="muted">مفيش نوع مسجل</span>'}${BREED.includes(m)?' <span class="chip">موسم تكاثر</span>':''}${a.some(f=>isPeak(f,d))?'<div class="muted" style="margin-top:4px">★ أحسن شهر للنوع ده</div>':''}</div>`};
+const fishLine=d=>{const a=seasonSorted(d),m=d.getMonth()+1;return `<div style="margin-top:8px"><span class="muted" style="font-weight:700">سمك الموسم في اليوم ده: </span>${a.length?a.map(f=>{const g=labs()&&typeof fgGet==='function'&&fgGet(f.name),t=g?'button':'span';return '<'+t+' class="chip"'+(g?' data-act="fgfish" data-n="'+esc(f.name)+'" aria-label="دليل '+esc(f.name)+'"':'')+(f.note?' title="'+esc(f.note)+'"':'')+'>'+(isPeak(f,d)?'★ ':'')+esc(f.name)+'</'+t+'>'}).join(' '):'<span class="muted">مفيش نوع مسجل</span>'}${BREED.includes(m)?' <span class="chip">موسم تكاثر</span>':''}${a.some(f=>isPeak(f,d))?'<div class="muted" style="margin-top:4px">★ أحسن شهر للنوع ده</div>':''}</div>`};
 /* للسطر القصير في إشعار الصبح: أحسن الأنواع الأول، و3 بس */
 const seasonShort=d=>{const a=seasonSorted(d);if(!a.length)return '';const n=a.slice(0,3).map(f=>f.name);return n.join(' و')+(a.length>3?' و'+(a.length-3)+' تانيين':'')};
 /* ---------- سجل الصيد ---------- */
@@ -1409,6 +1428,7 @@ async function identify(file){
     if(!local){say('مش باين سمكة واضحة في الصورة. اختار النوع بنفسك.');return}
     const sel=$('#lSp'),oth=$('#lOther');if(!sel||!oth)return;
     if(SPECIES.some(f=>f.name===local)){sel.value=local;oth.value=''}else{sel.value='';oth.value=local}
+    {const h=$('#lBaitHint');if(h)h.innerHTML=fgHint(sel.value)}
     say('التطبيق شايف إنها '+local+(en?' ('+en+')':'')+(o.sure?'':'، ومش متأكد')+'. راجع النوع قبل ما تسجل.');
   }catch(e){say(e&&e.code==='rate_limited'?'في ضغط دلوقتي، جرّب الصورة تاني بعد شوية أو اختار النوع بنفسك.':'معرفتش أتعرف على الصورة. اختار النوع بنفسك.')}
   finally{aiBusy=false}
@@ -1472,7 +1492,7 @@ function logView(){
     <label for="lKg">الوزن بالكيلو<input id="lKg" type="number" inputmode="decimal" min="0" step="0.1"></label>
     <label for="lDate">يوم الصيد<input id="lDate" type="date" max="${iso(today)}" value="${iso(today)}"></label>
     <label for="lTime">الساعة<input id="lTime" type="time" value="${hhmm}"></label>
-    <label for="lBait">الطُعم (اختياري)<input id="lBait" maxlength="40" autocomplete="off"></label>
+    <label for="lBait">الطُعم (اختياري)<input id="lBait" maxlength="40" autocomplete="off"></label>${labs()&&typeof fgHint==='function'?`<div class="fgHint" id="lBaitHint" aria-live="polite">${fgHint(SPECIES[0]&&SPECIES[0].name)}</div>`:''}
     <label for="lSpot">المكان (اختياري، بيفضل خاص بيك)<input id="lSpot" maxlength="40" autocomplete="off"></label>
     ${bks.length?`<label for="lTrip">في أنهي رحلة (اختياري)<select id="lTrip"><option value="">من غير رحلة</option>${bks.map(b=>`<option value="${esc(b.boat+' · '+b.range)}">${esc(b.boat)} · ${b.range}</option>`).join('')}</select></label>`:''}
     <div class="err" id="lErr" role="alert"></div>
@@ -2183,8 +2203,42 @@ function tripsView(){
   return `${labs()?`<div class="xplw">${explainBtn('trips')}</div>`:''}<div class="sec"><h2>الرحلات المتاحة</h2>${sharedMsg?'<span class="chip">'+esc(sharedMsg)+'</span>':''}${srvNote()}${durFilter()}${list.length?list.map((t,i)=>tripCard(t)+(i===1?adSlot(1):'')).join(''):labs()&&!trips.some(t=>t.date>=iso(today))?exTrips():'<span class="muted">مفيش حاجة متاحة بالاختيارات دي.</span>'}</div>`;
 }
 let askPr=false;
+/* ---------- دليل السمك والطُعم (وضع التجربة) ----------
+   البيانات في fish-guide.js. الموسم والنجمة من جدول المواسم (SPECIES). */
+let fgOpen=false,fgLayer='top',fgFish=null;
+const fgSeasonNow=()=>new Set(inSeasonOn(new Date()).map(f=>f.name));
+const fgGet=n=>(window.FISH_GUIDE||[]).find(f=>f.name===n);
+const MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function fgCard(f){
+  const sp=SPECIES.find(x=>x.name===f.name),now=fgSeasonNow().has(f.name),L=(window.FISH_LAYERS||[]).find(x=>x.id===f.layer);
+  const months=sp&&sp.m.length?sp.m.slice().sort((a,b)=>a-b).map(m=>MONTHS_AR[m-1]+(sp.pk.includes(m)?' ★':'')).join('، '):'';
+  return `<div class="card fgCard"><div class="top"><div><strong style="font-size:18px">${esc(f.name)}</strong>${f.en?` <span class="muted">${esc(f.en)}</span>`:''}</div>${now?'<span class="chip okc">في موسمه دلوقتي</span>':'<span class="chip warn">مش موسمه دلوقتي</span>'}</div>
+  <div class="fgRow"><span class="muted">بيعوم في</span><span>${L?esc(L.name)+' <span class="muted">('+esc(L.range)+')</span>':''}</span></div>
+  <div class="fgRow"><span class="muted">بتلاقيه فين</span><span>${esc(f.where)} <span class="muted">· عمق المية ${f.w[0]} لـ ${f.w[1]>=1000?'أكتر من 200':f.w[1]} متر</span></span></div>
+  ${f.hab&&window.FISH_HABS?`<div class="fgRow"><span class="muted">القاع</span><span>${f.hab.map(h=>'<span class="chip">'+esc(window.FISH_HABS[h]||h)+'</span>').join(' ')}</span></div>`:''}
+  <div class="fgRow"><span class="muted">الطُعم</span><span>${f.bait.map(b=>'<span class="chip">'+esc(b)+'</span>').join(' ')}</span></div>
+  <div class="fgRow"><span class="muted">الطريقة</span><span>${esc(f.how)}</span></div>
+  <div class="fgRow"><span class="muted">أحسن وقت</span><span>${esc(f.time)}</span></div>
+  ${months?`<div class="fgRow"><span class="muted">شهوره</span><span>${months}</span></div>`:''}
+  ${sp&&sp.note?`<div class="muted">${esc(sp.note)}</div>`:''}</div>`;
+}
+/* سطر تحت خانة الطُعم في تسجيل الصيد: الطُعم المناسب للنوع، وتدوس على أي واحد يتكتب في الخانة */
+function fgHint(n){const f=n&&fgGet(n);if(!f)return '';
+  return `الطُعم المناسب لـ${esc(f.name)}: ${f.bait.map(b=>`<button type="button" data-act="fgbait" data-b="${esc(b)}">${esc(b)}</button>`).join('، ')} · <button type="button" data-act="fgfish" data-n="${esc(f.name)}">دليل السمكة</button>`}
+function fgView(){
+  const G=window.FISH_GUIDE||[],now=fgSeasonNow(),Ls=window.FISH_LAYERS||[];
+  if(fgFish){const f=fgGet(fgFish);if(f)return `<div class="sec"><button class="btn ghost sm" data-act="fgback" style="align-self:flex-start">رجوع للدليل</button>${fgCard(f)}<p class="muted" style="margin:0">المعلومات تقريبية، ولسه بنأكدها مع صيادين الغردقة.</p></div>`;fgFish=null}
+  const L=Ls.find(x=>x.id===fgLayer)||Ls[0],list=G.filter(f=>f.layer===L.id).sort((a,b)=>(now.has(b.name)?1:0)-(now.has(a.name)?1:0));
+  return `<div class="sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">دليل السمك والطُعم</h2><button class="btn ghost sm" data-act="fgclose">رجوع</button></div>
+  <p class="muted" style="margin:0">البحر تلات طبقات، وكل طبقة ليها سمكها وطُعمها. دوس على الطبقة، وبعدين على السمكة.</p>
+  <div class="fgSeaBig" role="group" aria-label="طبقات البحر">${Ls.map(x=>`<button class="fgL fg-${x.id}" data-act="fglayer" data-id="${x.id}" aria-pressed="${x.id===L.id}"><strong>${esc(x.name)}</strong><span>${esc(x.range)}</span></button>`).join('')}</div>
+  <div class="card"><strong>${esc(L.name)}</strong><div class="muted">${esc(L.note)}</div>
+  <div class="fgList">${list.map(f=>`<button class="fgFish" data-act="fgfish" data-n="${esc(f.name)}"><span><strong>${now.has(f.name)?'★ ':''}${esc(f.name)}</strong> <span class="muted">${esc(f.bait.slice(0,2).join('، '))}</span></span><span aria-hidden="true">‹</span></button>`).join('')}</div></div>
+  <p class="muted" style="margin:0">★ = في موسمه الشهر ده. المعلومات تقريبية، ولسه بنأكدها مع صيادين الغردقة.</p></div>`;
+}
 function askView(){
-  return `${labs()?`<div class="xplw">${explainBtn('ask')}</div>`:''}<div class="sec"><h2>اسأل فيش بوك</h2>
+  if(fgOpen&&labs()&&window.FISH_GUIDE)return fgView();
+  return `${labs()?`<div class="xplw">${explainBtn('ask')}</div>`:''}${labs()&&window.FISH_GUIDE?`<div class="sec"><button class="fgEntry" data-act="fgopen"><span class="fgSea" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>دليل السمك والطُعم</strong><span class="muted">البحر طبقات: كل طبقة وسمكها وطُعمها</span></span></button></div>`:''}<div class="sec"><h2>اسأل فيش بوك</h2>
   <button class="q" data-act="ask" data-q="best10">إيه أحسن 3 أيام في الـ10 أيام الجاية؟</button>
   <button class="q" data-act="ask" data-q="month">إيه أحسن أيام الشهر الجاي؟</button>
   <button class="q" data-act="ask" data-q="today">النهارده حمل ولا فساد؟</button>
@@ -2810,9 +2864,11 @@ const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catc
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let labsFlag=lsGet('fishbook-labs','1')==='1',testPlan=lsGet('fishbook-plan','free');
 if(!PLANS[testPlan]||PLANS[testPlan].soon)testPlan='free';
-const labs=()=>isAdmin()&&labsFlag;
-/* برّه وضع التجربة كل حاجة مفتوحة زي دلوقتي */
-const can=f=>!labs()||PLAN_ORDER.indexOf(testPlan)>=PLAN_ORDER.indexOf(NEED[f]||'free');
+/* كل المميزات اتنزلت للناس: labs() بقت دايمًا true */
+const labs=()=>true;
+/* تصنيف الباقات (Pro/Max/Business) لسه مخفي: بيظهر بس لحساب الإدارة ولما وضع التجربة يكون شغال */
+const plansLab=()=>isAdmin()&&labsFlag;
+const can=f=>!plansLab()||PLAN_ORDER.indexOf(testPlan)>=PLAN_ORDER.indexOf(NEED[f]||'free');
 /* ---------- اللغة الإنجليزي (وضع التجربة بس) ----------
    التطبيق بيترسم بالعربي زي ما هو، وبعدين كل جملة عربي في الصفحة بتتبدّل بالإنجليزي من قاموس i18n-en.js
    (بيتحمّل بس لما حد يختار English). كلام المشتركين نفسه (البوستات والتعليقات والأسماء) مبيتترجمش.
@@ -2859,7 +2915,7 @@ function enSync(){
 /* نوع الحساب: في الفري التغيير مفتوح. في باقة مدفوعة، النوع اللي باقتك مش بتغطيه محتاج ترقية الأول */
 /* رئيس المركب بيسجّل لنفسه على الفري. ربطه بمركب بييجي من اشتراك بيزنس بتاع صاحب المركب */
 const ROLE_PLAN={angler:'pro',org:'max',owner:'max',captain:'free'};
-const roleNeedsUp=r=>labs()&&testPlan!=='free'&&PLAN_ORDER.indexOf(testPlan)<PLAN_ORDER.indexOf(ROLE_PLAN[r]||'free');
+const roleNeedsUp=r=>plansLab()&&testPlan!=='free'&&PLAN_ORDER.indexOf(testPlan)<PLAN_ORDER.indexOf(ROLE_PLAN[r]||'free');
 function roleUpSheet(r){const p=PLANS[ROLE_PLAN[r]],t=r==='owner'?'صاحب مركب':r==='captain'?'رئيس مركب':'منظم رحلات';
   $('#sheet').innerHTML=`<div class="lock"><span class="lki">${LOCK_IC}</span><h2>عشان تبقى ${t}</h2><span class="muted">إنت مشترك في باقة ${PLANS[testPlan].name}، ودي باقة الصياد. حساب ${t} في باقة ${p.name} (${planPrice(p)}). رقّي حسابك ونوعه هيتغيّر على طول، ورحلاتك وحجوزاتك بتفضل محفوظة.</span>
     <div class="rowbtns"><button class="btn" data-act="roleup" data-r="${r}">رقّي لـ ${p.name} وبقى ${t}</button></div></div>
@@ -2875,7 +2931,7 @@ function lockSheet(f,title,why){$('#sheet').innerHTML=`<div class="lock">${lockB
 const ADS=[['مساحة إعلان لمحل عدة صيد','هنا هيظهر إعلان محل عدة من الغردقة.'],['مساحة إعلان لمركب أو منظم رحلات','هنا هيظهر إعلان مركب أو رحلة مميزة.']];
 function adSlot(i){if(can('noads'))return '';const a=ADS[i%ADS.length];
   return `<div class="card ad"><span class="adt">إعلان</span><strong>${a[0]}</strong><span class="muted">${a[1]} الإعلانات بتظهر في الفري بس، والبرو من غير إعلانات.</span></div>`}
-function labsBar(){if(!labs())return '';
+function labsBar(){if(!plansLab())return '';
   return `<div class="labs"><div class="lbt"><b>وضع التجربة</b><span>ظاهر ليك إنت بس</span></div>
   <div class="seg s4" role="group" aria-label="الباقة التجريبية">${PLAN_ORDER.map(k=>`<button data-act="plantest" data-p="${k}" aria-pressed="${testPlan===k}">${PLANS[k].short||PLANS[k].name}</button>`).join('')}</div>
   <div class="lbn">${[['plans','الباقات'],['safety','الأمان والدليل'],['biz','إدارة المركب'],['boatdata','بيانات المركب'],['partner','مهام الشريك']].map(x=>`<button data-act="labgo" data-v="${x[0]}" aria-pressed="${view===x[0]||(view==='manage'&&mtab===x[0])}">${x[1]}</button>`).join('')}${view==='home'&&canSay()?'<button data-act="sayhome" data-vkey="sayhome" data-vlabel="اسمع حالة الجو"><span class="vl">'+(voiceKey()==='sayhome'?'وقّف الصوت':'اسمع حالة الجو')+'</span></button>':''}</div></div>`}
@@ -3129,11 +3185,11 @@ function mgReports(d){
    وبتظهر للإدارة كعرض لو الملف لسه متشغّلش على السيرفر. */
 const PARTNER='<span class="pbdg">★ شريك مؤسس</span>';
 const isPartner=()=>!!(me&&me.is_partner);
-const partnerTab=()=>srvOn()&&!!uid()&&(isPartner()||labs());
+const partnerTab=()=>srvOn()&&!!uid()&&(isPartner()||isAdmin());
 /* مراقبة المجتمع: الشريك المؤسس مراقب. بيخفي البوست أو التعليق المخالف (مش مسح)، والإدارة تراجع وترجّع أو تمسح.
    الإدارة عندها المسح أصلاً، فزرار الإخفاء بيظهرلها في وضع التجربة بس. */
 const isMod=()=>isAdmin()||isPartner();
-const canHide=()=>isPartner()||labs();
+const canHide=()=>isPartner()||isAdmin();
 const modErr=e=>/not_mod|not_admin/.test(String(e.message))?'مش مسموح تخفي المحتوى ده.':ptMissing(e)?'المراقبة لسه متفعّلتش على السيرفر (ملف 014).':srvErr(e);
 async function modHide(pid,cid,btn){
   btn.disabled=true;
@@ -3300,7 +3356,7 @@ const WEL={
     'شارك صيد الرحلات في البفة واسأل ياسر عن أي حاجة في الصيد']}};
 const WEL_PLAN={angler:'pro',org:'max',owner:'biz',captain:''};
 function welPlan(R){
-  if(!labs())return null;const cur=PLANS[testPlan],up=WEL_PLAN[R],nx=up&&PLAN_ORDER.indexOf(up)>PLAN_ORDER.indexOf(testPlan)?PLANS[up]:null;
+  if(!plansLab())return null;const cur=PLANS[testPlan],up=WEL_PLAN[R],nx=up&&PLAN_ORDER.indexOf(up)>PLAN_ORDER.indexOf(testPlan)?PLANS[up]:null;
   return {cur,nx,nxFeats:nx?nx.feats.filter(f=>!/^كل اللي في/.test(f)).slice(0,4):[]};
 }
 function welText(){
@@ -3346,7 +3402,7 @@ function openVm(i,pre){
   $('#ovl').hidden=false;drawVr();say((pre||'')+ptSayText(t));
 }
 async function vmStart(){
-  if(!isPartner()&&!labs())return;
+  if(!isPartner()&&!isAdmin())return;
   if(pt.st==='new'||pt.st==='fail')await loadPartner();
   if(!pt.tasks.length){closeSheet();go('partner');return}
   openVm(0,'');
@@ -4051,17 +4107,48 @@ function gridDepth(lat,lon){
   return (g(i,j)*(1-u)+g(i2,j)*u)*(1-v)+(g(i,j2)*(1-u)+g(i2,j2)*u)*v;
 }
 const crossText=d=>d<0.5?'بر':Math.round(d)+(enOn?' m':' م');
+/* ---------- نوع القاع (وضع التجربة) ----------
+   data/habitat/: نفس شبكة data/atlas (50 متر)، كل بكسل كود: 1 شعب، 2 حرف الشعب، 3 صخر ودبش، 4 رملة، 5 حشايش، 6 رملة وطين.
+   معمول من خريطتي Geomorphic وBenthic في أطلس ألن للشعاب (tools/build-habitat.mjs). الأطلس لحد حوالي 15 متر عمق بس. */
+let hbIdx=null;const hbT={};
+async function hbStart(){if(hbIdx||!bmOn())return;try{hbIdx=await getJson('data/habitat/index.json')}catch(e){return}mapCross()}
+function hbLoad(k){
+  if(hbT[k])return hbT[k];
+  const P=hbT[k]=new Promise(ok=>{const img=new Image();img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;
+      const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);const px=x.getImageData(0,0,img.width,img.height).data,d=new Uint8Array(img.width*img.height);
+      for(let i=0;i<d.length;i++)d[i]=px[i*4];P.T={w:img.width,d};ok(P.T)}catch(e){ok(null)}};
+    img.onerror=()=>{delete hbT[k];ok(null)};img.src='data/habitat/'+k+'.png'});
+  return P}
+/* كود القاع عند نقطة: رقم، أو 0 لو مفيش، أو null لو الملف لسه بيتحمل (وبيعيد رسم العلامة لما يخلص) */
+function hbAt(lat,lon){
+  const I=hbIdx;if(!I)return 0;const r=Math.floor((I.y1-lat)/I.cell),c=Math.floor((lon-I.x0)/I.cell);if(r<0||c<0||r>=I.h||c>=I.w)return 0;
+  const k=Math.floor(r/I.tile)+'_'+Math.floor(c/I.tile);if(!I.tiles[k])return 0;
+  const P=hbLoad(k);if(!P.T){if(!P.wait){P.wait=1;P.then(()=>mapCross())}return null}
+  return P.T.d[(r%I.tile)*P.T.w+(c%I.tile)]}
+/* تحت علامة النص: نوع القاع وأكتر 3 أنواع سمك عليه (من fish-guide.js)، واللي في موسمه الأول.
+   مفيش أطلس هنا: عمق 30 متر وأكتر = مية مفتوحة، وأقل من كده بالعمق بس. */
+let crossFishMemo={k:'',t:''};
+function crossFish(d){
+  if(!labs()||typeof window.fishForSpot!=='function'||!map)return '';
+  const c=map.getCenter(),hb=hbAt(c.lat,c.lng),hab=hb?window.HAB_CODES[hb]:d>=30?'open':null;
+  if(!hab&&!(d>=2))return '';
+  const k=hab+'|'+Math.round(d)+'|'+new Date().getMonth();if(crossFishMemo.k===k)return crossFishMemo.t;
+  const now=new Set(inSeasonOn(new Date()).map(f=>f.name)),a=window.fishForSpot(d,hab,n=>now.has(n)).filter(f=>d>=f.w[0]*0.7&&d<=f.w[1]).slice(0,3);
+  /* قاع معروف بس المية أضحل من مدى كل سمكه (زي سطح الشعب): بنقول كده بدل ما نكتب سمك مش هيبقى هنا */
+  const t=(hab?window.FISH_HABS[hab]+' · ':'')+(a.length?'غالبًا: '+a.map(f=>(now.has(f.name)?'★ ':'')+f.name).join('، '):hab?'ضحل، السمك على الحرف القريب':'');
+  crossFishMemo={k,t};return t}
+function crossSet(t,d){const el=$('#mapXd');if(el)el.textContent=t;const f=$('#mapXf');if(f)f.textContent=typeof d==='number'?crossFish(d):''}
 function mapCross(){
   const el=$('#mapXd');if(!map||!el)return;const c=map.getCenter(),d=gridDepth(c.lat,c.lng);
   clearTimeout(crossT);
   /* وضع التجربة: البر من خط الساحل نفسه، مش من الشبكة (خليتها نص كيلو فبتدخل البر في المية والمية في البر) */
-  if(bmOn()&&landIx){if(landIx.onLand(c.lat,c.lng)){crossSeq++;el.textContent='بر';return}const ic=isAt(c.lat,c.lng);if(ic){crossSeq++;el.textContent=crossText(ic.d);return}const ad=atDepth(c.lat,c.lng);if(ad!==null){crossSeq++;el.textContent=crossText(ad);return}if(d!==null&&d<0.5){crossSeq++;el.textContent='جنب البر';return}}
-  if(d!==null){crossSeq++;el.textContent=crossText(d);return}
+  if(bmOn()&&landIx){if(landIx.onLand(c.lat,c.lng)){crossSeq++;crossSet('بر');return}const ic=isAt(c.lat,c.lng);if(ic){crossSeq++;crossSet(crossText(ic.d),ic.d);return}const ad=atDepth(c.lat,c.lng);if(ad!==null){crossSeq++;crossSet(crossText(ad),ad);return}if(d!==null&&d<0.5){crossSeq++;crossSet('جنب البر',0);return}}
+  if(d!==null){crossSeq++;crossSet(crossText(d),d);return}
   /* بره الشبكة: نستنى الخريطة تقف وبعدين نسأل النت */
-  el.textContent='…';const seq=++crossSeq;
+  crossSet('…');const seq=++crossSeq;
   crossT=setTimeout(async()=>{
     try{const j=await getJson('https://www.gmrt.org/services/PointServer?longitude='+c.lng.toFixed(4)+'&latitude='+c.lat.toFixed(4)+'&format=json'),n=parseFloat(j&&j.elevation);
-      if(seq===crossSeq)el.textContent=isFinite(n)?crossText(-n):'—'}catch(e){if(seq===crossSeq)el.textContent='—'}},600);
+      if(seq===crossSeq)isFinite(n)?crossSet(crossText(-n),-n):crossSet('—')}catch(e){if(seq===crossSeq)crossSet('—')}},600);
 }
 /* ---------- خريطة الأعماق الملونة (الجزء 14، وضع التجربة بس) ----------
    الكود الأساسي في boat-map.js وبيتحمل أول مرة الخريطة تتفتح في وضع التجربة. الطبقات:
@@ -4077,7 +4164,7 @@ function bmStart(){
       try{landIx=BM.landIndex(await getJson('data/land.json'));map.attributionControl.addAttribution('ساحل: © OpenStreetMap')}catch(e){landIx=null}
       if(boatSet&&landIx)boatSet.cells=BM.cleanCells(boatSet.cells,landIx.onLand);
       if(!map.getPane('landPane')){map.createPane('landPane').style.zIndex=450;map.getPane('landPane').style.pointerEvents='none'}
-      bmLegend();bmGrid();bmLand();bmBoat();drawMarks();bmSync();mapDetail();mapCross();mapBar();isStart();atStart()});
+      bmLegend();bmGrid();bmLand();bmBoat();drawMarks();bmSync();mapDetail();mapCross();mapBar();isStart();atStart();hbStart()});
   return bmLoad}
 /* ألوان العمق: بلاطات بتترسم على الموبايل من الشبكة، واليابس بيتشال منها */
 let satSeaLy=null;
@@ -4609,7 +4696,7 @@ function acctChip(){
 function openRole(){
   const cur=roleKey(role);
   const b=(r,t,d)=>{const up=cur!==r&&roleNeedsUp(r);return `<button class="q" data-act="roleset" data-r="${r}" ${cur===r?'aria-current="true"':''}><strong>${t}${cur===r?' (الحالي)':''}</strong>${up?' <span class="chip">محتاج ترقية لـ '+PLANS[ROLE_PLAN[r]].name+'</span>':''}<br><span class="muted">${d}</span></button>`};
-  const note=!labs()?'':testPlan==='free'?' إنت على الفري، فتقدر تغيّره براحتك.':' إنت مشترك في '+PLANS[testPlan].name+'. لو النوع الجديد مش في باقتك هتحتاج ترقّي الأول.';
+  const note=!plansLab()?'':testPlan==='free'?' إنت على الفري، فتقدر تغيّره براحتك.':' إنت مشترك في '+PLANS[testPlan].name+'. لو النوع الجديد مش في باقتك هتحتاج ترقّي الأول.';
   $('#sheet').innerHTML=`<h2>نوع الحساب</h2><span class="muted">اختار اللي يناسب شغلك. رحلاتك وحجوزاتك بتفضل محفوظة لو غيّرته.${note}</span>
     ${b('angler','صياد','أحجز رحلات وأسجّل صيدي')}${b('org','منظم رحلات','أنشر رحلات على مراكب')}${b('owner','صاحب مركب','أسجّل مراكبي وأنشر عليها')}${labs()||cur==='captain'?b('captain','رئيس مركب','مجاني. ولو صاحب المركب مشترك في بيزنس، يربطني بمركبه وأشوف جدولها وحجوزاتها'):''}
     <div class="rowbtns"><button class="btn ghost" type="button" data-act="acct">رجوع</button></div>`;
@@ -4626,9 +4713,9 @@ function openAcct(){
     ${labs()?'<button class="q" data-act="chpw">تغيير كلمة السر</button>':''}
     <button class="q" data-act="roleopen">نوع الحساب: ${ROLE_NAME[me&&me.role]||'صياد'} (تغيير)</button>
     ${isAdmin()?'<button class="q" data-act="acctgo" data-v="adm">لوحة المالك: المشتركين وأرقام التطبيق</button>':''}
-    ${isAdmin()?`<button class="q" data-act="labs"><strong>وضع التجربة: ${labsFlag?'شغال':'مقفول'}</strong><br><span class="muted">${labsFlag?'بتشوف الحاجات الجديدة قبل ما تنزل للناس. دوس عشان تشوف التطبيق زي باقي الناس.':'بتشوف التطبيق زي باقي الناس. دوس عشان تشوف الحاجات الجديدة.'} محدش غيرك بيشوف الزرار ده.</span></button>`:''}
+    ${isAdmin()?`<button class="q" data-act="labs"><strong>وضع التجربة: ${labsFlag?'شغال':'مقفول'}</strong><br><span class="muted">${labsFlag?'بتشوف الباقات (برو وماكس وبيزنس) زي ما هتبان بعد كده. دوس عشان تقفلها.':'الباقات مخفية دلوقتي. دوس عشان تشوفها إنت بس.'} الباقات مش ظاهرة للناس. محدش غيرك بيشوف الزرار ده.</span></button>`:''}
     ${labs()?`<button class="q" data-act="lang" translate="no"><strong>${lang==='en'?'Language: English':'اللغة: العربي'}</strong><br><span class="muted">${lang==='en'?'اضغط عشان ترجع للعربي':'Tap to switch to English'}</span></button>`:''}
-    ${labs()?`<button class="q" data-act="acctgo" data-v="plans">الاشتراكات (تجربة): الباقة دلوقتي ${PLANS[testPlan].name}</button>`:''}
+    ${plansLab()?`<button class="q" data-act="acctgo" data-v="plans">الاشتراكات (تجربة): الباقة دلوقتي ${PLANS[testPlan].name}</button>`:''}
     <button class="q" data-act="acctgo" data-v="manage">رحلاتي والإدارة</button>
     <button class="q" data-act="acctgo" data-v="log">سجل صيدي</button>
     <div class="rowbtns"><button class="btn ghost" type="button" data-act="signout">خروج من الحساب</button><button class="btn ghost" type="button" data-act="close">قفل</button></div>`;
@@ -4639,11 +4726,11 @@ const COM=()=>labs()?'البفة':'المجتمع';
 function render(){syncAreas();slackLoad();
   if(tourOn){if(view!=='home')tourEnd();else setTimeout(tourPos,0)}
   if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1')setTimeout(()=>{if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1'&&$('#ovl').hidden)startTour()},900);
-  {const pk=labs()?testPlan:'free';if(document.documentElement.dataset.plan!==pk)document.documentElement.dataset.plan=pk;const hp=$('#hPlan');if(hp)hp.hidden=pk!=='max'}
+  {const pk=plansLab()?testPlan:'free';if(document.documentElement.dataset.plan!==pk)document.documentElement.dataset.plan=pk;const hp=$('#hPlan');if(hp)hp.hidden=pk!=='max'}
   $('#hAcct').innerHTML=acctChip();const nc=$('#navCom');if(nc)nc.textContent=COM();enSync();
   const isMap=view==='map';$('#main').hidden=isMap;$('#mapWrap').hidden=!isMap;if(!isMap&&mfs)mapFs(false);if(!isMap)$('#app').classList.remove('m2');
   if(isMap){$('#main').innerHTML='';document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});showMap();return}
-  if(['plans','safety','biz','prices','boatdata'].includes(view)&&!labs())view='home';
+  if(view==='plans'&&!plansLab())view='home';
   $('#main').innerHTML=labsBar()+(view==='home'?home():view==='plans'?plansView():view==='prices'?pricesView():view==='safety'?safetyView():view==='boatdata'?boatDataView():view==='biz'?(can('biz')?bizView():lockCard('biz','إدارة المركب','الطاقم ومصاريف كل رحلة وحصص البحرية وتقرير المكسب.')):view==='trips'?tripsView():view==='ask'?(can('ask')?askView():lockCard('ask','اسأل فيش بوك','اسأل عن أحسن أيام الصيد وخطط لشهر قدام.')):view==='log'?logView():view==='community'?communityView():manageView());
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(view==='home'){const be=$('#bars');if(be){if(barScroll!==null)be.scrollLeft=barScroll;
@@ -4711,7 +4798,7 @@ document.addEventListener('click',e=>{
     const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top}
   else if(act==='roleopen')openRole();
   else if(act==='roleset'&&roleNeedsUp(a.dataset.r))roleUpSheet(a.dataset.r);
-  else if(act==='roleup'){const r=a.dataset.r;if(labs()&&ROLE_PLAN[r]){testPlan=ROLE_PLAN[r];lsSet('fishbook-plan',testPlan);closeSheet();mtab='over';if(uid())setRole(r);else{role=r;render()}}}
+  else if(act==='roleup'){const r=a.dataset.r;if(plansLab()&&ROLE_PLAN[r]){testPlan=ROLE_PLAN[r];lsSet('fishbook-plan',testPlan);closeSheet();mtab='over';if(uid())setRole(r);else{role=r;render()}}}
   else if(act==='capset'){{if(can('biz'))openCaptain(Number(a.dataset.id));else lockSheet('biz','اربط رئيس المركب بحسابك','رئيس المركب يشوف جدول مركبك وحجوزاتها من على موبايله، واشتراكه بيبقى من اشتراكك.')}}
   else if(act==='capdel'){saveCaptain(Number(a.dataset.id),'',a)}
   else if(act==='admrole'){if(isAdmin()&&/^[0-9a-f-]{36}$/.test(a.dataset.id))admRoleOpen(a.dataset.id)}
@@ -4742,11 +4829,11 @@ document.addEventListener('click',e=>{
   else if(act==='lang'){if(labs()){lang=lang==='en'?'ar':'en';lsSet('fishbook-lang',lang);closeSheet();render()}}
   else if(act==='chpw'){if(uid())newPwSheet(true)}
   else if(act==='labs'){if(isAdmin()){labsFlag=!labsFlag;lsSet('fishbook-labs',labsFlag?'1':'0');openAcct();render()}}
-  else if(act==='plans'){closeSheet();if(labs())go('plans')}
+  else if(act==='plans'){closeSheet();if(plansLab())go('plans')}
   else if(act==='labgo'){if(labs())go(a.dataset.v)}
   else if(act==='sos'||act==='shareloc'){if(labs())openSos(act==='sos'?'sos':'share')}
   else if(act==='bizdel'){if(['crew','trips','rem'].includes(a.dataset.k)){biz[a.dataset.k]=biz[a.dataset.k].filter(x=>String(x.id)!==a.dataset.id);bizSave();const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top}}
-  else if(act==='plantest'){if(labs()&&PLANS[a.dataset.p]&&!PLANS[a.dataset.p].soon){testPlan=a.dataset.p;lsSet('fishbook-plan',testPlan);const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top}}
+  else if(act==='plantest'){if(plansLab()&&PLANS[a.dataset.p]&&!PLANS[a.dataset.p].soon){testPlan=a.dataset.p;lsSet('fishbook-plan',testPlan);const m=$('#main'),top=m.scrollTop;render();m.scrollTop=top}}
   else if(act==='acctgo'){closeSheet();go(a.dataset.v)}
   else if(act==='share')shareTrip(Number(a.dataset.id));
   else if(act==='mapbase')setMapBase(mapBase==='chart'?'sat':'chart');
@@ -4813,6 +4900,12 @@ document.addEventListener('click',e=>{
   else if(act==='startok'){lsSet('fishbook-start','done');render()}
   else if(act==='ask'){askPr=false;ask(a.dataset.q)}
   else if(act==='askpr'){askPr=!askPr;render()}
+  else if(act==='fgopen'){fgOpen=true;fgFish=null;render();$('#main').scrollTop=0}
+  else if(act==='fgclose'){fgOpen=false;fgFish=null;render()}
+  else if(act==='fglayer'){fgLayer=a.dataset.id;fgFish=null;render()}
+  else if(act==='fgfish'){fgOpen=true;fgFish=a.dataset.n;const f=fgGet(fgFish);if(f)fgLayer=f.layer;if(view!=='ask')go('ask');else{render();$('#main').scrollTop=0}}
+  else if(act==='fgback'){fgFish=null;render()}
+  else if(act==='fgbait'){const i=$('#lBait');if(i){i.value=a.dataset.b;i.focus()}}
   else if(act==='ysend')ySend();
   else if(act==='yq'){const f=yFaq().find(x=>x.id===a.dataset.id);if(f)ySend(f.q)}
   else if(act==='yclear'){yChat=[];ySave();render()}
@@ -4861,6 +4954,7 @@ document.addEventListener('click',e=>{
   else if(act==='star'){starSel=Number(a.dataset.n);document.querySelectorAll('.st').forEach((b,i)=>{b.classList.toggle('on',i<starSel);b.setAttribute('aria-pressed',i<starSel?'true':'false')})}
 });
 document.addEventListener('change',e=>{if(e.target.id==='lImg'){onPhoto(e.target.files&&e.target.files[0]);return}
+  if(e.target.id==='lSp'){const h=$('#lBaitHint');if(h)h.innerHTML=fgHint(e.target.value);return}
   if(e.target.id==='avImg'){setAvatar(e.target.files&&e.target.files[0]);return}
   if(e.target.id==='pImg'){addPostFiles(e.target.files);e.target.value='';return}
   if(e.target.id==='bfImg'){addBoatFiles(e.target.files);e.target.value='';return}
