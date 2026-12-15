@@ -360,14 +360,14 @@ main[hidden]{display:none}
 .mk.pin{background:var(--brand)}
 .ak{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;background:rgba(14,42,68,.88);color:#fff;font:700 12px var(--font);border-radius:999px;padding:2px 10px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .ak.on{background:var(--accent)}
-.cl{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;font:800 12px var(--font);color:#FFE066;background:rgba(8,28,44,.82);padding:1px 6px;border-radius:6px;border:1px solid rgba(255,224,102,.5);text-shadow:none;-webkit-font-smoothing:antialiased}
-.cl.s,.pl.s{color:#fff;text-shadow:none;background:rgba(0,0,0,.65)}
-.pl{display:inline-flex;align-items:center;gap:3px;direction:ltr;transform:translate(-50%,-50%);white-space:nowrap;font:800 12px var(--font);color:#FFE066;background:rgba(8,28,44,.82);padding:1px 6px;border-radius:6px;border:1px solid rgba(255,224,102,.5);text-shadow:none;cursor:pointer;-webkit-font-smoothing:antialiased}
+.cl{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;font:800 10px var(--font);color:#FFE066;text-rendering:geometricPrecision;text-shadow:1px 0 0 #03111c,-1px 0 0 #03111c,0 1px 0 #03111c,0 -1px 0 #03111c;-webkit-font-smoothing:antialiased}
+.cl.s,.pl.s{color:#fff;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000;background:none}
+.pl{display:inline-flex;align-items:center;gap:3px;direction:ltr;transform:translate(-50%,-50%);white-space:nowrap;font:800 10px var(--font);color:#FFE066;text-rendering:geometricPrecision;text-shadow:1px 0 0 #03111c,-1px 0 0 #03111c,0 1px 0 #03111c,0 -1px 0 #03111c;cursor:pointer;-webkit-font-smoothing:antialiased}
 .pl i{font-style:normal}.pl .pr{color:#C0392B;font-size:15px;font-weight:800;line-height:1}.pl .pw{color:#7A1F8A;font-size:13px;font-weight:800;line-height:1}
 .pl .ps{width:8px;height:8px;border-radius:50%;background:#E0553B;border:1.5px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.5)}
 .pl .pa{color:#134B70;font-size:12px;line-height:1}
 .pl.t-fish{background:#0B7C88;color:#fff;text-shadow:none;border-radius:999px;padding:1px 9px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.pl.t-reef{color:#7CF0B0}.pl.t-isl,.pl.t-cape{font-weight:600;font-style:italic;cursor:default}
+.pl.t-reef{color:#B9FFD9;border-color:rgba(185,255,217,.7)}.pl.t-isl,.pl.t-cape{cursor:default}
 .rn{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#E0553B;color:#fff;font:800 13px var(--font);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45)}
 .rn.a{background:#136B3A}
 .ck{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #0B7C88;box-shadow:0 2px 6px rgba(0,0,0,.4)}
@@ -4087,13 +4087,16 @@ function mapDetail(){
   /* شعاب الأطلس بتغطي كل الضحل تقريبًا، فبنرسم حدودها بالأحمر ومليانها خفيف عشان ألوان العمق تحتها تبان */
   if(detOn&&z>=9){rf.setStyle(reefRed?(rf===atReef?{color:'#E0553B',weight:1,opacity:.85,fillColor:'#E0553B',fillOpacity:.08}:{color:'#FFF1C9',weight:1.2,fillColor:'#8E1F18',fillOpacity:.72}):mapBase==='sat'?{color:'#FFE66D',weight:1.3,fillOpacity:0}:{color:'#1B7F5C',weight:1.3,fillColor:'#9AD9B0',fillOpacity:.5});if(!map.hasLayer(rf))rf.addTo(map)}else map.removeLayer(rf);
   lblLy.clearLayers();if(!detOn||z<9)return;
+  /* ما نرسمش اسم فوق اسم تاني: الاسم اللي يتراكب على اللي قبله بيتشال */
+  const placed=[];
+  const fits=(lat,lng,txt)=>{const q=map.latLngToContainerPoint([lat,lng]),w=txt.length*6.5+18,h=18,r={x1:q.x-w/2,x2:q.x+w/2,y1:q.y-h/2,y2:q.y+h/2};if(placed.some(o=>r.x1<o.x2&&r.x2>o.x1&&r.y1<o.y2&&r.y2>o.y1))return false;placed.push(r);return true};
   let n=0;
   if(z>=10)for(const k in det.lv){if(!map.hasLayer(det.lv[k].ly))continue;
     for(const ln of det.lv[k].lines){if(n>=45)break;const inb=[];for(let i=0;i<ln.length;i++)if(b.contains(ln[i]))inb.push(i);
-      if(inb.length<3)continue;n++;
+      if(inb.length<3)continue;{const pp=ln[inb[inb.length>>1]];if(!fits(pp.lat,pp.lng,k))continue}n++;
       L.marker(ln[inb[inb.length>>1]],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="cl${sat?' s':''}">${k}</span>`,iconSize:[0,0]})}).addTo(lblLy)}}
   let m=0;
-  for(const p of det.pts){if(m>=70)break;if(z<(p.t==='fish'?9:p.n?11:12)||!b.contains([p.lat,p.lon]))continue;m++;
+  for(const p of det.pts){if(m>=70)break;if(z<(p.t==='fish'?9:p.n?11:12)||!b.contains([p.lat,p.lon]))continue;if(!fits(p.lat,p.lon,(p.n||'')+(p.t==='site'||p.t==='rock'||p.t==='wreck'||p.t==='anch'?'  ':'')))continue;m++;
     const sym=p.t==='rock'?'<i class="pr">+</i>':p.t==='wreck'?'<i class="pw">✕</i>':p.t==='site'?'<i class="ps"></i>':p.t==='anch'?'<i class="pa">⚓</i>':'';
     L.marker([p.lat,p.lon],{keyboard:false,interactive:p.t!=='isl'&&p.t!=='cape',icon:L.divIcon({className:'',html:`<span class="pl t-${p.t}${sat?' s':''}">${sym}${p.n?esc(p.n):''}</span>`,iconSize:[0,0]})})
       .on('click',()=>{mapSel={t:'pin',lat:p.lat,lon:p.lon,title:POI[p.t]+(p.n?': '+p.n:''),name:p.n};mapPin(mapSel);mapBar();fetchDepth(mapSel)}).addTo(lblLy)}
@@ -5210,6 +5213,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v57</div>
+<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v58</div>
 </body>
 </html>
