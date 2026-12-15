@@ -4093,7 +4093,7 @@ function mapDetail(){
   let n=0;
   if(z>=10)for(const k in det.lv){if(!map.hasLayer(det.lv[k].ly))continue;
     for(const ln of det.lv[k].lines){if(n>=45)break;const inb=[];for(let i=0;i<ln.length;i++)if(b.contains(ln[i]))inb.push(i);
-      if(inb.length<3)continue;{const pp=ln[inb[inb.length>>1]];if(!fits(pp.lat,pp.lng,k))continue}n++;
+      if(inb.length<3)continue;{const pp=L.latLng(ln[inb[inb.length>>1]]);if(!fits(pp.lat,pp.lng,k))continue}n++;
       L.marker(ln[inb[inb.length>>1]],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="cl${sat?' s':''}">${k}</span>`,iconSize:[0,0]})}).addTo(lblLy)}}
   let m=0;
   for(const p of det.pts){if(m>=70)break;if(z<(p.t==='fish'?9:p.n?11:12)||!b.contains([p.lat,p.lon]))continue;if(!fits(p.lat,p.lon,(p.n||'')+(p.t==='site'||p.t==='rock'||p.t==='wreck'||p.t==='anch'?'  ':'')))continue;m++;
