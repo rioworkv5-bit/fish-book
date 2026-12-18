@@ -1006,9 +1006,13 @@ function syncAreas(){if(ses&&!me)return; /* الحساب لسه بيتحمّل *
   labAreas(labs());if(!AREAS.includes(area))setArea('hurghada')}
 let area=AREAS[0];try{const s=localStorage.getItem('fishbook-area'),f=AREAS.find(a=>a.id===s);if(f)area=f}catch(e){}
 /* الجو متوسط 3 نماذج عالمية من Open-Meteo في طلب واحد: الأمريكي GFS (اللي Windfinder ماشي عليه)، الأوروبي ECMWF، الألماني ICON (بيغطي أسبوع بس) */
-const WX_MODELS=['gfs_seamless','ecmwf_ifs025','icon_seamless'];
-let wxN=1; /* عدد النماذج اللي رجعت فعلًا في آخر تحميل */
-const wxUrl=a=>'https://api.open-meteo.com/v1/forecast?latitude='+a.lat+'&longitude='+a.lon+'&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,pressure_msl&wind_speed_unit=kn&timezone=Africa%2FCairo&past_days=31&forecast_days=16&models='+WX_MODELS.join(',');
+/* من 2026-12-18 للكل: نموذجين زيادة، الفرنساوي Météo-France والإنجليزي UKMO. القياس على مطارات الغردقة وشرم ومرسى علم (60 يوم) نزّل غلط الرياح من 3.85 لـ3.04 عقدة.
+   النموذجين دول مدتهم أقصر، فالأيام البعيدة بتتحسب من المتاح بس (applyLive بياخد متوسط اللي رجع) */
+const WX_MODELS=['gfs_seamless','ecmwf_ifs025','icon_seamless','meteofrance_seamless','ukmo_seamless'];
+const WX_NAMES={gfs_seamless:'الأمريكي',ecmwf_ifs025:'الأوروبي',icon_seamless:'الألماني',meteofrance_seamless:'الفرنساوي',ukmo_seamless:'الإنجليزي'};
+const wxModels=()=>WX_MODELS;
+let wxN=1,wxGot=[]; /* عدد النماذج اللي رجعت فعلًا في آخر تحميل، وأساميها */
+const wxUrl=a=>'https://api.open-meteo.com/v1/forecast?latitude='+a.lat+'&longitude='+a.lon+'&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,pressure_msl&wind_speed_unit=kn&timezone=Africa%2FCairo&past_days=31&forecast_days=16&models='+wxModels().join(',');
 const seaUrl=a=>'https://marine-api.open-meteo.com/v1/marine?latitude='+a.lat+'&longitude='+(a.slon||a.lon)+'&hourly=wave_height,sea_level_height_msl&timezone=Africa%2FCairo&past_days=1&forecast_days=16';
 async function seaGet(a){const j=await fetch(seaUrl(a)).then(r=>r.ok?r.json():null);
   if(j&&j.hourly&&a.wm){const w=await fetch(seaUrl(a).replace('wave_height,sea_level_height_msl','wave_height')+'&models='+a.wm).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -1021,7 +1025,7 @@ function applyLive(wj,mj){
   /* لكل ساعة: متوسط النماذج المتاحة، وللرياح كمان أقل وأعلى نموذج (wlo, whi) وعددهم (nm).
      الجو المحفوظ القديم نموذج واحد من غير لاحقة في الأسماء، فبيتقرا زي ما هو */
   const wh=wj.hourly,sf=WX_MODELS.map(m=>'_'+m).filter(x=>wh['wind_speed_10m'+x]),ms=sf.length?sf:[''],mean=a=>a.reduce((p,c)=>p+c,0)/a.length,R=Math.PI/180;
-  wxN=ms.length;
+  wxN=ms.length;wxGot=sf.map(x=>WX_NAMES[x.slice(1)]).filter(Boolean);
   wh.time.forEach((s,i)=>{const o=days[s.slice(0,10)]=days[s.slice(0,10)]||{},hr=Number(s.slice(11,13)),
       vals=f=>ms.map(x=>wh[f+x]?wh[f+x][i]:null).filter(v=>typeof v==='number'),set=(n,v)=>{(o[n]=o[n]||[])[hr]=v};
     const W=vals('wind_speed_10m');if(W.length){set('wind',mean(W));set('wlo',Math.min.apply(null,W));set('whi',Math.max.apply(null,W));set('nm',W.length)}
@@ -1159,7 +1163,7 @@ const areaPick=()=>`<div class="filter" style="padding:10px 18px 8px"><label for
 function useSnap(){const s=window.FB_SNAPSHOT,x=s&&s.areas&&s.areas[area.id];if(!x||!x.wj||!x.wj.hourly)return false;applyLive(x.wj,x.mj);live='snap';liveAt=s.at;return true}
 function liveNote(){
   if(live==='snap')return `<div class="muted" style="padding:8px 6px 0">جو ${area.name}: الرياح والموج${sea.length?' والمد':''} من Open-Meteo، محفوظين يوم ${gDate(new Date(liveAt))} الساعة ${tm(liveAt)}. النسخة دي للمراجعة ومبتحدّثش الجو لوحدها.</div>`;
-  if(live==='ok'||live==='cache')return `<div class="muted" style="padding:8px 6px 0">جو ${area.name}: ${wxN>1?'الرياح متوسط '+wxN+' نماذج جو عالمية (الأمريكي والأوروبي والألماني)، ':'الرياح '}والموج${sea.length?' والمد':''} من Open-Meteo · آخر تحديث ${tm(liveAt)}</div>`;
+  if(live==='ok'||live==='cache')return `<div class="muted" style="padding:8px 6px 0">جو ${area.name}: ${wxN>1?'الرياح متوسط '+wxN+' نماذج جو عالمية ('+(wxGot.length===wxN?wxGot.slice(0,-1).join(' و')+' و'+wxGot[wxGot.length-1]:'الأمريكي والأوروبي والألماني')+')، ':'الرياح '}والموج${sea.length?' والمد':''} من Open-Meteo · آخر تحديث ${tm(liveAt)}</div>`;
   if(live==='loading')return '<div class="muted" style="padding:8px 6px 0">بنحمّل الجو الحقيقي...</div>';
   return '<div class="muted" style="padding:8px 6px 0;display:flex;align-items:center;gap:10px;justify-content:space-between"><span>معرفناش نحمّل الجو الحقيقي. الأرقام اللي قدامك تجريبية.</span><button class="btn ghost sm" data-act="reload">جرّب تاني</button></div>';
 }

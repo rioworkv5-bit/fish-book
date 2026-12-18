@@ -289,6 +289,7 @@ window.I18N_EN={
 "الأماكن هترجع متاحة لغيرك":"The seats will become available to others",
 "الأمان والدليل":"Safety and guide",
 "الأمريكي والأوروبي والألماني":"US, European and German",
+"الأمريكي والأوروبي والألماني والفرنساوي والإنجليزي":"US, European, German, French and UK",
 "الأنسب للصياد":"Best for anglers",
 "الأوقات محسوبة فلكيًا لمنطقة":"Times are calculated astronomically for",
 "الأيام دي متعلّم عليها محجوزة قبل كده":"These days are already marked as booked",
