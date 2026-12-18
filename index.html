@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gcsgdfcufktrjsuhfqlf.supabase.co https://server.arcgisonline.com https://tiles.openseamap.org https://i.ytimg.com; media-src 'self' blob: https://gcsgdfcufktrjsuhfqlf.supabase.co; connect-src 'self' https://gcsgdfcufktrjsuhfqlf.supabase.co https://api.open-meteo.com https://marine-api.open-meteo.com https://www.gmrt.org https://wms.gebco.net; frame-src https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=2">
 <title>فيش بوك تجريبي</title>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -23,7 +23,8 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+/* الصفحة ما بتطلعش برّه عرض الشاشة: الزوم مسموح، بس مفيش مساحة فاضية على الجنب */
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--ground);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55}
 button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 button{cursor:pointer}
@@ -37,7 +38,7 @@ header h1{margin:0;font-size:22px;font-weight:800;line-height:1.2;display:flex;a
 .wv{position:absolute;left:0;right:0;bottom:0;width:100%;height:6px}
 header .logo{flex:0 0 36px;border-radius:9px;box-shadow:0 0 0 1.5px rgba(255,255,255,.25)}
 header span{font-size:13px;color:#D5E6F2;font-weight:600}
-main{flex:1;overflow-y:auto;padding:0 0 24px}
+main{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;padding:0 0 24px}
 nav{background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px 8px}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;background:none;border:0;color:var(--muted);font-size:12px;font-weight:600}
 nav button[aria-current="page"]{color:var(--brand);font-weight:800}
@@ -5243,6 +5244,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v60</div>
+<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v61</div>
 </body>
 </html>
