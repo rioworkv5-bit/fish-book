@@ -738,6 +738,14 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
 .pkl{list-style:none;margin:6px 0 0;padding:0}.pkrow{display:grid;grid-template-columns:1fr 78px 102px;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .pkh{font-size:13px;color:var(--muted);border-top:0;padding:4px 0}.pkn{display:flex;flex-direction:column;min-width:0}.pkn strong{font-size:17px}
 .pks{font-weight:700;font-size:15px;white-space:nowrap;text-align:center}.pkh span:nth-child(2),.pkh span:nth-child(3){text-align:center}.pkb{display:flex;gap:6px}.pkb .btn{min-width:48px;min-height:48px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+/* شاشة ضيقة (آيفون عليه «تكبير الشاشة»، أو SE/ميني). لازم تفضل آخر حاجة في الستايل عشان تغلب اللي فوقها:
+   دايرة المؤشر فوق والكلام تحتها، وجدول الساعات حوافه وأعمدته أصغر عشان عمود الرياح ياخد مكان */
+@media (max-width:359px){
+  .card.sum{flex-direction:column;align-items:stretch;gap:10px}.card.sum .big{align-self:center}
+  .tbl .row{padding:7px 10px;gap:5px;grid-template-columns:38px 1fr 40px 44px}
+  .tbl.p5 .row{grid-template-columns:34px 1fr 38px 40px 40px;gap:4px}
+  .tbl .wind{font-size:16px!important;gap:5px}.tbl .wind .u,.tbl .wind small{font-size:11px}
+  .tbl .row.h>span{font-size:12px}}
 </style>
 </head>
 <body>
@@ -5315,6 +5323,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v63</div>
+<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v64</div>
 </body>
 </html>

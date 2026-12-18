@@ -1,7 +1,7 @@
 // فيش بوك: التطبيق يفتح من غير نت بعد أول زيارة.
 // ملفات التطبيق: النت الأول، ولو مفيش نت يتفتح المحفوظ.
 // بيانات الجو (Open-Meteo) مش بتتحفظ هنا، التطبيق بيحفظها بنفسه في localStorage.
-const CACHE = 'fishbook-v63';
+const CACHE = 'fishbook-v64';
 const FILES = ['./', './index.html', './yasser-faq.js', './prices.js', './fish-guide.js','./manifest.webmanifest', './icons/icon-192.png', './icons/badge-96.png', './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css', './vendor/leaflet/images/layers.png', './vendor/leaflet/images/layers-2x.png', './vendor/leaflet/images/marker-icon.png', './vendor/leaflet/images/marker-icon-2x.png', './vendor/leaflet/images/marker-shadow.png'];
 
 self.addEventListener('install', e => {
@@ -37,8 +37,11 @@ self.addEventListener('notificationclick', e => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  // صفحة التطبيق وملفات الكود: نسأل الموقع كل مرة على آخر نسخة (no-cache)، عشان المتصفح ميفتحش نسخة قديمة
+  // من الكاش بتاعه بعد تحديث، زي لما حد يفتح لينك نقطة اتبعتتله. الرد 304 صغير لو الملف متغيرش.
+  const code = e.request.mode === 'navigate' || /(\/|\.html|\.js|\.css|\.webmanifest)$/.test(u.pathname);
   e.respondWith(
-    fetch(e.request)
+    (code ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(e.request))
       .then(r => {
         if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
         return r;
