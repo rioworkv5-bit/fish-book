@@ -1704,8 +1704,11 @@ function saveSes(j){
 let refreshing=null;
 function refreshSes(){
   if(!refreshing)refreshing=(async()=>{
+    /* لو نسخة تانية من التطبيق (المتصفح أو التطبيق المتثبت) جددت الدخول قبلنا، ناخد الدخول الجديد بدل ما نخرج */
+    const cur=ses,other=()=>{try{const o=JSON.parse(localStorage.getItem('fishbook-ses')||'null');return o&&o.access_token&&o.user&&cur&&o.user.id===cur.user.id&&o.refresh_token!==cur.refresh_token&&o.exp-Date.now()>60e3?o:null}catch(e){return null}};
+    const o1=other();if(o1){ses=o1;refreshing=null;return}
     try{saveSes(await sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:ses.refresh_token},noAuth:true}))}
-    catch(e){if(e.status)saveSes(null)}
+    catch(e){if(e.status){const o2=other();if(o2)ses=o2;else saveSes(null)}}
     finally{refreshing=null}})();
   return refreshing;
 }
@@ -2841,7 +2844,7 @@ function manageView(){
   const on=srvOn();
   if(on&&!uid())return `<div class="sec"><h2>الإدارة</h2><span class="muted">ادخل بحسابك عشان تتابع رحلاتك وحجوزاتك. الحساب بيتعمل كصياد أو منظم رحلات أو صاحب مركب، ولكل واحد لوحة مناسبة لشغله.</span></div><div class="card">${authCard()}</div>${logView()}`;
   const d=mgData(),R=roleKey(role),nm=String((me&&me.name)||'').trim()||'حسابي';
-  const head=on?`<div class="card mgh">${avatar(uid(),me&&me.name,'md',me&&me.avatar)}<div class="fbn"><div class="who"><strong>${esc(nm)}</strong>${me&&me.verified?VERIFIED:''}${isPartner()?PARTNER:''}</div><div class="muted">${ROLE_NAME[me&&me.role]||'صياد'}${isAdmin()?' · إدارة':''}</div></div><button class="btn ghost sm" data-act="acct">الحساب</button></div>`
+  const head=on?`<div class="card mgh">${avatar(uid(),me&&me.name,'md',me&&me.avatar)}<div class="fbn"><div class="who"><strong>${esc(nm)}</strong>${me&&me.verified?VERIFIED:''}${isPartner()?PARTNER:''}</div><div class="muted">${ROLE_NAME[me&&me.role]||'صياد'}${isAdmin()?' · إدارة':''}</div></div><button class="btn ghost sm" data-act="acct">الحساب</button></div>${isAdmin()&&mtab!=='adm'?'<div class="sec" style="margin-top:10px"><button class="btn ghost" data-act="mtab" data-t="adm">لوحة المالك</button></div>':''}`
     :`<div class="sec"><h2>الإدارة</h2>${srvNote()}<span class="muted">ده عرض تجريبي للوحة ${R==='owner'?'صاحب المركب':R==='angler'?'الصياد':'منظم الرحلات'}. غيّر نوع الحساب من تحت عشان تشوف الباقي.</span></div>`;
   const tabs=(on&&isAdmin()?[['adm','لوحة المالك']]:[]).concat(partnerTab()?[['partner','مهام الشريك']]:[],R==='angler'?[['over','رحلاتي'],['log','سجل صيدي']]:R==='captain'?[['over','الرئيسية'],['cal','الجدول'],['people','الحجوزات']]:(labs()?[['assist','مساعدك']]:[]).concat([['over','الرئيسية'],['cal','الجدول']]).concat(R==='owner'?[['rep','التقارير'],['boats','مراكبي'],['trips','الرحلات'],['people','الحجوزات'],['biz','إدارة المركب']]:[['trips','الرحلات'],['people','المشتركين'],['boats','المراكب']],[['rates','التقييمات']],myBk().length&&on?[['mine','حجوزاتي أنا']]:[],logs.length||mtab==='log'?[['log','سجل صيدي']]:[]));
   if(labs()&&(R==='owner'||R==='org')&&!asDef){asDef=true;mtab='assist'}
@@ -5240,6 +5243,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v59</div>
+<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v60</div>
 </body>
 </html>
