@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gcsgdfcufktrjsuhfqlf.supabase.co https://server.arcgisonline.com https://tiles.openseamap.org https://i.ytimg.com; media-src 'self' blob: https://gcsgdfcufktrjsuhfqlf.supabase.co; connect-src 'self' https://gcsgdfcufktrjsuhfqlf.supabase.co https://api.open-meteo.com https://marine-api.open-meteo.com https://www.gmrt.org https://wms.gebco.net; frame-src https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>فيش بوك تجريبي</title>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -3863,8 +3864,8 @@ function loadLeaflet(){
   if(window.L)return Promise.resolve();
   if(mapLoad)return mapLoad;
   return mapLoad=new Promise((ok,no)=>{
-    const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
-    const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=ok;s.onerror=()=>{mapLoad=null;s.remove();no(new Error('leaflet'))};document.head.appendChild(s)});
+    const c=document.createElement('link');c.rel='stylesheet';c.href='vendor/leaflet/leaflet.css';document.head.appendChild(c);
+    const s=document.createElement('script');s.src='vendor/leaflet/leaflet.js';s.onload=ok;s.onerror=()=>{mapLoad=null;s.remove();no(new Error('leaflet'))};document.head.appendChild(s)});
 }
 /* إحداثيات بالدرجات والدقايق زي أجهزة الملاحة */
 const dm=(v,p,n)=>{const t=Math.round(Math.abs(v)*60000),d=Math.floor(t/60000);return d+'°'+((t-d*60000)/1000).toFixed(3).padStart(6,'0')+'′ '+(v>=0?p:n)};
