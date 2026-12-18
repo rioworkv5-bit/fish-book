@@ -3941,7 +3941,7 @@ function mapBar(){
     <div class="rowbtns"><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
   else if(mapSel&&mapSel.t==='mark'){const m=marks.find(x=>x.id===mapSel.id);
     h=m?`<strong>${esc(m.name)}</strong><div class="pos">${posText(m.lat,m.lon)}</div>${depthLine(m)}${fromMe(m)}
-    ${bmOn()?'<div class="rowbtns"><button class="btn" data-act="arto">ارسم مسار لهنا</button></div>':''}<div class="rowbtns"><button class="btn ghost" data-act="markdel" data-id="${m.id}">امسح النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
+    ${bmOn()?'<div class="rowbtns"><button class="btn" data-act="arto">ارسم مسار لهنا</button></div>':''}<div class="rowbtns"><button class="btn" data-act="markshare" data-id="${m.id}">ابعت النقطة</button></div><div class="rowbtns"><button class="btn ghost" data-act="markdel" data-id="${m.id}">امسح النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
   else if(mapSel&&mapSel.t==='area'){const a=AREAS.find(x=>x.id===mapSel.id);
     h=`<strong>${a.name}</strong>${mapSel.near!=null?'<span class="muted">أقرب منطقة ليها جو في التطبيق ('+BM.fmtNm(mapSel.near)+' ميل من نص الخريطة)</span>':''}${fromMe(a)}<div class="rowbtns"><button class="btn" data-act="areago" data-id="${a.id}">جو ومؤشر صيد ${a.name}</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`}
   if(!h&&!mapNote&&meWatch!==null&&!can('track'))h=`<strong>موقعك ظاهر على الخريطة</strong><span class="muted">تسجيل التراك (خط سيرك في البحر) في باقة ماكس.</span><div class="rowbtns"><button class="btn" data-act="plans">اشترك في ماكس</button><button class="btn ghost" data-act="trackstop">وقّف</button></div>`;
@@ -4023,7 +4023,7 @@ function mapApplyGo(){
   if(gt)map.fitBounds(L.latLngBounds(gt.p).pad(.2),{animate:false});
   else if(g.fit&&rt&&rt.pts.length>1)map.fitBounds(L.latLngBounds(rt.pts).pad(.3),{animate:false});
   else if(g.fit&&rt&&rt.pts.length)map.setView(rt.pts[0],12,{animate:false});
-  else if(typeof g.lat==='number'){map.setView([g.lat,g.lon],Math.max(map.getZoom(),g.z||13),{animate:false});if(g.sel){mapPin(null);mapSel=g.sel;const c=logs.find(x=>x.id===g.sel.id);if(c)fetchDepth(c)}}
+  else if(typeof g.lat==='number'){map.setView([g.lat,g.lon],Math.max(map.getZoom(),g.z||13),{animate:false});if(g.pt){mapSel=g.pt;mapPin(mapSel);fetchDepth(mapSel)}if(g.sel){mapPin(null);mapSel=g.sel;const c=logs.find(x=>x.id===g.sel.id);if(c)fetchDepth(c)}}
   mapBar();
 }
 /* ---------- خط سير الرحلة ----------
@@ -4488,6 +4488,8 @@ function goParse(raw){
     return m?ok(+m[1],+m[2]):null}
   /* «27,5 33,8»: الفاصلة اللي بين رقمين لازقين فاصلة عشرية؛ الفاصلة بين الإحداثيتين بيبقى بعدها مسافة أو بتتكتب نقطة */
   s=s.replace(/شمال/g,' N ').replace(/جنوب/g,' S ').replace(/شرق/g,' E ').replace(/غرب/g,' W ').toUpperCase();
+  /* «27.25.548» زي شاشة الـ GPS من غير علامة الدرجة: درجات.دقايق.كسر الدقيقة */
+  s=s.replace(/(^|[^\d.])(-?\d{1,3})\.(\d{1,2})\.(\d+)(?![\d.])/g,'$1$2 $3.$4');
   if(!/\d\.\d/.test(s)&&/\d,\d[^,]*\s\D*\d+,\d/.test(s))s=s.replace(/(\d),(\d)/g,'$1.$2');
   const tk=s.match(/-?\d+(?:\.\d+)?|[NSEW]/g);if(!tk)return null;
   const isH=t=>/^[NSEW]$/.test(t),nums=tk.filter(t=>!isH(t)),lets=tk.filter(isH);
@@ -4514,9 +4516,16 @@ function openGoto(){
     <div class="err" id="goErr" role="alert"></div>
     <div class="rowbtns"><button class="btn" type="submit">روح</button>${navigator.clipboard&&navigator.clipboard.readText?'<button class="btn ghost" type="button" data-act="gopaste">الصق</button>':''}<button class="btn ghost" type="button" data-act="close">إلغاء</button></div></form>
   <span class="muted">أشكال بتنفع:</span>
-  <ul class="bd-why" dir="ltr" style="padding-inline-start:18px;margin:4px 0;font-variant-numeric:tabular-nums"><li>27.2345, 33.8123</li><li>27°14.070′N 33°48.738′E</li><li>27 14 04 N 33 48 44 E</li><li>N27 14.07 E033 48.74</li></ul>
+  <ul class="bd-why" dir="ltr" style="padding-inline-start:18px;margin:4px 0;font-variant-numeric:tabular-nums"><li>27.2345, 33.8123</li><li>27.25.548, 033.52.539</li><li>27°14.070′N 33°48.738′E</li><li>27 14 04 N 33 48 44 E</li><li>N27 14.07 E033 48.74</li></ul>
   <span class="muted">وتقدر تكتب «شمال» و«شرق» بالعربي، والأرقام العربي بتنفع.</span>`;
   $('#ovl').hidden=false;const q=$('#goQ');q.focus();q.select()}
+/* ابعت نقطة محفوظة: الإحداثيات زي شاشة الـ GPS، ولينك يفتحها في فيش بوك، ولينك جوجل ماب */
+const gpsText=(lat,lon)=>{const f=(v,w,p,n)=>{const t=Math.round(Math.abs(v)*60000),d=Math.floor(t/60000);return (v>=0?p:n)+' '+String(d).padStart(w,'0')+'°'+((t-d*60000)/1000).toFixed(3).padStart(6,'0')+'′'};return f(lat,2,'N','S')+'  '+f(lon,3,'E','W')};
+function shareMark(m){
+  const ll=m.lat.toFixed(5)+','+m.lon.toFixed(5),app=APP_URL+'?pt='+ll+'&n='+encodeURIComponent(m.name)+'#map';
+  const txt='📍 '+m.name+'\n'+gpsText(m.lat,m.lon)+'\n'+ll+'\n\nافتحها على خريطة فيش بوك:\n'+app+'\n\nجوجل ماب:\nhttps://maps.google.com/?q='+ll;
+  if(navigator.share){navigator.share({title:m.name,text:txt}).catch(()=>{});return}
+  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')}
 function gotoPos(p){
   if(!map)return;map.setView([p.lat,p.lon],Math.max(map.getZoom(),14),{animate:false});
   mapSel={t:'pin',lat:p.lat,lon:p.lon};mapPin(mapSel);mapBar();fetchDepth(mapSel);
@@ -4990,6 +4999,7 @@ document.addEventListener('click',e=>{
   else if(act==='mapleg')openLegendInfo();
   else if(act==='maplay'){if(bmOn())openLayers()}
   else if(act==='gotoopen')openGoto();
+  else if(act==='markshare'){const m=marks.find(x=>x.id===Number(a.dataset.id));if(m)shareMark(m)}
   else if(act==='gopaste'){navigator.clipboard.readText().then(t=>{const q=$('#goQ');if(q){q.value=(t||'').trim().slice(0,600);q.focus()}}).catch(()=>{const e=$('#goErr');if(e)e.textContent='الموبايل مسمحش باللصق. دوس جوه الخانة واختار «لصق».'})}
   else if(act==='lyt')layerToggle(a.dataset.k);
   else if(act==='lybase'){setMapBase(a.dataset.b);openLayers()}
@@ -5116,7 +5126,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='goForm'){
     const v=$('#goQ').value.trim(),p=goParse(v);
     if(!v){$('#goErr').textContent='اكتب الإحداثيات الأول.';return}
-    if(!p){$('#goErr').textContent=/goo\.gl|maps\.app/i.test(v)?'اللينك ده مختصر ومفيهوش الإحداثيات. افتحه في جوجل ماب، دوس على المكان، وانسخ الإحداثيات اللي بتظهر.':'مفهمتش الإحداثيات دي. اكتب رقمين زي 27.2345, 33.8123 أو بالدرجات والدقايق زي 27°14.070′N 33°48.738′E.';return}
+    if(!p){$('#goErr').innerHTML=/goo\.gl|maps\.app/i.test(v)?'اللينك ده مختصر ومفيهوش الإحداثيات. افتحه في جوجل ماب، دوس على المكان، وانسخ الإحداثيات اللي بتظهر.':'مفهمتش الإحداثيات دي. اكتبها زي اللي على جهاز الـ GPS: <bdi dir="ltr">N27 25.548 E033 52.539</bdi> أو <bdi dir="ltr">27.4258, 33.8757</bdi>';return}
     lsSet('fishbook-goto',v.slice(0,600));closeSheet();gotoPos(p);return}
   if(e.target.id==='trkForm'){
     const name=$('#tName').value.trim();
@@ -5273,6 +5283,11 @@ document.addEventListener('submit',e=>{
 function fromHash(){let h=(location.hash||'').slice(1);if(h==='log'){h='manage';mtab='log'}if(['home','trips','map','community','ask','log','manage'].includes(h)&&h!==view){view=h;render()}}
 window.addEventListener('hashchange',fromHash);
 let h0=(location.hash||'').slice(1);if(h0==='log'){h0='manage';mtab='log'}if(['home','trips','map','community','ask','log','manage'].includes(h0))view=h0;
+/* نقطة حد بعتهالك (?pt=lat,lon&n=الاسم): افتح الخريطة عليها وخليه يقدر يحفظها */
+(()=>{try{const q=new URLSearchParams(location.search),v=q.get('pt');if(!v)return;const p=goParse(v);if(!p)return;
+  const n=String(q.get('n')||'').trim().slice(0,30);
+  mapGo={lat:p.lat,lon:p.lon,z:14,pt:{t:'pin',lat:p.lat,lon:p.lon,name:n,title:n?'نقطة اتبعتتلك: '+n:'نقطة اتبعتتلك'}};view='map';
+  q.delete('pt');q.delete('n');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+'#map')}catch(e){}})();
 /* آخر جو متحمّل (لو أحدث من 6 ساعات) يظهر فورًا، وبعدين نحدّث من النت */
 try{const c=JSON.parse(localStorage.getItem('fishbook-live')||'null');if(c&&c.area===area.id&&c.wj&&c.wj.hourly&&Date.now()-c.at<6*3600e3){applyLive(c.wj,c.mj);live='cache';liveAt=c.at}}catch(e){}
 if(live!=='cache')useSnap();
@@ -5300,6 +5315,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v62</div>
+<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v63</div>
 </body>
 </html>

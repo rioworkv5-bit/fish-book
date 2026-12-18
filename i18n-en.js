@@ -2000,7 +2000,10 @@ window.I18N_EN={
 "اكتب الإحداثيات الأول.":"Type the coordinates first.",
 "الموبايل مسمحش باللصق. دوس جوه الخانة واختار «لصق».":"The phone didn't allow pasting. Tap inside the box and choose Paste.",
 "اللينك ده مختصر ومفيهوش الإحداثيات. افتحه في جوجل ماب، دوس على المكان، وانسخ الإحداثيات اللي بتظهر.":"This is a short link without coordinates. Open it in Google Maps, tap the place, and copy the coordinates shown.",
-"مفهمتش الإحداثيات دي. اكتب رقمين زي 27.2345, 33.8123 أو بالدرجات والدقايق زي 27°14.070′N 33°48.738′E.":"Couldn't read these coordinates. Type two numbers like 27.2345, 33.8123 or degrees and minutes like 27°14.070′N 33°48.738′E.",
+"مفهمتش الإحداثيات دي. اكتبها زي اللي على جهاز الـ GPS:":"Couldn't read these coordinates. Type them like your GPS shows them:",
 "زرار روح لمكان":"Go to a place button",
+"ابعت النقطة":"Send this point",
+"نقطة اتبعتتلك":"A point sent to you",
+"نقطة اتبعتتلك:":"A point sent to you:",
 "(العدسة): اكتب الإحداثيات أو الصق لينك خريطة، والخريطة تنقلك هناك.":"(the magnifier): type coordinates or paste a map link, and the map takes you there."
 };
