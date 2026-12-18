@@ -1988,5 +1988,19 @@ window.I18N_EN={
 "الجايين":"upcoming",
 "لسه مفيش حجوزات على رحلاتك الجاية":"No bookings on your upcoming trips yet",
 "ابعت رحلتك للناس على واتساب":"Send your trip to people on WhatsApp",
-"أهلًا يا":"Hi"
+"أهلًا يا":"Hi",
+"روح لمكان":"Go to a place",
+"روح لمكان: اكتب الإحداثيات أو الصق لينك خريطة":"Go to a place: type coordinates or paste a map link",
+"اكتب إحداثيات المكان بأي شكل، أو الصق لينك من جوجل ماب أو واتساب، والخريطة هتنقلك هناك.":"Type the coordinates in any format, or paste a Google Maps or WhatsApp link, and the map takes you there.",
+"الإحداثيات أو اللينك":"Coordinates or link",
+"روح":"Go",
+"الصق":"Paste",
+"أشكال بتنفع:":"Formats that work:",
+"وتقدر تكتب «شمال» و«شرق» بالعربي، والأرقام العربي بتنفع.":"You can also write north/east in Arabic, and Arabic digits work.",
+"اكتب الإحداثيات الأول.":"Type the coordinates first.",
+"الموبايل مسمحش باللصق. دوس جوه الخانة واختار «لصق».":"The phone didn't allow pasting. Tap inside the box and choose Paste.",
+"اللينك ده مختصر ومفيهوش الإحداثيات. افتحه في جوجل ماب، دوس على المكان، وانسخ الإحداثيات اللي بتظهر.":"This is a short link without coordinates. Open it in Google Maps, tap the place, and copy the coordinates shown.",
+"مفهمتش الإحداثيات دي. اكتب رقمين زي 27.2345, 33.8123 أو بالدرجات والدقايق زي 27°14.070′N 33°48.738′E.":"Couldn't read these coordinates. Type two numbers like 27.2345, 33.8123 or degrees and minutes like 27°14.070′N 33°48.738′E.",
+"زرار روح لمكان":"Go to a place button",
+"(العدسة): اكتب الإحداثيات أو الصق لينك خريطة، والخريطة تنقلك هناك.":"(the magnifier): type coordinates or paste a map link, and the map takes you there."
 };
