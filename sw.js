@@ -1,7 +1,7 @@
 // فيش بوك: التطبيق يفتح من غير نت بعد أول زيارة.
 // ملفات التطبيق: النت الأول، ولو مفيش نت يتفتح المحفوظ.
 // بيانات الجو (Open-Meteo) مش بتتحفظ هنا، التطبيق بيحفظها بنفسه في localStorage.
-const CACHE = 'fishbook-v64';
+const CACHE = 'fishbook-v65';
 const FILES = ['./', './index.html', './yasser-faq.js', './prices.js', './fish-guide.js','./manifest.webmanifest', './icons/icon-192.png', './icons/badge-96.png', './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css', './vendor/leaflet/images/layers.png', './vendor/leaflet/images/layers-2x.png', './vendor/leaflet/images/marker-icon.png', './vendor/leaflet/images/marker-icon-2x.png', './vendor/leaflet/images/marker-shadow.png'];
 
 self.addEventListener('install', e => {
