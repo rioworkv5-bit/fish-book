@@ -81,7 +81,7 @@ async function morning() {
   /* تقرير البحر: نفس كلمة التطبيق (اطلع / خلي بالك / بلاش النهارده) ونفس الحدود:
      رياح 22 عقدة أو موج 1.5 متر = بلاش، رياح 15 أو موج 1 متر = خلي بالك. الرياح متوسط 3 نماذج زي التطبيق. */
   const MODELS = ["gfs_seamless", "ecmwf_ifs025", "icon_seamless"];
-  const wx: Record<string, { w: number; mw: number; mv: number | null } | null> = {};
+  const wx: Record<string, { w: number; mw: number; mv: number | null; full: boolean } | null> = {};
   let sent = 0;
   for (const s of subs ?? []) {
     const key = s.lat + "," + s.lon;
@@ -92,22 +92,24 @@ async function morning() {
         const cols = MODELS.map((m) => j.hourly["wind_speed_10m_" + m]).filter((c) => Array.isArray(c));
         const hrs = Array.from({ length: 13 }, (_, i) => i + 5); // 5 الصبح لـ 5 العصر
         const per = hrs.map((h) => { const v = cols.map((c) => c[h]).filter((x) => typeof x === "number"); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }).filter((x) => x !== null) as number[];
-        let mv: number | null = null;
+        let mv: number | null = null, waveFull = false;
         try {
           const m = await (await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${s.lat}&longitude=${s.lon}&hourly=wave_height&timezone=Africa%2FCairo&forecast_days=1`)).json();
           const wv = hrs.map((h) => m.hourly.wave_height[h]).filter((x: unknown) => typeof x === "number") as number[];
           if (wv.length) mv = Math.max(...wv);
+          waveFull = wv.length === hrs.length;
         } catch (_) { /* من غير موج */ }
-        if (per.length) wx[key] = { w: Math.round(per.reduce((a, b) => a + b, 0) / per.length), mw: Math.round(Math.max(...per)), mv };
+        if (per.length) wx[key] = { w: Math.round(per.reduce((a, b) => a + b, 0) / per.length), mw: Math.round(Math.max(...per)), mv, full: waveFull && cols.length === MODELS.length && hrs.every((h) => cols.every((c) => typeof c[h] === "number")) };
       } catch (_) { /* من غير جو */ }
     }
     const x = wx[key];
     let head = "صباح الخير من فيش بوك", body;
     if (x) {
       const bad = x.mw >= 22 || (x.mv !== null && x.mv >= 1.5), warn = x.mw >= 15 || (x.mv !== null && x.mv >= 1);
-      head = bad ? "بلاش النهارده" : warn ? "خلي بالك النهارده" : "اطلع، البحر كويس النهارده";
+      // من غير بيانات كاملة للرياح والموج مفيش «اطلع»
+      head = bad ? "بلاش النهارده" : warn || !x.full ? "خلي بالك النهارده" : "اطلع، البحر كويس النهارده";
       body = `${s.area_name}: رياح النهار حوالي ${x.w} عقدة (أعلى ${x.mw})` + (x.mv === null ? "" : `، والموج لحد ${x.mv.toFixed(1)} متر`) +
-        `. ${fasad ? "فساد" : "حمل"}. افتح تسمع تقرير ياسر وأحسن ساعات النهارده.`;
+        `. ${fasad ? "فساد" : "حمل"}. ${x.full ? "" : "بيانات البحر ناقصة، اتأكد قبل ما تطلع. "}افتح تسمع تقرير ياسر وأحسن ساعات النهارده.`;
     } else body = `${day} ${HM[mon - 1]}: ${fasad ? "فساد، تيار ضعيف" : "حمل، تيار قوي"}. افتح التطبيق تشوف تقرير البحر.`;
     if (await send(s as Sub, { title: head, body, url: "./?report=1#home" })) sent++;
   }
