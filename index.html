@@ -404,7 +404,7 @@ main[hidden]{display:none}
 .wrk{position:absolute;transform:translate(-50%,-50%);width:36px;height:28px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer}
 .wrk svg{width:34px;height:21px;flex:none}.wrk span{position:absolute;top:23px;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 11px/1.3 var(--font);color:#fff;text-shadow:1px 0 0 #2B0733,-1px 0 0 #2B0733,0 1px 0 #2B0733,0 -1px 0 #2B0733,0 0 4px #2B0733}
 .wrk.rig svg{width:23px;height:23px}
-.wrk.sm{width:22px;height:16px}.wrk.sm svg{width:21px;height:13px}.wrk.rig.sm svg{width:12px;height:12px}
+.wrk.sm{width:22px;height:16px}.wrk.sm svg{width:21px;height:13px}.wrk.rig.r1,.wrk.rig.r2{width:16px;height:16px}.wrk.rig.r1 svg{width:5px;height:5px}.wrk.rig.r2 svg{width:8px;height:8px}.wrk.rig.r3 svg{width:14px;height:14px}
 .pl .pa{color:#134B70;font-size:12px;line-height:1}
 .pl.t-fish{background:#0B7C88;color:#fff;text-shadow:none;border-radius:999px;padding:1px 9px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .pl.t-reef{color:#B9FFD9;border-color:rgba(185,255,217,.7)}.pl.t-isl,.pl.t-cape{cursor:default}
@@ -4265,7 +4265,7 @@ function mapDetail(){
     const n=wrName(p),q=map.latLngToContainerPoint([p.lat,p.lon]),nm=z>=10&&!!n&&fits(p.lat,p.lon,'xx'+n),g=z>=10?20:11;
     if(!nm&&z<15&&placed.some(o=>o.w&&Math.hypot(o.w.x-q.x,o.w.y-q.y)<g))continue;
     if(nm)placed[placed.length-1].w=q;else placed.push({x1:q.x-12,x2:q.x+12,y1:q.y-12,y2:q.y+12,w:q});
-    L.marker([p.lat,p.lon],{keyboard:false,icon:L.divIcon({className:'',html:'<div class="wrk'+(rg?' rig':'')+(z<10?' sm':'')+'">'+(rg?RG_SVG:WR_SVG)+(nm?'<span translate="no">'+esc(n)+'</span>':'')+'</div>',iconSize:[0,0]})})
+    L.marker([p.lat,p.lon],{keyboard:false,icon:L.divIcon({className:'',html:'<div class="wrk'+(rg?' rig'+(z<9?' r1':z<10?' r2':z<12?' r3':''):z<10?' sm':'')+'">'+(rg?RG_SVG:WR_SVG)+(nm?'<span translate="no">'+esc(n)+'</span>':'')+'</div>',iconSize:[0,0]})})
       .on('click',()=>{mapSel={t:'pin',lat:p.lat,lon:p.lon,title:(rg?'بريمة بترول':'مركب غرقانة')+(n?': '+n:''),name:n||(rg?'بريمة':''),wr:!rg&&p.a&&p.n!==p.a?p.n:' ',rg};mapPin(null);mapBar();fetchDepth(mapSel)}).addTo(lblLy)}
   if(!detOn||z<9)return;
   let n=0;

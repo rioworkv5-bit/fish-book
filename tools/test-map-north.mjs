@@ -13,6 +13,7 @@ await t('البريمات: علامة، والاسم بيطلع لما تقف ع
   await at(28.2489,33.2554,12);assert.equal(await nm(),'بريمة بترول');assert.ok(await ev("document.querySelectorAll('.wrk.rig').length")>=2);
   await ev("document.querySelector('.wrk.rig').click();1");await wait(1000);const x=await ev("document.getElementById('mapBar').innerText");assert.match(x,/بريمة بترول/);assert.match(x,/ممنوع الصيد/);assert.match(x,/احفظ النقطة/);await shot('g-rigcard');await ev("mapSel=null;mapBar();1");
   await ev("layerToggle('rg');1");assert.equal(await ev("document.querySelectorAll('.wrk.rig').length"),0);assert.equal(await nm(),'');await ev("layerToggle('rg');openLayers();1");await wait(400);await shot('g-layers');await ev("closeSheet();1")});
+await t('البريمة صغيرة من بعيد وبتكبر لما تقرّب',async()=>{const W=[];for(const z of [8,9,11,13]){await at(27.87672,33.68636,z);W.push(await ev("document.querySelector('.wrk.rig svg').getBoundingClientRect().width"));await shot('r-z'+z)}assert.deepEqual(W.map(Math.round),[5,8,14,23])});
 await t('كل البريمات في المية، ومفيش اتنين فوق بعض',async()=>{const R=await ev("det.pts.filter(p=>p.t==='rig').map(p=>[p.lat,p.lon,landIx.onLand(p.lat,p.lon)])");assert.equal(R.length,122);assert.ok(R.every(r=>!r[2]));
   for(let i=0;i<R.length;i++)for(let j=0;j<i;j++)assert.ok(Math.hypot((R[i][0]-R[j][0])*111e3,(R[i][1]-R[j][1])*98e3)>100)});
 await t('مفيش أخطاء في الصفحة',async()=>{assert.deepEqual(b.errs,[])});
