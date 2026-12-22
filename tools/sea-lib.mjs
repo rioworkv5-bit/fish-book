@@ -5,10 +5,10 @@ import http from 'node:http';import fs from 'node:fs';import os from 'node:os';i
 export const root=process.env.ROOT?path.resolve(process.env.ROOT):path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 export const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg'};
-/* sw: true يسيب الـservice worker يشتغل. srv.hits عدد مرات طلب كل ملف. srv.mode: 'ok' | 'hang' (الشبكة موجودة وميتة) | 'fail' */
+/* sw: true يسيب الـservice worker يشتغل. srv.hits عدد مرات طلب كل ملف. srv.slow تأخير كل رد بالملي ثانية. srv.mode: 'ok' | 'hang' (الشبكة موجودة وميتة) | 'fail' */
 export async function serve({sw=false,edit=null}={}){
-  const o={hits:{},mode:'ok',bad:new Set()};
-  const srv=http.createServer((q,r)=>{const p=decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/^\/+/,'')||'index.html',f=path.resolve(root,p);o.hits[p]=(o.hits[p]||0)+1;
+  const o={hits:{},mode:'ok',slow:0,bad:new Set()};
+  const srv=http.createServer(async (q,r)=>{if(o.slow)await wait(o.slow);const p=decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/^\/+/,'')||'index.html',f=path.resolve(root,p);o.hits[p]=(o.hits[p]||0)+1;
     if(o.mode==='hang')return;if(o.mode==='fail'||o.bad.has(p)){r.writeHead(503);r.end();return}
     if(!f.startsWith(root)||!fs.existsSync(f)||!fs.statSync(f).isFile()||(p==='sw.js'&&!sw)){r.writeHead(404);r.end();return}
     let b=fs.readFileSync(f);if(edit)b=edit(p,b)||b;const h={'Content-Type':TYPES[path.extname(f)]||'application/octet-stream','Cache-Control':'max-age=600'};

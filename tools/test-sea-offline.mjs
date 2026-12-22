@@ -18,8 +18,9 @@ await t('النسخة القديمة كانت حافظة ملفات خريطة: 
 await t('قبل التحميل: بيقول مش متحمّلة، وبيعرض الحجم',async()=>{
   await b.until("!!navigator.serviceWorker.controller",20000);await ev("go('map')");await up(40000);await tap('[data-act=offopen]');await b.until("/ميجا/.test(document.getElementById('offBox').innerText)");assert.match(await box(),/مش متحمّلة/);assert.equal(await ev("offSt.ok"),false);await shot('12-offline-before.png')});
 await t('النت وقع في نص التحميل: بيقول، وبيكمّل على اللي نزل',async()=>{
-  await tap('[data-act=offgo]');await b.until("dl&&dl.done>60",60000);await shot('13-offline-progress.png');s.mode='fail';await dlEnd(120000);assert.match(await box(),/النت وقع|لسه ناقص/);assert.notEqual(await ev("offSt.ok"),true);
-  s.mode='ok';const had=N-await ev("offMissing(Object.keys(offList)).then(m=>m.length)");assert.ok(had>60);corrupt=1;await tap('[data-act=offgo]');await b.until("dl&&dl.n>0");const n=await ev("dl.n");assert.ok(n<=N-had+1,n+' '+had);
+  /* السيرفر المحلي سريع جدًا: من غير تأخير، التحميل ممكن يخلص قبل ما نقطع النت */
+  s.slow=60;await tap('[data-act=offgo]');await b.until("dl&&dl.done>60",60000);await shot('13-offline-progress.png');assert.ok(await ev("dl.on"),'التحميل خلص قبل قطع النت');s.mode='fail';try{await dlEnd(120000)}finally{s.mode='ok';s.slow=0}assert.match(await box(),/النت وقع|لسه ناقص/);assert.notEqual(await ev("offSt.ok"),true);
+  const had=N-await ev("offMissing(Object.keys(offList)).then(m=>m.length)");assert.ok(had>60);corrupt=1;await tap('[data-act=offgo]');await b.until("dl&&dl.n>0");const n=await ev("dl.n");assert.ok(n<=N-had+1,n+' '+had);
   await dlEnd(180000);assert.match(await box(),/جاهزة من غير نت/);await b.until("offSize.near===0");await shot('14-offline-ready.png')});
 await t('كل ملف في المخزن بحجمه وبصمته، والملف اللي وصل ناقص اتجاب تاني',async()=>{
   assert.equal(await ev("offMissing(Object.keys(offList)).then(m=>m.length)"),0);assert.ok(corrupt<=0);
