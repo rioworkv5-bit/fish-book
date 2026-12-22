@@ -53,9 +53,9 @@ ok('البحيرات والمراسي جوه البر (زي الجونة) بتف
 
 ok('خطوط الأعماق مابتعديش على البر',()=>{
   const c=J('contours.json');let pts=0,bad=0;
-  for(const k in c.levels)for(const a of c.levels[k]){let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];pts++;if(ix.onLand(y/c.q,x/c.q))bad++}}
-  /* أطراف الخط اللي اتقصت على الساحل بالظبط ممكن تقع على البر بالتقريب (الأرقام متخزنة لأقرب 11 متر) */
-  assert.ok(bad/pts<.004,bad+' نقطة من '+pts+' على البر');
+  for(const k in c.levels)for(const a of c.levels[k]){let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];if(i===0||i===a.length-2)continue;pts++;if(ix.onLand(y/c.q,x/c.q))bad++}}
+  /* أطراف الخط اللي اتقصت على الساحل بالظبط ممكن تقع على البر بالتقريب (الأرقام متخزنة لأقرب 11 متر)، فبنختبر اللي بينهم بس */
+  assert.ok(bad/pts<.001,bad+' نقطة من '+pts+' على البر');
 });
 
 ok('رسم اليابس: الساحل بيترسم وحدود المربعات لأ',()=>{

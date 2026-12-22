@@ -16,8 +16,10 @@ import path from 'node:path';
 const [coastFile, outArg, waterFile] = process.argv.slice(2);
 const outDir = path.resolve(outArg || 'data'); fs.mkdirSync(outDir, { recursive: true });
 // منطقة الطلب (أوسع) ومنطقة الخريطة (اللي بنكتبها)
-const R = { x0: 32.8, y0: 24.4, x1: 36.1, y1: 28.4 };
-const B = { x0: 32.9, y0: 24.5, x1: 36.0, y1: 28.3 };
+// BOX=x0,y0,x1,y1 يغيّر المنطقة. MERGE=1 يضم المنطقة الجديدة على land.json الموجود بدل ما يستبدله (كده اتضاف خليج السويس والعقبة 2026-12-22:
+//   BOX=32.2,28.3,36.0,30.1 MERGE=1، والمية اللي غرب 32.9 تحت 28.3 كلها صحرا فبتتعلّم يابس)
+const [bx0, by0, bx1, by1] = (process.env.BOX || '32.9,24.5,36.0,28.3').split(',').map(Number);
+const B = { x0: bx0, y0: by0, x1: bx1, y1: by1 }, R = { x0: bx0 - 0.1, y0: by0 - 0.1, x1: bx1 + 0.1, y1: by1 + 0.05 };
 const CELL = 0.1, Q = 1e5;
 
 /* ---------- 1) لمّ الطرق في سلاسل ---------- */
@@ -165,7 +167,17 @@ if (waterFile) {
   }
   console.log('inland water areas:', nw, 'in', Object.keys(water).length, 'cells,', wpts, 'pts');
 }
-const land = { q: Q, cell: CELL, x0: B.x0, y0: B.y0, nx: NX, ny: NY, src: 'OpenStreetMap coastline + water (2026-12-03)', cells, water };
+const fresh = { q: Q, cell: CELL, x0: B.x0, y0: B.y0, nx: NX, ny: NY, src: 'OpenStreetMap coastline + water (2026-12-03)', cells, water };
+let land = fresh;
+if (process.env.MERGE) {
+  const old = JSON.parse(fs.readFileSync(path.join(outDir, 'land.json'), 'utf8')), i0 = Math.round((old.x0 - B.x0) / CELL), j0 = Math.round((B.y0 - old.y0) / CELL);
+  if (i0 < 0 || j0 !== old.ny) throw new Error('MERGE: المنطقة الجديدة لازم تبدأ فوق القديمة على طول');
+  land = { ...old, x0: B.x0, nx: Math.max(NX, old.nx + i0), ny: old.ny + NY, src: 'OpenStreetMap coastline + water (2026-12-03, north 2026-12-22)', cells: {}, water: {} };
+  const sh = (o, d, di, dj) => { for (const k in o) { const [i, j] = k.split(':').map(Number); d[(i + di) + ':' + (j + dj)] = o[k]; } };
+  sh(old.cells, land.cells, i0, 0); sh(old.water || {}, land.water, i0, 0); sh(cells, land.cells, 0, j0); sh(water, land.water, 0, j0);
+  for (let j = 0; j < old.ny; j++) for (let i = 0; i < i0; i++) land.cells[i + ':' + j] = 1;
+  Object.keys(cells).forEach(k => delete cells[k]); Object.assign(cells, land.cells); Object.keys(water).forEach(k => delete water[k]); Object.assign(water, land.water); B.y0 = old.y0;
+}
 fs.writeFileSync(path.join(outDir, 'land.json'), JSON.stringify(land));
 console.log('land cells:', Object.keys(cells).length, '(all land:', full + ')', npts, 'pts,', (fs.statSync(path.join(outDir, 'land.json')).size / 1024 | 0) + ' KB');
 

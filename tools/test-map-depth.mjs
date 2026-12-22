@@ -10,13 +10,13 @@ function png(f){const b=fs.readFileSync(new URL('../data/'+f,import.meta.url));l
     if(ft===1)p=a;else if(ft===2)p=u;else if(ft===3)p=(a+u)>>1;else if(ft===4){const e=a+u-q,pa=Math.abs(e-a),pb=Math.abs(e-u),pc=Math.abs(e-q);p=pa<=pb&&pa<=pc?a:pb<=pc?u:q}out[y*w+x]=(v+p)&255}}
   return {W,H,c,d:out}}
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'),meta=JSON.parse(fs.readFileSync(new URL('../data/contours.json',import.meta.url),'utf8')).grid;
-const dp=png('depth.png'),g={...meta,d:new Uint16Array(meta.w*meta.h)};for(let i=0;i<g.d.length;i++)g.d[i]=dp.d[i*dp.c]<<8|dp.d[i*dp.c+1];
+const dp=png('depth-2.png'),g={...meta,d:new Uint16Array(meta.w*meta.h)};for(let i=0;i<g.d.length;i++)g.d[i]=dp.d[i*dp.c]<<8|dp.d[i*dp.c+1];
 const I=JSON.parse(fs.readFileSync(new URL('../data/atlas/index.json',import.meta.url),'utf8')),T={};
 const at={I,max:8,get:k=>{if(!I.tiles[k])return null;if(!T[k]){const p=png('atlas/'+k+'.png');const d=new Uint16Array(p.W*p.H);for(let i=0;i<d.length;i++)d[i]=p.d[i*p.c];T[k]={w:p.W,h:p.H,d}}return T[k]}};
 const at1=(y,x)=>{const P=at.get(Math.floor(y/I.tile)+'_'+Math.floor(x/I.tile));if(!P)return 0;const v=P.d[(y%I.tile)*P.w+x%I.tile];return v<80?v/10:0};
 const tile=(lat,lon,z)=>({x:Math.floor(M.lonPx(lon,z)/256),y:Math.floor(M.latPx(lat,z)/256),z});
 
-ok('بيانات الشبكة المكتوبة في index.html نفس اللي في contours.json',()=>{const m=/const DG_META=(\{[^}]+\})/.exec(html);assert.deepEqual(vm.runInThisContext('('+m[1]+')'),meta)});
+ok('بيانات الشبكة المكتوبة في index.html نفس اللي في contours.json',()=>{const m=/const DG_META=(\{[^}]+\})/.exec(html);assert.deepEqual({...meta,f:'depth-2.png'},vm.runInThisContext('('+m[1]+')'),meta)});
 ok('الشبكة العالمية: القيمة عند كل نقطة زي ما هي، وبين النقط مابتطلعش بره المدى',()=>{
   let k=0;for(let j=2;j<g.h-3;j+=7)for(let i=2;i<g.w-3;i+=7){const la=g.y1-j*g.cell,lo=g.x0+i*g.cell,v=g.d[j*g.w+i];assert.ok(Math.abs(M.gridSmooth(g,la,lo)-v)<.02*Math.max(1,v*.01)+.01,'نقطة');
     const q=[v,g.d[j*g.w+i+1],g.d[(j+1)*g.w+i],g.d[(j+1)*g.w+i+1]];const s=M.gridSmooth(g,la-.37*g.cell,lo+.61*g.cell);assert.ok(s>=Math.min(...q)-.01&&s<=Math.max(...q)+.01,'بره المدى');k++}assert.ok(k>5000)});

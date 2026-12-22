@@ -1,7 +1,7 @@
 // بيبني ملفات الخريطة: data/contours.json (خطوط الأعماق) و data/reefs.json (الشعاب والنقط).
 // المصادر:
 //   1) شبكة أعماق GMRT بصيغة ESRI ASCII:
-//      https://www.gmrt.org/services/GridServer?minlongitude=32.9&maxlongitude=36.0&minlatitude=24.5&maxlatitude=28.3&format=esriascii&mresolution=200&layer=topo
+//      https://www.gmrt.org/services/GridServer?minlongitude=32.2&maxlongitude=36.0&minlatitude=24.5&maxlatitude=30.05&format=esriascii&mresolution=200&layer=topo
 //   2) شعاب ونقط OpenStreetMap من Overpass (out tags geom) لنفس المنطقة.
 // التشغيل:  npm i d3-contour  ثم  node tools/build-map-data.mjs <grid.asc> <osm.json>
 // اليابس بالظبط (data/land.json) وقص خطوط الأعماق عند الساحل: tools/build-land.mjs، يتشغل بعد الملف ده.
@@ -54,7 +54,7 @@ const span = pts => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, y
   const src = new Float32Array(W * H); let n = 0, num = '';
   for (let i = pos; i <= txt.length; i++) { const c = txt.charCodeAt(i); if (c > 32) num += txt[i]; else if (num) { src[n++] = Number(num); num = ''; } }
   if (n !== W * H) throw new Error('grid size mismatch ' + n + ' vs ' + W * H);
-  // شبكة أعماق خفيفة للقراءة اللحظية تحت علامة نص الخريطة: data/depth.png
+  // شبكة أعماق خفيفة للقراءة اللحظية تحت علامة نص الخريطة: data/depth-2.png
   // تصغير ×4 (حوالي 480 متر للخلية، قريب من دقة المصدر الحقيقية). العمق بالمتر في قناتين: R = العمق÷256، G = الباقي. 0 = بر.
   {
     const G = 4, gw = Math.floor(W / G), gh = Math.floor(H / G), raw = Buffer.alloc((gw * 3 + 1) * gh);
@@ -63,9 +63,9 @@ const span = pts => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, y
         const d = c ? Math.max(0, Math.min(65535, Math.round(-s / c))) : 0; raw[row + 1 + x * 3] = d >> 8; raw[row + 2 + x * 3] = d & 255; } }
     const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type, 'ascii'), data]); const crc = Buffer.alloc(4); crc.writeUInt32BE(zlib.crc32(td) >>> 0); return Buffer.concat([len, td, crc]); };
     const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(gw, 0); ihdr.writeUInt32BE(gh, 4); ihdr[8] = 8; ihdr[9] = 2;
-    fs.writeFileSync(path.join(outDir, 'depth.png'), Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]));
+    fs.writeFileSync(path.join(outDir, 'depth-2.png'), Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]));
     gridMeta = { w: gw, h: gh, cell: cs * G, x0: hdr.xllcorner + cs * G / 2, y1: hdr.yllcorner + H * cs - cs * G / 2 };
-    console.log('depth grid:', gw + 'x' + gh, (fs.statSync(path.join(outDir, 'depth.png')).size / 1024 | 0) + ' KB');
+    console.log('depth grid:', gw + 'x' + gh, (fs.statSync(path.join(outDir, 'depth-2.png')).size / 1024 | 0) + ' KB');
   }
   // تصغير ×2 بالمتوسط (الدقة الحقيقية للمصدر أخشن من الشبكة أصلاً) + تنعيم خفيف
   const F = 2, w = Math.floor(W / F), h = Math.floor(H / F); let g = new Float32Array(w * h);
@@ -142,7 +142,7 @@ const span = pts => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, y
     for (const ln of fs.readFileSync(gnFile, 'utf8').split('\n')) {
       const f = ln.split('\t'); if (f.length < 8) continue;
       const la = +f[4], lo = +f[5], k = KIND[f[7]];
-      if (!k || la < 24.5 || la > 28.3 || lo < 32.9 || lo > 36.0) continue;
+      if (!k || la < 24.5 || la > 30.1 || lo < 32.2 || lo > 36.0) continue;
       if ((k === 'reef' || k === 'rock' || k === 'anch') && coarse(la) && coarse(lo)) continue;
       const ar = f[3].split(',').find(s => /[؀-ۿ]/.test(s)), name = (ar || f[1]).trim();
       const x = Math.round(lo * Q), y = Math.round(la * Q);
