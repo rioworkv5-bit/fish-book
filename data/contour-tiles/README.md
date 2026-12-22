@@ -64,7 +64,7 @@ Error against NASA laser cells of the pilot. Five rounds, each keeping whole 10 
 | 20-30 m | 665 | 3.6 (6.0) | 8.4 (14.4) | -2.9 | 8.5 | 8.3 |
 | all | 106802 | 0.5 (1.1) | 1.6 (3.5) | +0.0 | 1.3 | 3.1 |
 
-The new grid is better in every band that could be tested. 20-30 m rests on few cells and still reads about 3 m too shallow; below 30 m there is no laser, so nothing could be tested. The blending settings were chosen while looking at these same tests, so expect slightly worse in new places. "Truth" here is the laser itself (two passes over one cell differ by about 0.2 m), and it exists only where the laser could see a bottom. 1 % of the under-5 m laser cells still come out more than 2 m too deep, mostly on reef walls: about the same as in the app today.
+The new grid is better in every band that could be tested. 20-30 m rests on few cells and still reads about 3 m too shallow; below 30 m there is no laser, so nothing could be tested. The blending settings were chosen while looking at these same tests, so expect slightly worse in new places. "Truth" here is the laser itself (two passes over one cell differ by about 0.2 m), and it exists only where the laser could see a bottom. Under 5 m, 553 of 59740 laser cells (0.9 %) still come out more than 2 m too deep; in the app today it is 476. This is the one count where the new grid is slightly worse.
 
 Depths are from the average water level of the satellite passes, not from low tide as on official charts. The passes themselves differed by about ±0.5 m, so at low water there can be half a metre to one metre less than shown.
 
