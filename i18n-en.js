@@ -2322,5 +2322,13 @@ window.I18N_EN={
 "زرار التراك":"Track button",
 "اللي تحته: تبدأ منه التسجيل أو توقفه، وتفتح تراك محفوظ أو تقفله":"below it: start or stop recording, and open or close a saved track",
 "لونه أحمر طول ما بيسجّل":"It is red while recording",
-"ابدأ تسجيل تراك وامشي عليه، والنقطة الزرقا هتوريك انت فين منه":"Start recording a track and follow it, and the blue dot shows where you are from it"
+"ابدأ تسجيل تراك وامشي عليه، والنقطة الزرقا هتوريك انت فين منه":"Start recording a track and follow it, and the blue dot shows where you are from it",
+"الموافق":"which is",
+"ربيع أول":"Rabi I",
+"ربيع آخر":"Rabi II",
+"جماد أول":"Jumada I",
+"جماد آخر":"Jumada II",
+"القعدة":"Qidah",
+"الحجة":"Hijjah",
+"تحت كل يوم التاريخ الميلادي، وتحته بالأخضر التاريخ الهجري":"Under each day is the Gregorian date, with the Hijri date in green below it"
 };
