@@ -8,7 +8,7 @@ import http from 'node:http';import fs from 'node:fs';import os from 'node:os';i
 const [out='map-look',lat='27.2195',lon='33.8395',zoom='14',base='chart',mode='',js0='']=process.argv.slice(2);
 const js=js0.startsWith('@')?fs.readFileSync(js0.slice(1),'utf8'):js0;
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg'};
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/^\/+/,'')||'index.html';const f=path.resolve(root,p);
   if(!f.startsWith(root)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);r.end();return}
   /* من غير service worker عشان الصفحة تتحمل جديدة كل مرة */
