@@ -371,6 +371,9 @@ main[hidden]{display:none}
 .offb{display:flex;flex-direction:column;gap:12px}.offb .q[aria-pressed="true"]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
 .offs{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:#EEF4F7}.offs.ok{background:#DDF5E7;color:#0F5132}.offs.no{background:#FFF1DC;color:#6B3E00}.offs b{font-size:17px}
 .offp{height:16px;border-radius:8px;background:#DCE6EA;overflow:hidden}.offp i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.cck{display:flex;flex-direction:row!important;align-items:center;gap:12px;flex:1;min-width:0;min-height:52px;font-weight:400;cursor:pointer}.cck input{width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:var(--teal)}.cck span{display:flex;flex-direction:column;min-width:0}.cck strong{font-size:16px}
+.cstb{position:sticky;bottom:-28px;background:#fff;padding:10px 0 28px;margin-bottom:-28px}
+.sndl{margin:0;padding:10px 14px;list-style:none;background:#EEF4F7;border-radius:14px;max-height:34vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
 /* زراير البحر الكبيرة: لإيد مبلولة */
 #seaActs{display:none}
 #mapWrap.l2 #seaActs{display:flex;gap:8px;position:absolute;left:12px;right:12px;bottom:86px;z-index:1000;pointer-events:none}
@@ -4031,7 +4034,8 @@ function mapBar(){
   if(rt&&!mapSel){el.classList.remove('min','dock');put(routeBar());return}
   seaActs();
   locSync();sightSync();
-  if(mapSel&&mapSel.t==='ar'&&ar)h=arBar();
+  if(mapSel&&mapSel.t==='in'&&inc)h=incBar();
+  else if(mapSel&&mapSel.t==='ar'&&ar)h=arBar();
   else if(mapSel&&mapSel.t==='me')h=`<strong>مكانك دلوقتي</strong><div class="pos">${posText(mapSel.lat,mapSel.lon)}</div>
     <span class="muted">دقة الموبايل: حوالي ${mapSel.acc} متر${mapSel.acc>50?'. ضعيفة، استنى شوية في مكان مفتوح ودوس على الزرار تاني.':''} · الموقع ده مرة واحدة، مش تتبع.</span>${depthLine(mapSel)}
     <div class="rowbtns"><button class="btn" data-act="trackgo">سجّل الرحلة</button><button class="btn ghost" data-act="marksave">احفظ النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`;
@@ -4054,7 +4058,7 @@ function mapBar(){
     <div class="rowbtns"><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
   else if(mapSel&&mapSel.t==='mark'){const m=marks.find(x=>x.id===mapSel.id);
     h=m?`<strong translate="no">${esc(m.name)}</strong><div class="pos">${posText(m.lat,m.lon)}</div>${markInfo(m)}${typeof m.d==='number'?'':depthLine(m)}${fromMe(m)}
-    ${bmOn()?'<div class="rowbtns"><button class="btn" data-act="arto">ارسم مسار لهنا</button></div>':''}<div class="rowbtns"><button class="btn" data-act="markshare" data-id="${m.id}">ابعت النقطة</button><button class="btn ghost" data-act="markedit" data-id="${m.id}">عدّل</button></div><div class="rowbtns"><button class="btn ghost" data-act="markdel" data-id="${m.id}">امسح النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
+    ${bmOn()?'<div class="rowbtns"><button class="btn" data-act="arto">ارسم مسار لهنا</button></div>':''}<div class="rowbtns"><button class="btn" data-act="markshare" data-id="${m.id}">ابعتها</button><button class="btn ghost" data-act="markedit" data-id="${m.id}">عدّل</button></div><div class="rowbtns"><button class="btn ghost" data-act="markdel" data-id="${m.id}">امسح النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
   else if(mapSel&&mapSel.t==='area'){const a=AREAS.find(x=>x.id===mapSel.id);
     h=`<strong>${a.name}</strong>${mapSel.near!=null?'<span class="muted">أقرب منطقة ليها جو في التطبيق ('+BM.fmtNm(mapSel.near)+' ميل من نص الخريطة)</span>':''}${fromMe(a)}<div class="rowbtns"><button class="btn" data-act="areago" data-id="${a.id}">جو ومؤشر صيد ${a.name}</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`}
   if(!h)h=`<span class="muted">${mapNote||'دوس على أي مكان في البحر عشان تشوف إحداثياته وتحفظه نقطة صيد. الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.'}</span>${mapNote?'':exMarks()}${labs()?`<div>${explainBtn('map')}</div>`:''}`;
@@ -4126,6 +4130,7 @@ function mapApplyGo(){
   const g=mapGo;mapGo=null;if(!g){mapBar();return}
   const gt=g.trk&&trks.find(x=>x.id===trkOn);
   if(gt&&gt.p)map.fitBounds(L.latLngBounds(gt.p.map(LL)).pad(.2),{animate:false});
+  else if(g.inc){incFit();return}
   else if(g.fit&&rt&&rt.pts.length>1)map.fitBounds(L.latLngBounds(rt.pts).pad(.3),{animate:false});
   else if(g.fit&&rt&&rt.pts.length)map.setView(rt.pts[0],12,{animate:false});
   else if(typeof g.lat==='number'){map.setView([g.lat,g.lon],Math.max(map.getZoom(),g.z||13),{animate:false});if(g.pt){mapSel=g.pt;mapPin(mapSel);fetchDepth(mapSel)}if(g.sel){mapPin(null);mapSel=g.sel;const c=logs.find(x=>x.id===g.sel.id);if(c)fetchDepth(c)}}
@@ -4762,6 +4767,7 @@ function openMapHelp(){
     <li><b>زرار روح لمكان</b> (العدسة): اكتب الإحداثيات أو الصق لينك خريطة، والخريطة تنقلك هناك.</li>
     <li><b>زرار ملء الشاشة</b>: الخريطة تاخد الشاشة كلها. دوس عليه تاني عشان ترجع.</li>
     <li><b>زرار طرحة هنا</b>: دوسة واحدة تحفظ مكانك والوقت والعمق. الاسم والسمك تكتبهم بعدين من «طرحاتي».</li>
+    <li><b>ابعت واستقبل</b>: من «طرحاتي» تختار طرحات وتبعتها لصاحبك، أو تلصق اللي وصلك. والتراكات من «تراكاتي».</li>
     <li><b>زرار للبحر</b>: يحمّل الخريطة على الموبايل عشان تشتغل من غير نت. اعملها وإنت على البر.</li>
     <li><b>زرار مكاني</b>: يجيب مكانك مرة واحدة. و<b>زرار سجّل الرحلة</b> اللي تحت يتابعك ويسجل خط سيرك.</li>
     <li>الشريط اللي تحت بيتصغّر بالسهم، ويرجع لما تدوس عليه.</li>
@@ -4814,11 +4820,147 @@ function openGoto(){
   $('#ovl').hidden=false;const q=$('#goQ');q.focus();q.select()}
 /* ابعت نقطة محفوظة: الإحداثيات زي شاشة الـ GPS، ولينك يفتحها في فيش بوك، ولينك جوجل ماب */
 const gpsText=(lat,lon)=>{const f=(v,w,p,n)=>{const t=Math.round(Math.abs(v)*60000),d=Math.floor(t/60000);return (v>=0?p:n)+' '+String(d).padStart(w,'0')+'°'+((t-d*60000)/1000).toFixed(3).padStart(6,'0')+'′'};return f(lat,2,'N','S')+'  '+f(lon,3,'E','W')};
-function shareMark(m){
-  const ll=m.lat.toFixed(5)+','+m.lon.toFixed(5),app=APP_URL+'?pt='+ll+'&n='+encodeURIComponent(m.name)+'#map';
-  const txt='📍 '+m.name+'\n'+gpsText(m.lat,m.lon)+'\n'+ll+'\n\nافتحها على خريطة فيش بوك:\n'+app+'\n\nجوجل ماب:\nhttps://maps.google.com/?q='+ll;
-  if(navigator.share){navigator.share({title:m.name,text:txt}).catch(()=>{});return}
-  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')}
+/* ---------- ابعت واستقبل طرحات وتراكات ----------
+   من غير سيرفر: القليل بيتكتب جوه اللينك نفسه بعد علامة # (الجزء ده المتصفح مابيبعتوش لأي موقع)، والكتير ملف GPX.
+   اللينك: بايت النسخة، وبعدين أرقام varint، والأماكن فرق عن اللي قبلها بدقة متر، وفي الآخر بايتين للتأكد إن اللينك وصل كامل.
+   أي حاجة جاية من بره مش موثوق فيها: كل رقم بيتراجع، وكل اسم بيتقص وبيتعرض ككلام بس. */
+const LINK_MAX=1800,IN_MAX={marks:2000,tracks:60,pts:200000,bytes:12e6},FBNS='https://rioworkv5-bit.github.io/fish-book/gpx';
+const inTxt=(s,n)=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,n);
+const inErr=say=>Object.assign(new Error('in'),{say});
+function pkSum(b,n){let x=1,y=0;for(let i=0;i<n;i++){x=(x+b[i])%251;y=(y+x)%251}return [x,y]}
+function pkWrite(M,T){
+  const b=[1],te=new TextEncoder(),u=v=>{v=Math.max(0,Math.round(v));while(v>127){b.push(v%128+128);v=Math.floor(v/128)}b.push(v)},z=v=>{v=Math.round(v);u(v<0?-v*2-1:v*2)},s=(t,n)=>{const e=te.encode(inTxt(t,n));u(e.length);for(const c of e)b.push(c)};
+  let la=0,lo=0,t0=0;const at=(a,o)=>{const x=Math.round(a*1e5),y=Math.round(o*1e5);z(x-la);z(y-lo);la=x;lo=y};
+  u(M.length);for(const m of M){const no=/^طرحة (\d{1,6})$/.exec(m.name||''),dp=typeof m.d==='number';
+    u((isCast(m)?1:0)|(m.t?2:0)|(dp?4:0)|(m.da?8:0)|(m.fish?16:0)|(m.note?32:0)|(no?64:0));at(m.lat,m.lon);if(m.t){const x=Math.round(m.t/6e4);z(x-t0);t0=x}if(dp)u(m.d*10);if(no)u(+no[1]);else s(m.name,30);if(m.fish)s(m.fish,40);if(m.note)s(m.note,200)}
+  u(T.length);for(const t of T){s(t.name,30);u(t.nm*100);u(t.at/1e3);u(t.p.length);let pt=0;for(const p of t.p){at(p[0],p[1]);const g=p[3]>0,x=p[2]||0;z((x-pt)*2+(g?1:0));pt=x;if(g){u(p[3]);u(p[4]||0)}}}
+  b.push(...pkSum(b,b.length));let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.slice(i,i+8192));return btoa(o).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function pkRead(x){
+  const bad=inErr('اللينك ده ناقص أو اتغيّر في السكة. اطلب من صاحبك يبعته تاني.');
+  try{const o=atob(x.replace(/-/g,'+').replace(/_/g,'/')),b=Uint8Array.from(o,c=>c.charCodeAt(0)),N=b.length-2;if(N<3)throw bad;const k=pkSum(b,N);if(k[0]!==b[N]||k[1]!==b[N+1])throw bad;
+    if(b[0]!==1)throw inErr('اللينك ده من نسخة أحدث من فيش بوك. اقفل التطبيق وافتحه والنت شغال وجرّب تاني.');
+    let p=1;const td=new TextDecoder(),u=()=>{let r=0,m=1,c;do{if(p>=N||m>1e15)throw bad;c=b[p++];r+=(c&127)*m;m*=128}while(c>127);return r},z=()=>{const v=u();return v%2?-(v+1)/2:v/2},s=()=>{const n=u();if(p+n>N)throw bad;p+=n;return td.decode(b.subarray(p-n,p))};
+    let la=0,lo=0,t0=0;const at=()=>{la+=z();lo+=z();return [la/1e5,lo/1e5]},M=[],T=[];
+    let n=u();if(n>IN_MAX.marks)throw bad;while(n--){const f=u(),[lat,lon]=at(),m={lat,lon};if(f&1)m.kind='cast';if(f&2)m.t=(t0+=z())*6e4;if(f&4)m.d=u()/10;if(f&8)m.da=1;m.name=f&64?'طرحة '+u():s();if(f&16)m.fish=s();if(f&32)m.note=s();M.push(m)}
+    n=u();if(n>IN_MAX.tracks)throw bad;while(n--){const t={name:s(),nm:u()/100,at:u()*1e3,p:[]};let c=u(),pt=0;if(c>IN_MAX.pts)throw bad;while(c--){const [a,o]=at(),d=z(),g=Math.abs(d%2);pt+=Math.floor(d/2);const q=[a,o,pt];if(g)q.push(u(),u());t.p.push(q)}T.push(t)}
+    return {marks:M,tracks:T}}catch(e){throw e.say?e:bad}}
+/* تبسيط الخط عشان يدخل في لينك: مفيش نقطة بتبعد عن الخط أكتر من tol متر. حدود الأجزاء المتقطعة بتفضل */
+function trkSimple(p,tol){
+  const keep=new Uint8Array(p.length),R=Math.PI/180;const run=(a,b)=>{keep[a]=keep[b]=1;const st=[[a,b]];while(st.length){const [i,j]=st.pop();if(j-i<2)continue;const kx=111320*Math.cos(p[i][0]*R),bx=(p[j][1]-p[i][1])*kx,by=(p[j][0]-p[i][0])*111320,L=bx*bx+by*by;let w=-1,k=0;
+      for(let n=i+1;n<j;n++){const x=(p[n][1]-p[i][1])*kx,y=(p[n][0]-p[i][0])*111320,t=L?Math.max(0,Math.min(1,(x*bx+y*by)/L)):0,d=Math.hypot(x-t*bx,y-t*by);if(d>w){w=d;k=n}}if(w>tol){keep[k]=1;st.push([i,k],[k,j])}}};
+  let a=0;for(let i=1;i<=p.length;i++)if(i===p.length||p[i][3]>0){run(a,i-1);a=i}return p.filter((q,i)=>keep[i])}
+/* ---- GPX: بيتفتح في فيش بوك وفي أي برنامج ملاحة ---- */
+const xmlE=s=>inTxt(s,300).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),isoT=ms=>new Date(ms).toISOString().replace(/\.\d+Z$/,'Z');
+function gpxWrite(M,T){
+  const o=['<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Fish Book" xmlns="http://www.topografix.com/GPX/1/1" xmlns:fb="'+FBNS+'">'];
+  for(const m of M){const x=[m.fish?'السمك: '+m.fish:'',typeof m.d==='number'?'العمق: '+depW(m):'',m.note||''].filter(Boolean).join(' · ');
+    o.push(`<wpt lat="${m.lat.toFixed(6)}" lon="${m.lon.toFixed(6)}">${m.t?'<time>'+isoT(m.t)+'</time>':''}<name>${xmlE(m.name)}</name>${x?'<desc>'+xmlE(x)+'</desc>':''}<sym>Fishing Hot Spot Facility</sym><extensions><fb:p${isCast(m)?' cast="1"':''}${typeof m.d==='number'?' depth="'+m.d+'"':''}${m.da?' approx="1"':''}${m.fish?' fish="'+xmlE(m.fish)+'"':''}${m.note?' note="'+xmlE(m.note)+'"':''}/></extensions></wpt>`)}
+  for(const t of T){o.push('<trk><name>'+xmlE(t.name)+'</name><trkseg>');t.p.forEach((p,i)=>{const g=i&&p[3]>0;o.push((g?'</trkseg><trkseg>':'')+`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]>1e8?'<time>'+isoT(p[2]*1e3)+'</time>':''}${g?'<extensions><fb:gap why="'+p[3]+'"/></extensions>':''}</trkpt>`)});o.push('</trkseg></trk>')}
+  o.push('</gpx>');return o.join('\n')}
+function gpxRead(x){
+  const no=inErr('الملف ده مش GPX سليم. اطلب من صاحبك يبعته تاني من فيش بوك، أو صدّره GPX من البرنامج التاني.');
+  if(x.length>IN_MAX.bytes)throw inErr('الملف كبير قوي ومش هنقدر نفتحه.');if(/<!DOCTYPE|<!ENTITY/i.test(x))throw no;
+  const D=new DOMParser().parseFromString(x.replace(/^\uFEFF/,'').trim(),'application/xml');if(D.getElementsByTagName('parsererror').length||!D.documentElement||D.documentElement.localName!=='gpx')throw no;
+  const all=(e,n)=>[...e.getElementsByTagNameNS('*',n)],kid=(e,n)=>{for(const c of e.children)if(c.localName===n)return c.textContent;return ''},pos=e=>[parseFloat(e.getAttribute('lat')),parseFloat(e.getAttribute('lon'))],when=e=>{const t=Date.parse(kid(e,'time'));return isFinite(t)?t:0};
+  const W=all(D,'wpt'),K=[...all(D,'trk'),...all(D,'rte')],M=[],T=[];if(W.length>IN_MAX.marks||K.length>IN_MAX.tracks)throw inErr('الملف فيه نقط أكتر من اللي نقدر نفتحه.');
+  for(const e of W){const [lat,lon]=pos(e),m={lat,lon,name:kid(e,'name')},t=when(e),f=all(e,'p').find(q=>q.namespaceURI===FBNS);if(t)m.t=t;
+    if(f){if(f.getAttribute('cast'))m.kind='cast';if(f.hasAttribute('depth'))m.d=parseFloat(f.getAttribute('depth'));if(f.getAttribute('approx'))m.da=1;m.fish=f.getAttribute('fish')||'';m.note=f.getAttribute('note')||''}else m.note=kid(e,'desc')||kid(e,'cmt');M.push(m)}
+  let tot=0;for(const e of K){const S=e.localName==='rte'?[e]:all(e,'trkseg'),p=[];S.forEach(s=>all(s,e.localName==='rte'?'rtept':'trkpt').forEach((q,i)=>{if(++tot>IN_MAX.pts)throw inErr('الملف فيه نقط أكتر من اللي نقدر نفتحه.');
+      const [a,b]=pos(q),t=Math.round(when(q)/1e3),r=[a,b,t],l=p[p.length-1];if(!i&&l){const g=all(q,'gap').find(z=>z.namespaceURI===FBNS),w=g?+g.getAttribute('why'):2;r.push(w>=1&&w<=4?Math.round(w):2,t&&l[2]?Math.max(0,t-l[2]):0)}p.push(r)}));T.push({name:kid(e,'name'),p})}
+  return {marks:M,tracks:T}}
+/* مراجعة اللي جه من بره: أرقام في حدودها، وأسامي قصيرة. الغلط بيتشال، ولو مفضلش حاجة بنقول */
+function inClean(d){
+  const now=Date.now(),geo=(a,b)=>typeof a==='number'&&typeof b==='number'&&isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180&&!(a===0&&b===0),tOk=t=>t>9466848e5&&t<now+2*864e5,M=[],T=[];
+  for(const m of d.marks.slice(0,IN_MAX.marks)){if(!geo(m.lat,m.lon))continue;const r={name:inTxt(m.name,30)||'نقطة',lat:Math.round(m.lat*1e6)/1e6,lon:Math.round(m.lon*1e6)/1e6};if(m.kind==='cast')r.kind='cast';if(tOk(m.t))r.t=m.t;if(typeof m.d==='number'&&m.d>=0&&m.d<=3000){r.d=Math.round(m.d*10)/10;if(m.da)r.da=1}const f=inTxt(m.fish,40),n=inTxt(m.note,200);if(f)r.fish=f;if(n)r.note=n;M.push(r)}
+  for(const t of d.tracks.slice(0,IN_MAX.tracks)){const p=[];for(const q of t.p){if(!geo(q[0],q[1]))continue;const r=[Math.round(q[0]*1e5)/1e5,Math.round(q[1]*1e5)/1e5,tOk(q[2]*1e3)?q[2]:0];if(p.length&&q[3]>=1&&q[3]<=4)r.push(Math.round(q[3]),Math.max(0,Math.min(1e7,Math.round(q[4]||0))));p.push(r)}
+    if(p.length<2)continue;let nm=0;for(let i=1;i<p.length;i++)if(!(p[i][3]>0))nm+=mBetween(p[i-1],p[i])/1852;if(t.nm>=nm&&t.nm<=nm*1.3+.5)nm=t.nm; /* الخط المبسّط أقصر شوية من الحقيقي */
+    const e=p[p.length-1][2];T.push({name:inTxt(t.name,30)||'تراك',at:tOk(t.at)?t.at:e?e*1e3:now,nm,p})}
+  if(!M.length&&!T.length)throw inErr('مفيش أماكن أو تراكات سليمة في اللي وصل.');return {marks:M,tracks:T}}
+/* أي كلام: رسالة واتساب فيها لينك، أو ملف GPX، أو لينك نقطة قديم، أو إحداثيات */
+function inParse(s){
+  s=String(s||'');if(s.length>IN_MAX.bytes)throw inErr('الملف كبير قوي ومش هنقدر نفتحه.');let m;
+  if(/^\uFEFF?\s*<(\?xml|gpx)/i.test(s))return inClean(gpxRead(s));
+  if((m=/#in=([\w-]+)/.exec(s)))return inClean(pkRead(m[1]));
+  if((m=/[?&]pt=([^&#\s]+)(?:&n=([^&#\s]*))?/.exec(s))){const dc=x=>{try{return decodeURIComponent(x.replace(/\+/g,' '))}catch(e){return ''}},p=goParse(dc(m[1]));if(p)return inClean({marks:[{lat:p.lat,lon:p.lon,name:dc(m[2]||'')}],tracks:[]})}
+  const p=s.length<600?goParse(s.trim()):null;if(p)return inClean({marks:[{lat:p.lat,lon:p.lon,name:''}],tracks:[]});
+  throw inErr('ملقيناش لينك فيش بوك ولا ملف GPX في الكلام ده. انسخ الرسالة كلها زي ما وصلتك والصقها هنا.')}
+/* ---- الإرسال ---- */
+let snd=null,cstSel=null;
+const cntM=n=>n===1?'مكان واحد':n===2?'مكانين':n+(n<=10?' أماكن':' مكان'),cntT=n=>n===1?'تراك واحد':n===2?'تراكين':n+(n<=10?' تراكات':' تراك'),cntW=(m,t)=>[m?cntM(m):'',t?cntT(t):''].filter(Boolean).join(' و');
+async function openSend(mi,ti){
+  const M=marks.filter(m=>mi.includes(m.id)),T=trks.filter(t=>ti.includes(t.id));if(!M.length&&!T.length)return;
+  try{for(const t of T)await trkPts(t)}catch(e){seaSay('معرفناش نقرا نقط التراك ده من الموبايل. اقفل التطبيق وافتحه وجرّب تاني.',{bad:1});return}
+  const base=APP_URL+'#in=';let link='',tol=0;
+  for(const k of T.length?[0,3,6,10]:[0]){const n=T.reduce((a,t)=>a+t.p.length,0);if(!k&&n>1500)continue;const l=base+pkWrite(M,k?T.map(t=>Object.assign({},t,{p:trkSimple(t.p,k)})):T);if(l.length<=LINK_MAX){link=l;tol=k;break}}
+  snd={M,T,link,tol,w:cntW(M.length,T.length)};
+  const row=(n,s)=>`<li><strong translate="no">${esc(n)}</strong> <span class="muted">${s}</span></li>`,rows=[...M.map(m=>row(m.name,[markWhen(m),depW(m),m.fish?esc(m.fish):'',m.note?'ومعاها الملاحظة':''].filter(Boolean).join(' · '))),...T.map(t=>row(t.name,fmtTrkNm(t.nm)+' ميل بحري · خط السير كله بالوقت'))];
+  $('#sheet').innerHTML=`<h2>هتبعت ${snd.w}</h2><ul class="sndl">${rows.slice(0,40).join('')}${rows.length>40?'<li class="muted">و'+(rows.length-40)+' كمان</li>':''}</ul>
+  <span class="muted"><b>اللي هيوصله هيعرف الأماكن دي بالظبط</b>، وممكن يبعتها لغيره. مفيش حاجة تانية بتتبعت، ومفيش نسخة عندنا.</span>
+  ${link?'':'<span class="muted">دي كتيرة على لينك، فهتتبعت ملف GPX. صاحبك يفتحه من فيش بوك: الخريطة، طرحاتي، استقبل.</span>'}${tol?'<span class="muted">في اللينك خط السير مبسّط لحد '+tol+' متر. عايزه كامل؟ ابعت الملف.</span>':''}
+  <div class="rowbtns wrap">${link?'<button class="btn" data-act="sndlink">ابعت لينك</button><button class="btn ghost" data-act="sndcopy">انسخ اللينك</button>':''}<button class="btn${link?' ghost':''}" data-act="sndfile">ابعت ملف GPX</button><button class="btn ghost" data-act="close">إلغاء</button></div>`;
+  $('#ovl').hidden=false}
+function sndText(){
+  const {M,T,link,w}=snd,one=M.length===1&&!T.length?M[0]:null,ll=one?one.lat.toFixed(5)+','+one.lon.toFixed(5):'';
+  return (one?'📍 '+one.name+'\n'+gpsText(one.lat,one.lon)+'\n'+ll+'\n\n':'🎣 '+w+' من فيش بوك\n\n')+'افتحها على خريطة فيش بوك:\n'+link+(one?'\n\nجوجل ماب:\nhttps://maps.google.com/?q='+ll:'')+'\n\nلو فيش بوك متثبت عندك على شاشة الآيفون: انسخ الرسالة دي كلها، وافتح فيش بوك، الخريطة، طرحاتي، استقبل، والصقها.'}
+function sndLink(){
+  if(!snd||!snd.link)return;const text=sndText();if(navigator.share){navigator.share({title:'فيش بوك',text}).catch(e=>{if(e&&e.name!=='AbortError')sndCopy()});return}
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')}
+function sndCopy(){if(!snd)return;navigator.clipboard.writeText(sndText()).then(()=>seaSay('اتنسخ. الصقه في واتساب.',{ms:5000}),()=>seaSay('الموبايل مسمحش بالنسخ. جرّب «ابعت لينك».',{bad:1}))}
+function sndFile(){
+  if(!snd)return;const g=gpxWrite(snd.M,snd.T),d=new Date(),n='fishbook-'+iso(d)+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+  for(const [x,ty] of [['.gpx','application/gpx+xml'],['.gpx.txt','text/plain']])try{const f=new File([g],n+x,{type:ty});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'فيش بوك'}).catch(e=>{if(e&&e.name!=='AbortError')sndSave(g,n)});return}}catch(e){}
+  sndSave(g,n)}
+function sndSave(g,n){const u=URL.createObjectURL(new Blob([g],{type:'application/gpx+xml'})),a=document.createElement('a');a.href=u;a.download=n+'.gpx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);seaSay('الملف نزل على الجهاز باسم '+n+'.gpx. ابعته من واتساب كمستند.',{ms:12000})}
+/* ---- الاستقبال: معاينة على الخريطة، وبعدين حفظ ---- */
+let inc=null,incLy=null;
+function openRecv(){
+  $('#sheet').innerHTML=`<h2>استقبل طرحات أو تراكات</h2><span class="muted">انسخ الرسالة اللي وصلتك على واتساب كلها، والصقها هنا. أو اختار ملف GPX.</span>
+  <form id="inForm" novalidate><label for="inQ">الرسالة أو اللينك<textarea id="inQ" rows="3" dir="auto" autocomplete="off" spellcheck="false" translate="no"></textarea></label><div class="err" id="inErr" role="alert"></div>
+  <div class="rowbtns wrap"><button class="btn" type="submit">افتح</button>${navigator.clipboard&&navigator.clipboard.readText?'<button class="btn ghost" type="button" data-act="inpaste">الصق</button>':''}<button class="btn ghost" type="button" data-act="inpick">اختار ملف</button><button class="btn ghost" type="button" data-act="close">إلغاء</button></div></form>
+  <input type="file" id="inFile" hidden aria-label="ملف GPX"><span class="muted">هتشوفهم على الخريطة الأول، ومفيش حاجة بتتحفظ غير لما تدوس حفظ.</span>`;
+  $('#ovl').hidden=false}
+async function inOpen(s){
+  try{const d=inParse(s);await incTake(d);return true}
+  catch(e){const t=e.say||'معرفناش نفتح اللي وصل.',x=$('#inErr');if(x)x.textContent=t;else seaSay(t,{bad:1});return false}}
+async function inFileRead(f){
+  if(!f)return;if(f.size>IN_MAX.bytes){$('#inErr').textContent='الملف كبير قوي ومش هنقدر نفتحه.';return}
+  let s='';try{s=await f.text()}catch(e){}inOpen(s)}
+/* موجودة عندك: نفس المكان (3 متر) ونفس الوقت لو الاتنين معاهم وقت */
+const markDup=m=>marks.some(x=>mBetween([x.lat,x.lon],[m.lat,m.lon])<3&&(!x.t||!m.t||Math.abs(x.t-m.t)<12e4));
+async function trkDup(t){
+  const a=t.p[0],b=t.p[t.p.length-1];for(const x of trks){if(Math.abs(x.nm-t.nm)>Math.max(.3,t.nm*.1))continue;let p;try{p=await trkPts(x)}catch(e){continue}const c=p[0],d=p[p.length-1];
+    if(mBetween(a,c)<5&&mBetween(b,d)<5&&(!a[2]||!c[2]||Math.abs(a[2]-c[2])<120))return true}return false}
+async function incTake(d){
+  await Promise.all([marksReady,trkReady]);for(const m of d.marks)m.dup=markDup(m);for(const t of d.tracks)t.dup=await trkDup(t);
+  inc=d;closeSheet();mapSel={t:'in'};mapNote='';if(view!=='map'){mapGo={inc:true};go('map')}else if(map)incFit();else mapGo={inc:true}}
+function incFit(){if(!inc||!map)return;mapSel={t:'in'};mapPin(null);incDraw();const P=[...inc.marks.map(m=>[m.lat,m.lon]),...inc.tracks.flatMap(t=>t.p.map(LL))];if(P.length)map.fitBounds(L.latLngBounds(P).pad(.25),{animate:false,maxZoom:15});mapBar()}
+function incDraw(){
+  if(!map)return;if(!incLy)incLy=L.layerGroup().addTo(map);incLy.clearLayers();if(!inc)return;
+  inc.tracks.forEach(t=>trkLines(t.p,{color:'#FFB547',weight:4.5,opacity:.95,interactive:false},incLy));
+  inc.marks.forEach(m=>{const k=L.circleMarker([m.lat,m.lon],{radius:9,color:'#fff',weight:2.5,fillColor:m.dup?'#8A99A3':'#FFB547',fillOpacity:1,interactive:false,pane:'markerPane'}).addTo(incLy);if(inc.marks.length<=12)k.bindTooltip('<span translate="no">'+esc(m.name)+'</span>',{permanent:true,direction:'top',offset:[0,-8]})})}
+const incNew=()=>({M:inc.marks.filter(m=>!m.dup),T:inc.tracks.filter(t=>!t.dup)});
+function incBar(){
+  const n=incNew(),k=n.M.length+n.T.length,dup=inc.marks.length+inc.tracks.length-k;
+  return `<strong>وصلك ${cntW(inc.marks.length,inc.tracks.length)}</strong>${dup?'<span class="muted">'+(k?dup+' منهم عندك من الأول ومش هيتكرروا.':'كلهم عندك من الأول.')+'</span>':''}<span class="muted">باللون الأصفر على الخريطة. لسه ماتحفظوش.</span>
+  ${isIos&&!isApp()?'<span class="muted"><b>إنت فاتح من سفاري.</b> عشان يتحفظوا في فيش بوك اللي على شاشتك: دوس «انسخ»، وافتحه من الأيقونة، الخريطة، طرحاتي، استقبل، والصق.</span>':''}
+  <div class="rowbtns wrap">${k?'<button class="btn" data-act="insave">'+(k>1?'احفظ الكل':'احفظ')+'</button>':''}${isIos&&!isApp()?'<button class="btn ghost" data-act="incopy">انسخ</button>':''}${k>1?'<button class="btn ghost" data-act="insel">اختار منهم</button>':''}<button class="btn ghost" data-act="inno">${k?'مش عايزهم':'قفل'}</button></div>`}
+function openIncSel(){
+  if(!inc)return;const r=(x,i,k,s)=>`<li><label class="cck"><input type="checkbox" data-k="${k}" value="${i}"${x.dup?' disabled':' checked'}><span><strong translate="no">${esc(x.name)}</strong><span class="muted">${x.dup?'عندك من الأول':s}</span></span></label></li>`;
+  $('#sheet').innerHTML=`<h2>اختار اللي يتحفظ</h2><ul class="cstl" id="inList">${inc.marks.map((m,i)=>r(m,i,'m',[markWhen(m),depW(m),m.fish?esc(m.fish):''].filter(Boolean).join(' · ')||'نقطة')).join('')}${inc.tracks.map((t,i)=>r(t,i,'t',fmtTrkNm(t.nm)+' ميل بحري')).join('')}</ul><div class="rowbtns"><button class="btn" data-act="inselok">احفظ المختار</button><button class="btn ghost" data-act="close">رجوع</button></div>`;$('#ovl').hidden=false}
+async function incSave(M,T){
+  if(!inc||inc.busy)return;if(!canSea('marks')){lockSheet('marks','احفظ طرحاتك','سجّل أماكن الصيد بتاعتك على الخريطة وارجعلها تاني.');return}
+  if(!M.length&&!T.length){closeSheet();return}
+  const I=inc;I.busy=true;let bad=0,ok=0;
+  for(const t of T){try{await trkPut({id:newId(),name:t.name,at:t.at,p:t.p,nm:t.nm,rx:1});t.dup=true;ok++}catch(e){bad++}}
+  if(M.length){const add=M.map(m=>{const r=Object.assign({},m,{id:newId(),rx:1});delete r.dup;return r});marks=marks.concat(add);if(await saveMarks()){M.forEach(m=>{m.dup=true});ok+=M.length}else{const s=new Set(add.map(m=>m.id));marks=marks.filter(m=>!s.has(m.id));bad+=M.length}}
+  I.busy=false;closeSheet();if(bad){seaSay('مش عارفين نحفظ '+bad+' منهم: مساحة الموبايل مليانة. فضّي مساحة ودوس احفظ تاني.',{bad:1});drawMarks();incDraw();mapBar();return}
+  incEnd();drawMarks();seaSay('اتحفظوا: '+cntW(M.length,T.length)+'. هتلاقيهم في '+(M.length?'«طرحاتي»':'')+(M.length&&T.length?' و':'')+(T.length?'«تراكاتي»':'')+'.',{ms:9000})}
+function incEnd(){inc=null;incDraw();if(mapSel&&mapSel.t==='in')mapSel=null;mapBar()}
+/* لينك اتفتح: #in=... بيتشال من العنوان على طول عشان مايفضلش في السجل */
+function inHash(){
+  const h=location.hash||'';if(!/^#in=/.test(h))return false;history.replaceState(null,'',location.pathname+location.search+'#map');inOpen(h);return true}
+document.addEventListener('change',e=>{if(e.target.id==='inFile'){inFileRead(e.target.files&&e.target.files[0]);e.target.value=''}else if(cstSel&&e.target.dataset&&e.target.dataset.cst){const id=Number(e.target.value);if(e.target.checked)cstSel.add(id);else cstSel.delete(id);cstBtn()}});
+const cstBtn=()=>{const b=$('#cstGo');if(b){b.disabled=!cstSel.size;b.textContent='ابعت المختار ('+cstSel.size+')'}};
 function gotoPos(p){
   if(!map)return;map.setView([p.lat,p.lon],Math.max(map.getZoom(),14),{animate:false});
   mapSel={t:'pin',lat:p.lat,lon:p.lon};mapPin(mapSel);mapBar();fetchDepth(mapSel);
@@ -5295,8 +5437,9 @@ async function trkFormSave(form){
   recClear();closeSheet();seaSay('الرحلة اتحفظت في «تراكاتي».');trkShow(t.id)}
 function openTrks(){
   const rows=trks.slice().reverse().map(t=>`<li><div><strong translate="no">${esc(t.name)}</strong><span class="muted">${gDate(new Date(t.at))} · ${fmtTrkNm(t.nm)} ميل بحري</span></div>
-    <div class="rowbtns"><button class="btn sm" data-act="trkshow" data-id="${t.id}">اعرضه على الخريطة</button><button class="btn ghost sm" data-act="trkdel" data-id="${t.id}">امسحه</button></div></li>`).join('');
+    <div class="rowbtns"><button class="btn sm" data-act="trkshow" data-id="${t.id}">اعرضه على الخريطة</button><button class="btn ghost sm" data-act="trksend" data-id="${t.id}">ابعته</button><button class="btn ghost sm" data-act="trkdel" data-id="${t.id}">امسحه</button></div></li>`).join('');
   $('#sheet').innerHTML=`<h2>تراكاتي</h2>${trkOn!==null?'<button class="btn ghost" data-act="trkhide">شيل التراك المعروض من على الخريطة</button>':''}${rows?'<ul class="trkl">'+rows+'</ul>':'<p class="muted">لسه مفيش تراكات محفوظة. دوس «سجّل الرحلة» على الخريطة وإنت طالع، ولما ترجع دوس «وقّف» واحفظها باسمها.</p>'}
+  <button class="btn ghost" data-act="recv">استقبل تراك أو طرحات</button>
   <span class="muted">التراكات محفوظة على الموبايل ده بس.</span>
   <div class="rowbtns"><button class="btn ghost" type="button" data-act="close">قفل</button></div>`;
   $('#ovl').hidden=false;
@@ -5360,8 +5503,9 @@ async function markEditSave(f){
 const markInfo=m=>`${m.t?'<span class="muted">'+markWhen(m)+(m.acc?' · دقة المكان '+m.acc+' متر':'')+(m.old?' · على آخر مكان معروف':'')+'</span>':''}${typeof m.d==='number'?'<span class="dep">'+(m.da?'العمق من الخريطة وقتها: ':'العمق: ')+'<b>'+depW(m)+'</b></span>':''}${m.fish?'<span class="dep">السمك: <b translate="no">'+esc(m.fish)+'</b></span>':''}${m.note?'<span translate="no">'+esc(m.note)+'</span>':''}`;
 /* «طرحاتي»: كل الطرحات والنقط، الأحدث فوق */
 function openCasts(){
-  const L=marks.slice().sort((a,b)=>(b.t||b.id)-(a.t||a.id));
-  $('#sheet').innerHTML=`<h2>طرحاتي</h2>${L.length?'<ul class="cstl">'+L.map(m=>`<li><button class="ci" data-act="castshow" data-id="${m.id}"><strong translate="no">${esc(m.name)}</strong><span class="muted">${[markWhen(m)||'نقطة محفوظة',depW(m),m.fish?esc(m.fish):''].filter(Boolean).join(' · ')}</span></button><button class="btn ghost sm" data-act="markedit" data-id="${m.id}">عدّل</button></li>`).join('')+'</ul>':'<p class="muted">لسه مفيش طرحات. وإنت على مكان الصيد دوس «طرحة هنا»، والمكان والوقت والعمق بيتحفظوا لوحدهم.</p>'}
+  const L=marks.slice().sort((a,b)=>(b.t||b.id)-(a.t||a.id)),dt=m=>[markWhen(m)||'نقطة محفوظة',depW(m),m.fish?esc(m.fish):'',m.rx?'اتبعتتلك':''].filter(Boolean).join(' · ');
+  if(cstSel){const y=$('#sheet').scrollTop;$('#sheet').innerHTML=`<h2>اختار اللي هتبعته</h2><button class="btn ghost" data-act="cstall">${cstSel.size===L.length?'شيل الكل':'اختار الكل ('+L.length+')'}</button><ul class="cstl">${L.map(m=>`<li><label class="cck"><input type="checkbox" data-cst="1" value="${m.id}"${cstSel.has(m.id)?' checked':''}><span><strong translate="no">${esc(m.name)}</strong><span class="muted">${dt(m)}</span></span></label></li>`).join('')}</ul><div class="rowbtns cstb"><button class="btn" id="cstGo" data-act="cstgo">ابعت المختار</button><button class="btn ghost" data-act="cstback">رجوع</button></div>`;$('#ovl').hidden=false;$('#sheet').scrollTop=y;cstBtn();return}
+  $('#sheet').innerHTML=`<h2>طرحاتي</h2><div class="rowbtns">${L.length?'<button class="btn" data-act="cstsel">ابعت طرحات</button>':''}<button class="btn ghost" data-act="recv">استقبل</button></div>${L.length?'<ul class="cstl">'+L.map(m=>`<li><button class="ci" data-act="castshow" data-id="${m.id}"><strong translate="no">${esc(m.name)}</strong><span class="muted">${dt(m)}</span></button><button class="btn ghost sm" data-act="markedit" data-id="${m.id}">عدّل</button></li>`).join('')+'</ul>':'<p class="muted">لسه مفيش طرحات. وإنت على مكان الصيد دوس «طرحة هنا»، والمكان والوقت والعمق بيتحفظوا لوحدهم.</p>'}
   <span class="muted">طرحاتك محفوظة على الموبايل ده بس، ومحدش غيرك بيشوفها.</span>
   <div class="rowbtns"><button class="btn ghost" type="button" data-act="close">قفل</button></div>`;
   $('#ovl').hidden=false}
@@ -5538,7 +5682,23 @@ document.addEventListener('click',e=>{
   else if(act==='mapleg')openLegendInfo();
   else if(act==='maplay'){if(labs())openLayers()}
   else if(act==='gotoopen')openGoto();
-  else if(act==='markshare'){const m=marks.find(x=>x.id===Number(a.dataset.id));if(m)shareMark(m)}
+  else if(act==='markshare')openSend([Number(a.dataset.id)],[])
+  else if(act==='trksend')openSend([],[Number(a.dataset.id)]);
+  else if(act==='sndlink')sndLink();
+  else if(act==='sndcopy')sndCopy();
+  else if(act==='sndfile')sndFile();
+  else if(act==='recv')openRecv();
+  else if(act==='inpaste')navigator.clipboard.readText().then(t=>{const q=$('#inQ');if(q)q.value=t||''}).catch(()=>{const e=$('#inErr');if(e)e.textContent='الموبايل مسمحش باللصق. دوس جوه الخانة واختار «لصق».'});
+  else if(act==='inpick'){const f=$('#inFile');if(f)f.click()}
+  else if(act==='insave'){if(inc){const n=incNew();incSave(n.M,n.T)}}
+  else if(act==='insel')openIncSel();
+  else if(act==='inselok'){if(inc){const g=k=>[...document.querySelectorAll('#inList input[data-k='+k+']:checked')].map(x=>inc[k==='m'?'marks':'tracks'][Number(x.value)]).filter(x=>x&&!x.dup);incSave(g('m'),g('t'))}}
+  else if(act==='inno')incEnd();
+  else if(act==='incopy'){if(inc)navigator.clipboard.writeText(APP_URL+'#in='+pkWrite(inc.marks,inc.tracks)).then(()=>seaSay('اتنسخ. افتح فيش بوك من الأيقونة اللي على الشاشة، الخريطة، طرحاتي، استقبل، والصق.',{ms:15000}),()=>seaSay('الموبايل مسمحش بالنسخ. انسخ الرسالة من واتساب نفسه.',{bad:1}))}
+  else if(act==='cstsel'){cstSel=new Set();openCasts()}
+  else if(act==='cstall'){cstSel=new Set(cstSel&&cstSel.size===marks.length?[]:marks.map(m=>m.id));openCasts()}
+  else if(act==='cstback'){cstSel=null;openCasts()}
+  else if(act==='cstgo'){const s=[...(cstSel||[])];if(s.length)openSend(s,[])}
   else if(act==='gopaste'){navigator.clipboard.readText().then(t=>{const q=$('#goQ');if(q){q.value=(t||'').trim().slice(0,600);q.focus()}}).catch(()=>{const e=$('#goErr');if(e)e.textContent='الموبايل مسمحش باللصق. دوس جوه الخانة واختار «لصق».'})}
   else if(act==='lyt')layerToggle(a.dataset.k);
   else if(act==='lybase'){setMapBase(a.dataset.b);openLayers()}
@@ -5562,7 +5722,7 @@ document.addEventListener('click',e=>{
   else if(act==='rtsave')saveRoute();
   else if(act==='rtshare')shareRoute();
   else if(act==='rtclose'){rt=null;drawRoute();mapBar()}
-  else if(act==='mapclear'){mapSel=null;mapNote='';mapPin(null);mapBar()}
+  else if(act==='mapclear'){mapSel=inc?{t:'in'}:null;mapNote='';mapPin(null);mapBar()}
   else if(act==='arto'){if(bmOn())arTo()}
   else if(act==='armin'){if(ar&&!ar.busy){arMin=Number(a.dataset.m)||3;lsSet('fishbook-armin',String(arMin));arRun(ar.from,ar.to,ar.name)}}
   else if(act==='arsave'){if(ar&&ar.pts)arSave()}
@@ -5574,7 +5734,7 @@ document.addEventListener('click',e=>{
   else if(act==='castgo')castNow();
   else if(act==='castold'){if(mePos)castAdd(mePos,true)}
   else if(act==='castundo'){const id=Number(a.dataset.id);marks=marks.filter(m=>m.id!==id);castLast=0;if(mapSel&&mapSel.t==='mark'&&mapSel.id===id)mapSel=null;saveMarks();drawMarks();if(view==='map')mapBar();seaSay('اتلغت.',{ms:3000})}
-  else if(act==='castlist')openCasts();
+  else if(act==='castlist'){cstSel=null;openCasts()}
   else if(act==='offopen')openOffline();
   else if(act==='offpick'){offPick=a.dataset.k;offUi()}
   else if(act==='offgo')dlStart();
@@ -5676,10 +5836,12 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='goForm'){
     const v=$('#goQ').value.trim(),p=goParse(v);
     if(!v){$('#goErr').textContent='اكتب الإحداثيات الأول.';return}
+    if(/#in=/.test(v)){inOpen(v).then(ok=>{if(!ok&&$('#goErr'))$('#goErr').textContent='اللينك ده ناقص أو اتغيّر. اطلب من صاحبك يبعته تاني.'});return}
     if(!p){$('#goErr').innerHTML=/goo\.gl|maps\.app/i.test(v)?'اللينك ده مختصر ومفيهوش الإحداثيات. افتحه في جوجل ماب، دوس على المكان، وانسخ الإحداثيات اللي بتظهر.':'مفهمتش الإحداثيات دي. اكتبها زي اللي على جهاز الـ GPS: <bdi dir="ltr">N27 25.548 E033 52.539</bdi> أو <bdi dir="ltr">27.4258, 33.8757</bdi>';return}
     lsSet('fishbook-goto',v.slice(0,600));closeSheet();gotoPos(p);return}
   if(e.target.id==='trkForm'){
     trkFormSave(e.target);return}
+  if(e.target.id==='inForm'){const v=$('#inQ').value;if(!v.trim())$('#inErr').textContent='الصق الرسالة الأول، أو اختار ملف.';else inOpen(v);return}
   if(e.target.id==='editForm'){markEditSave(e.target);return}
   if(e.target.id==='markForm'){
     const name=$('#mName').value.trim();
@@ -5829,8 +5991,9 @@ document.addEventListener('submit',e=>{
     done();
   }
 });
-function fromHash(){let h=(location.hash||'').slice(1);if(h==='log'){h='manage';mtab='log'}if(['home','trips','map','community','ask','log','manage'].includes(h)&&h!==view){view=h;render()}}
+function fromHash(){if(inHash())return;let h=(location.hash||'').slice(1);if(h==='log'){h='manage';mtab='log'}if(['home','trips','map','community','ask','log','manage'].includes(h)&&h!==view){view=h;render()}}
 window.addEventListener('hashchange',fromHash);
+inHash();
 let h0=(location.hash||'').slice(1);if(h0==='log'){h0='manage';mtab='log'}if(['home','trips','map','community','ask','log','manage'].includes(h0))view=h0;
 /* نقطة حد بعتهالك (?pt=lat,lon&n=الاسم): افتح الخريطة عليها وخليه يقدر يحفظها */
 (()=>{try{const q=new URLSearchParams(location.search),v=q.get('pt');if(!v)return;const p=goParse(v);if(!p)return;
