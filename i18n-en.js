@@ -2330,5 +2330,11 @@ window.I18N_EN={
 "جماد آخر":"Jumada II",
 "القعدة":"Qidah",
 "الحجة":"Hijjah",
-"تحت كل يوم التاريخ الميلادي، وتحته بالأخضر التاريخ الهجري":"Under each day is the Gregorian date, with the Hijri date in green below it"
+"تحت كل يوم التاريخ الميلادي، وتحته بالأخضر التاريخ الهجري":"Under each day is the Gregorian date, with the Hijri date in green below it",
+"المراكب الغرقانة":"Shipwrecks",
+"أماكن الحطام، دوس على العلامة تشوف الاسم":"Wreck locations; tap a mark to see its name",
+"مركب غرقانة":"Shipwreck",
+"المكان من خريطة مفتوحة وممكن يفرق شوية":"The position is from an open map and may be slightly off",
+"اتأكد بالسونار قبل ما ترمي أو تهلّب":"Check with your sonar before you cast or anchor",
+"وصور القمر الصناعي، والمراكب الغرقانة":"satellite images and shipwrecks"
 };
