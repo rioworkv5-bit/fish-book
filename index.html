@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#DFF2F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="فيش بوك">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
   /* layout: one phone-width column, calm header, roomy cards on a pale sea-grey ground, bottom tab bar */
@@ -368,6 +368,9 @@ main[hidden]{display:none}
 .cstl{list-style:none;margin:0;padding:0}.cstl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.cstl li:first-child{border-top:0}
 .cstl .ci{all:unset;flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}.cstl .ci strong{font-size:16px}.cstl .btn{padding:0 12px}
 .cstm{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#FF7A3D;border:2.5px solid #fff;color:#fff;box-shadow:0 2px 7px rgba(0,0,0,.55)}.cstm svg{width:14px;height:14px}
+.offb{display:flex;flex-direction:column;gap:12px}.offb .q[aria-pressed="true"]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.offs{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:#EEF4F7}.offs.ok{background:#DDF5E7;color:#0F5132}.offs.no{background:#FFF1DC;color:#6B3E00}.offs b{font-size:17px}
+.offp{height:16px;border-radius:8px;background:#DCE6EA;overflow:hidden}.offp i{display:block;height:100%;background:var(--teal);transition:width .3s}
 /* زراير البحر الكبيرة: لإيد مبلولة */
 #seaActs{display:none}
 #mapWrap.l2 #seaActs{display:flex;gap:8px;position:absolute;left:12px;right:12px;bottom:86px;z-index:1000;pointer-events:none}
@@ -922,7 +925,7 @@ function fitTide(pts){
 async function loadTideFit(){
   const a=area,key='fishbook-tidefit-'+a.id;tideFit=null;clearRng();
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&c.c&&c.area===a.id&&Date.now()-c.at<TIDE_FIT_DAYS*864e5){tideFit=c;return 'cache'}}catch(e){}
-  try{const j=await fetch(tideUrl(a)).then(r=>r.ok?r.json():null);if(a!==area||!j||!j.hourly||!j.hourly.sea_level_height_msl)return false;
+  try{const j=await fetchT(tideUrl(a)).then(r=>r.ok?r.json():null);if(a!==area||!j||!j.hourly||!j.hourly.sea_level_height_msl)return false;
     const H=j.hourly.sea_level_height_msl,pts=[];j.hourly.time.forEach((s,i)=>{if(typeof H[i]==='number')pts.push({t:Date.parse(s+':00Z')/3600e3,h:H[i]})});
     if(pts.length<45*24)return false;
     const f=fitTide(pts);if(!f)return false;
@@ -1059,8 +1062,10 @@ const wxModels=()=>WX_MODELS;
 let wxN=1,wxGot=[]; /* عدد النماذج اللي رجعت فعلًا في آخر تحميل، وأساميها */
 const wxUrl=a=>'https://api.open-meteo.com/v1/forecast?latitude='+a.lat+'&longitude='+a.lon+'&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,pressure_msl&wind_speed_unit=kn&timezone=Africa%2FCairo&past_days=31&forecast_days=16&models='+wxModels().join(',');
 const seaUrl=a=>'https://marine-api.open-meteo.com/v1/marine?latitude='+a.lat+'&longitude='+(a.slon||a.lon)+'&hourly=wave_height,sea_level_height_msl&timezone=Africa%2FCairo&past_days=1&forecast_days=16';
-async function seaGet(a){const j=await fetch(seaUrl(a)).then(r=>r.ok?r.json():null);
-  if(j&&j.hourly&&a.wm){const w=await fetch(seaUrl(a).replace('wave_height,sea_level_height_msl','wave_height')+'&models='+a.wm).then(r=>r.ok?r.json():null).catch(()=>null);
+/* fetch بوقت أقصى: في البحر الشبكة بتبقى موجودة ومابتردش */
+function fetchT(u,o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||15000);return fetch(u,Object.assign({signal:c.signal},o)).finally(()=>setTimeout(()=>clearTimeout(t),ms||15000))}
+async function seaGet(a){const j=await fetchT(seaUrl(a)).then(r=>r.ok?r.json():null);
+  if(j&&j.hourly&&a.wm){const w=await fetchT(seaUrl(a).replace('wave_height,sea_level_height_msl','wave_height')+'&models='+a.wm).then(r=>r.ok?r.json():null).catch(()=>null);
     if(w&&w.hourly)j.hourly.wave_height=w.hourly.wave_height}
   return j}
 let realWx={},sea=[],tideEv=[],seaFrom=0,seaTo=0,seaMin=0,seaMax=0,live='loading',liveAt=0;
@@ -1131,7 +1136,7 @@ let slackObs=[];try{const x=JSON.parse(localStorage.getItem('fishbook-slackobs')
 const saveSlackObs=()=>{try{localStorage.setItem('fishbook-slackobs',JSON.stringify(slackObs))}catch(e){}};
 const slackG=()=>SLACK_GRP[area.id]||'D',slackRefG=()=>/[BC]/.test(slackG());
 async function loadSlackRef(){const a=area;if(!slackRefG()||refArea===a.id&&refEv.length)return;
-  try{const j=await fetch('https://marine-api.open-meteo.com/v1/marine?latitude='+SLACK_REF.lat+'&longitude='+SLACK_REF.lon+'&hourly=sea_level_height_msl&timezone=Africa%2FCairo&past_days=1&forecast_days=16').then(r=>r.ok?r.json():null);
+  try{const j=await fetchT('https://marine-api.open-meteo.com/v1/marine?latitude='+SLACK_REF.lat+'&longitude='+SLACK_REF.lon+'&hourly=sea_level_height_msl&timezone=Africa%2FCairo&past_days=1&forecast_days=16').then(r=>r.ok?r.json():null);
     if(a!==area||!j||!j.hourly||!j.hourly.sea_level_height_msl)return;const off=(j.utc_offset_seconds||0)*1000,S=[];
     j.hourly.time.forEach((x,i)=>{const v=j.hourly.sea_level_height_msl[i];if(typeof v==='number')S.push({t:Date.parse(x+':00Z')-off,h:v})});
     if(S.length<24)return;refEv=seaExt(S);refFrom=S[1].t;refTo=S[S.length-2].t;refArea=a.id}catch(e){}
@@ -1186,7 +1191,7 @@ const busyUI=()=>!$('#ovl').hidden||/^(INPUT|TEXTAREA|SELECT)$/.test((document.a
 /* quiet: تحديث تلقائي في الخلفية، من غير ما يغيّر حاجة لو فشل أو المستخدم مشغول */
 async function loadLive(quiet){
   const a=area;
-  try{const [wj,mj]=await Promise.all([fetch(wxUrl(a)).then(r=>{if(!r.ok)throw new Error('wx');return r.json()}),seaGet(a).catch(()=>null)]);
+  try{const [wj,mj]=await Promise.all([fetchT(wxUrl(a)).then(r=>{if(!r.ok)throw new Error('wx');return r.json()}),seaGet(a).catch(()=>null)]);
     if(!wj||!wj.hourly||!wj.hourly.time)throw new Error('wx');
     if(a!==area)return; /* المستخدم غيّر المنطقة والتحميل شغال */
     applyLive(wj,mj);live='ok';liveAt=Date.now();
@@ -1781,7 +1786,8 @@ async function sbFetch(path,opt){
   const h={apikey:SB_KEY,'Content-Type':'application/json'};
   if(ses&&!opt.noAuth)h.Authorization='Bearer '+ses.access_token;
   if(opt.prefer)h.Prefer=opt.prefer;
-  const r=await fetch(SB_URL+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+  /* القراية بس ليها وقت أقصى. الحجز والنشر بيستنوا الرد عشان مايتعملوش مرتين */
+  const r=await (opt.method&&opt.method!=='GET'?fetch:(u,o)=>fetchT(u,o,20000))(SB_URL+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
   const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
   if(!r.ok){const er=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));er.status=r.status;er.code=j&&(j.error_code||j.code)||'';throw er}
   return j;
@@ -4057,8 +4063,8 @@ function mapBar(){
   if(labs()&&!mapSel&&!rt){
     if(!mapNote){const dk=(act,ic,t,on)=>'<button class="dk'+(on?' on':'')+'" data-act="'+act+'">'+IC[ic]+'<span>'+t+'</span></button>';
       el.classList.add('dock');
-      put(dk('trklist','route','تراكاتي'+(trks.length?' ('+trks.length+')':''))+dk('castlist','list','طرحاتي'+(marks.length?' ('+marks.length+')':''))+(ar&&ar.pts?dk('arback','route','المسار'):'')
-        +(seaTrip?dk('seaback','home','رجعت',true)+dk('seapos','send','ابعت مكاني'):dk('seastart','buoy','أنا في البحر')+(ar&&ar.pts?'':dk('maphelp','help','مساعدة'))));
+      put(dk('trklist','route','تراكاتي'+(trks.length?' ('+trks.length+')':''))+dk('castlist','list','طرحاتي'+(marks.length?' ('+marks.length+')':''))+dk('offopen',offSt.ok?'ok':'dl',offSt.ok?'جاهزة':'للبحر')+(ar&&ar.pts?dk('arback','route','المسار'):'')
+        +(seaTrip?dk('seaback','home','رجعت',true)+dk('seapos','send','ابعت مكاني'):dk('seastart','buoy','أنا في البحر')));
       bmTop();mScale();return}
     put(`<div class="mbh"><span class="muted">${mapNote}</span><button class="mbx" data-act="mapclear" aria-label="قفل">✕</button></div>`);bmTop();return}
   put(h);if(bmOn())bmTop();
@@ -4252,11 +4258,11 @@ function mapDetail(){
 let ctSat=false,bmFail=false;
 function baseSync(){
   if(!map||!mapLy.chart)return;const sat=mapBase==='sat';
-  const need=!sat&&(!labs()||!shadeOn||bmFail||(!!shadeLy&&!L.latLngBounds(shadeLy.options.bounds).contains(map.getBounds())));
+  const need=!sat&&(!labs()||!shadeNow()||bmFail||(!!shadeLy&&!L.latLngBounds(shadeLy.options.bounds).contains(map.getBounds())));
   if(need){if(!map.hasLayer(mapLy.chart))mapLy.chart.addTo(map)}else map.removeLayer(mapLy.chart);
   if(sat){if(!map.hasLayer(mapLy.sat))mapLy.sat.addTo(map)}else map.removeLayer(mapLy.sat)}
 function setMapBase(b){
-  mapBase=b;if(!map)return;
+  const was=mapBase;mapBase=b;if(!map)return;if(b==='sat'){if(was!==b)satWatch()}else clearTimeout(satT);
   baseSync();if(ctSat!==(b==='sat')){ctSat=b==='sat';ctRedraw()}
   if(mapSea)mapLy.sea.addTo(map).bringToFront();else map.removeLayer(mapLy.sea);
   $("#mbBase").setAttribute("aria-pressed",b==="sat");$("#mbSea").setAttribute("aria-pressed",mapSea);if(landLy)landLy.redraw();mapDetail();
@@ -4266,7 +4272,7 @@ async function showMap(){
   if(map){setTimeout(()=>{map.invalidateSize();mapApplyGo()},0);return}
   /* كل الملفات بتبدأ مع بعض من أول لحظة، والكلام في مربع العمق عشان الشكل مايتغيرش */
   const keep=mapNote;crossSet('بنحمّل الخريطة...');bmFiles();
-  try{await loadLeaflet()}catch(e){crossSet('');mapNote='معرفناش نحمّل الخريطة. الخريطة محتاجة نت، اتأكد من الاتصال وافتح التبويب تاني.';mapBar();return}
+  try{await loadLeaflet()}catch(e){crossSet('');mapNote='معرفناش نفتح الخريطة: مش متحمّلة على الموبايل ده ومفيش نت. وصّل النت وافتح التبويب تاني، وبعدها دوس «للبحر» عشان تتحفظ.';mapBar();return}
   if(map)return;
   mapNote=keep;
   map=L.map('map',{center:[area.lat,area.slon||area.lon],zoom:10,minZoom:5,maxZoom:17,maxBounds:[[9,29],[32.5,46]],maxBoundsViscosity:.7});
@@ -4276,6 +4282,7 @@ async function showMap(){
     L.tileLayer(ESRI+'Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:13,maxZoom:17})]);
   mapLy.sat=L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:17,attribution:'صور: Esri, Maxar'});
   mapLy.sea=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom:18,attribution:'علامات: © OpenSeaMap'});
+  tileWatch();
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
   markLy=L.layerGroup().addTo(map);areaLy=L.layerGroup().addTo(map);
@@ -4308,7 +4315,7 @@ const crossText=d=>d<0.5?'بر':Math.round(d)+(enOn?' m':' م');
    data/habitat/: نفس شبكة data/atlas (50 متر)، كل بكسل كود: 1 شعب، 2 حرف الشعب، 3 صخر ودبش، 4 رملة، 5 حشايش، 6 رملة وطين.
    معمول من خريطتي Geomorphic وBenthic في أطلس ألن للشعاب (tools/build-habitat.mjs). الأطلس لحد حوالي 15 متر عمق بس. */
 let hbIdx=null;const hbT={};
-async function hbStart(){if(hbIdx||!bmOn())return;try{hbIdx=await getJson('data/habitat/index.json')}catch(e){return}mapCross()}
+async function hbStart(){if(hbIdx||!bmOn())return;try{hbIdx=await getJson('data/habitat/index.json')}catch(e){setTimeout(hbStart,20000);return}mapCross()}
 function hbLoad(k){
   if(hbT[k])return hbT[k];
   const P=hbT[k]=new Promise(ok=>{const img=new Image();img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;
@@ -4454,7 +4461,7 @@ function bmLand(){
    متقسمة ملفات ربع درجة تقريبًا (index.json)، وبتتحمل بس للمكان اللي على الشاشة من تكبير 11، وبتترسم بنفس ألوان العمق. */
 let isIdx=null,isLy=null;const isT={};
 async function isStart(){
-  if(isIdx||!bmOn())return;try{isIdx=await getData('data/icesat/index.json')}catch(e){return}
+  if(isIdx||!bmOn())return;try{isIdx=await getData('data/icesat/index.json')}catch(e){setTimeout(isStart,20000);return}
   map.attributionControl.addAttribution('أعماق ليزر: NASA ICESat-2');
   const G=L.GridLayer.extend({createTile(c,done){
     const r=Math.min(2,window.devicePixelRatio||1),sz=Math.round(256*r),t=document.createElement('canvas');t.width=t.height=sz;
@@ -4480,7 +4487,7 @@ function isKeys(s,w,n,e){
 /* ملف واحد: 8 بايت لكل مربع (صف، عمود جوه الملف، العمق×10، عدد النقط، عدد مرات مرور القمر) */
 function isLoad(k){
   if(isT[k])return isT[k];
-  isT[k]=fetch('data/icesat/'+k+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{
+  isT[k]=fetchT('data/icesat/'+k+'.bin',null,30000).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{
     const I=isIdx,[ny,nx]=I.perTile,[ty,tx]=k.split('_').map(Number),v=new DataView(b),n=Math.floor(b.byteLength/8);
     const T={n,lat:new Float64Array(n),lon:new Float64Array(n),d:new Float32Array(n),ph:new Uint8Array(n),ps:new Uint8Array(n),at:new Map()};
     for(let i=0;i<n;i++){const o=i*8,y=v.getUint16(o,true),x=v.getUint16(o+2,true),gy=ty*ny+y,gx=tx*nx+x;
@@ -4507,7 +4514,7 @@ function isLine(p){
    data/atlas-reefs.json: حدود الشعاب من الأطلس، بتاخد مكان شعاب OpenStreetMap في وضع التجربة. */
 let atIdx=null,atReef=null;const atT={};
 async function atStart(){
-  if(atIdx||!bmOn())return;try{atIdx=await getData('data/atlas/index.json')}catch(e){return}
+  if(atIdx||!bmOn())return;try{atIdx=await getData('data/atlas/index.json')}catch(e){setTimeout(atStart,20000);return}
   map.attributionControl.addAttribution('عمق وشعاب: Allen Coral Atlas');
   /* ألوان وخطوط الأطلس بتترسم من نفس الحقل (field)، فبنعيد رسم اللي اترسم قبل ما الفهرس يوصل */
   if(map.getZoom()>=11){if(shadeLy&&map.hasLayer(shadeLy))shadeLy.redraw();ctRedraw()}mapCross();mapBar();
@@ -4569,8 +4576,95 @@ function slSync(){
   if(bmOn()&&slOn){if(!map.hasLayer(ctLy))ctLy.addTo(map)}else map.removeLayer(ctLy)}
 function ctBtn(){const b=$('#mbCt');if(b){b.setAttribute('aria-pressed',slOn);b.setAttribute('aria-label',slOn?'اخفي خطوط العمق':'اظهر خطوط العمق')}}
 const ctRedraw=()=>{if(ctLy&&map&&map.hasLayer(ctLy))ctLy.redraw()};
+/* ---------- حمّل الخريطة للبحر ----------
+   بينزّل ملفات الخريطة بتاعتنا (data/) لمخزن fishbook-map-1، نفس المخزن اللي sw.js بيقرا منه ومابيتمسحش مع تحديث التطبيق.
+   كل ملف بيتقارن ببصمته في data/map-files.json قبل ما يتحفظ، وفي الآخر بنعدّي على كله تاني قبل ما نقول «جاهزة».
+   صور القمر الصناعي وخريطة Esri مش بتتحمل: شروطهم مابتسمحش. */
+const MAPC='fishbook-map-1',OFF_BOX={near:[26.6,33.2,28.05,34.3]};
+let offList=null,dl=null,offSt={k:lsGet('fishbook-offline',''),ok:lsGet('fishbook-offline','')?null:false,miss:0,old:false},offPick='all',offSize={};
+const offUrl=n=>new URL('data/'+n,location.href.split(/[?#]/)[0]).href;
+const mbW=b=>(b/1048576<10?(b/1048576).toFixed(1):Math.round(b/1048576))+' ميجا';
+async function offHash(buf,n){if(!window.crypto||!crypto.subtle)return '';let b=new Uint8Array(buf);if(n.endsWith('.json'))b=b.filter(x=>x!==13);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12)}
+async function offFiles(){const j=await getJson('data/map-files.json',false,20000);if(!j||!j.files)throw new Error('list');return offList=j.files}
+/* الملفات اللي بتغطي [جنوب، غرب، شمال، شرق]. الفهارس والساحل والشعاب والشبكة العامة دايمًا معاهم */
+async function offWant(box){
+  const F=offList||await offFiles(),all=Object.keys(F);if(!box)return all;
+  const [s,w,n,e]=box,out=new Set(all.filter(k=>k.indexOf('/')<0||/index\.json$/.test(k))),idx=k=>getJson('data/'+k+'/index.json',false,20000);
+  const grid=(I,cy,cx,f)=>{const r=v=>Math.floor((I.y1-v)/cy/I.tile),c=v=>Math.floor((v-I.x0)/cx/I.tile);for(let y=r(n);y<=r(s);y++)for(let x=c(w);x<=c(e);x++)f(y+'_'+x)};
+  const [A,H,D,S]=await Promise.all([idx('atlas'),idx('habitat'),idx('depth-grid'),idx('icesat')]),put=k=>{if(F[k])out.add(k)};
+  grid(A,A.cell,A.cell,k=>put('atlas/'+k+'.png'));grid(H,H.cell,H.cell,k=>put('habitat/'+k+'.png'));grid(D,D.cellLat,D.cellLon,k=>{put('depth-grid/depth/'+k+'.png');put('depth-grid/quality/'+k+'.png')});
+  const [ny,nx]=S.perTile,ry=v=>Math.floor((v-S.lat0)/S.cellLat/ny),rx=v=>Math.floor((v-S.lon0)/S.cellLon/nx);for(let y=ry(s);y<=ry(n);y++)for(let x=rx(w);x<=rx(e);x++)put('icesat/'+y+'_'+x+'.bin');
+  const R=Math.PI/180,tx=v=>Math.floor((v+180)/360*4096),ty=v=>Math.floor((1-Math.asinh(Math.tan(v*R))/Math.PI)/2*4096);for(let x=tx(w);x<=tx(e);x++)for(let y=ty(n);y<=ty(s);y++)put('contour-tiles/hi/'+x+'_'+y+'.bin');
+  return [...out]}
+const offBox=k=>{if(k==='all')return null;if(k==='near')return OFF_BOX.near;return k.split(',').map(Number)};
+/* الناقص أو القديم من الملفات دي في المخزن */
+async function offMissing(ks){
+  const c=await caches.open(MAPC),miss=[];let i=0;
+  await Promise.all(Array.from({length:8},async()=>{while(i<ks.length){const k=ks[i++],r=await c.match(offUrl(k));if(!r||r.headers.get('x-h')!==offList[k][1])miss.push(k)}}));return miss}
+/* ملفات التطبيق نفسه: من غيرها الخريطة مش هتفتح من غير نت حتى لو ملفاتها موجودة */
+const OFF_CODE=['index.html','boat-map.js','vendor/leaflet/leaflet.js','vendor/leaflet/leaflet.css','fish-guide.js','data/map-files.json'];
+async function offCode(){
+  if(!('serviceWorker' in navigator)||!window.caches)return false;
+  const g=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),15000))]);if(!g||!g.active)return false;
+  for(const f of OFF_CODE)if(!await caches.match(new URL(f,location.href.split(/[?#]/)[0]).href,{ignoreSearch:true}))return false;return true}
+async function offCheck(){
+  if(!offSt.k||!window.caches){offSt.ok=false;return}
+  try{if(!offList)await offFiles();const m=await offMissing(await offWant(offBox(offSt.k)));offSt.miss=m.length;offSt.ok=!m.length&&await offCode()}catch(e){offSt.ok=false;offSt.miss=-1}
+  if(view==='map')mapBar();offUi()}
+async function dlStart(){
+  if(dl&&dl.on)return;if(!window.caches||!('serviceWorker' in navigator)){offUi('المتصفح ده مابيعرفش يحفظ ملفات. افتح فيش بوك من سفاري أو كروم.');return}
+  const k=offPick==='view'&&map?(b=>[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(x=>x.toFixed(3)).join(','))(map.getBounds().pad(.3)):offPick==='view'?'all':offPick;
+  const D=dl={on:true,done:0,bytes:0,tot:0,n:0,err:'',step:'بنشوف الناقص...'};offUi();
+  try{
+    await offFiles();const want=await offWant(offBox(k)),miss=await offMissing(want);D.tot=miss.reduce((a,x)=>a+offList[x][0],0);D.n=miss.length;D.step='';offUi();
+    if(D.tot&&navigator.storage&&navigator.storage.estimate){const q=await navigator.storage.estimate().catch(()=>null);if(q&&q.quota&&q.quota-q.usage<D.tot*1.2)throw Object.assign(new Error('q'),{say:'مساحة الموبايل مش كفاية: محتاجين '+mbW(D.tot)+'. فضّي مساحة وجرّب تاني.'})}
+    seaPersist();const c=await caches.open(MAPC);let i=0,bad=0;
+    const one=async n=>{for(let a=0;;a++){if(D.stop)return;try{
+        const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);let buf,type;try{const r=await fetch('data/'+n+'?dl='+offList[n][1]+(a?'-'+a:''),{cache:'no-store',signal:ac.signal});if(!r.ok)throw new Error('http');type=r.headers.get('Content-Type')||'application/octet-stream';buf=await r.arrayBuffer()}finally{clearTimeout(tm)}
+        const h=await offHash(buf,n);if(h&&h!==offList[n][1])throw new Error('hash');
+        await c.put(offUrl(n),new Response(buf,{headers:{'Content-Type':type,'x-h':offList[n][1]}}));D.bytes+=offList[n][0];D.done++;offUi();return}
+      catch(e){if(e&&e.name==='QuotaExceededError'){D.stop=1;D.say='مساحة الموبايل خلصت. فضّي مساحة وجرّب تاني، واللي نزل مش هيتحمل من الأول.';return}
+        if(a>=3){bad++;if(bad>=12){D.stop=1;D.say='النت وقع. اللي نزل محفوظ، دوس تاني لما النت يرجع وهنكمّل عليه.'}return}await new Promise(r=>setTimeout(r,700*(a+1)*(a+1)))}}};
+    await Promise.all(Array.from({length:6},async()=>{while(i<miss.length&&!D.stop)await one(miss[i++])}));
+    if(D.stop&&!D.say){D.on=false;D.err='وقفت التحميل. اللي نزل محفوظ، وتقدر تكمّل في أي وقت.';offUi();return}
+    if(D.say)throw Object.assign(new Error('stop'),{say:D.say});
+    D.step='بنراجع إن كل ملف وصل كامل...';offUi();
+    const left=await offMissing(want);if(left.length)throw Object.assign(new Error('left'),{say:'لسه ناقص '+left.length+' ملف. دوس تاني وهنجيب الناقص بس.'});
+    if(!await offCode())throw Object.assign(new Error('code'),{say:'ملفات الخريطة وصلت، بس التطبيق نفسه لسه مااتحفظش. اقفل فيش بوك وافتحه تاني والنت شغال، وارجع هنا.'});
+    lsSet('fishbook-offline',k);offSt={k,ok:true,miss:0};D.on=false;D.fin=true}
+  catch(e){D.on=false;D.err=(e&&e.say)||'مش عارفين نوصل للموقع. اتأكد من النت وجرّب تاني.'}
+  offSize={};offUi();offSizes();if(view==='map')mapBar()}
+const offSizes=async()=>{try{for(const k of ['all','near']){if(!offList)await offFiles();const m=await offMissing(await offWant(offBox(k)));offSize[k]=m.reduce((a,x)=>a+offList[x][0],0)}}catch(e){}if(!(dl&&dl.on))offUi()};
+const isIos=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function openOffline(){
+  dl=dl&&dl.on?dl:null;$('#sheet').innerHTML='<h2>الخريطة من غير نت</h2><div id="offBox" class="offb"></div>';$('#ovl').hidden=false;offUi();if(!(dl&&dl.on)){offCheck();
+    offSizes()}}
+function offUi(msg){
+  const el=$('#offBox');if(!el)return;const D=dl;let h='';
+  if(D&&D.on){const p=D.tot?Math.min(100,Math.round(D.bytes/D.tot*100)):0;
+    h=`<strong>${D.step||'بنحمّل: '+mbW(D.bytes)+' من '+mbW(D.tot)}</strong><div class="offp" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div><span class="muted">${D.n?D.done+' ملف من '+D.n+' · ':''}سيب الشاشة مفتوحة لحد ما يخلص.</span><div class="rowbtns"><button class="btn ghost" data-act="offstop">وقّف التحميل</button></div>`}
+  else{const st=offSt.ok===true?`<div class="offs ok"><b>✓ جاهزة من غير نت</b><span>${offSt.k==='all'?'البحر الأحمر المصري كله':offSt.k==='near'?'الغردقة والجونة والطويلة وجوبال':'المنطقة اللي اخترتها'} محفوظ على الموبايل: الأعماق والخطوط والشعاب والساحل.</span></div>`
+      :offSt.k&&offSt.ok===null?'<div class="offs"><span>بنراجع الملفات المحفوظة...</span></div>':offSt.k?`<div class="offs no"><b>محتاجة تكمّل تحميل</b><span>${offSt.miss>0?'فيه '+offSt.miss+' ملف ناقص أو اتحدّث.':'مش قادرين نتأكد من الملفات دلوقتي.'}</span></div>`:'<div class="offs no"><b>مش متحمّلة</b><span>من غير تحميل، الخريطة في البحر هتبان ناقصة.</span></div>';
+    const o=(k,t,s)=>`<button class="q" data-act="offpick" data-k="${k}" aria-pressed="${offPick===k}"><strong>${offPick===k?'● ':'○ '}${t}</strong><br><span class="muted">${s}</span></button>`,sz=k=>offSize[k]===undefined?'':offSize[k]?' · فاضل '+mbW(offSize[k]):' · متحمّلة';
+    h=`${st}${D&&D.err||msg?'<span class="err" role="alert">'+(D&&D.err||msg)+'</span>':''}${o('all','البحر الأحمر المصري كله','أحسن اختيار'+sz('all'))}${o('near','الغردقة والجونة والطويلة وجوبال','أصغر وأسرع'+sz('near'))}${map?o('view','اللي ظاهر على الشاشة دلوقتي','وحواليه شوية'):''}
+    <div class="rowbtns"><button class="btn" data-act="offgo">حمّل الخريطة للبحر</button></div>
+    ${isIos&&!isApp()?'<span class="err">إنت فاتح من سفاري. افتح فيش بوك من الأيقونة اللي على الشاشة الرئيسية وحمّل من هناك، عشان الآيفون بيحفظ لكل واحد لوحده.</span>':''}
+    <span class="muted">صور القمر الصناعي والعلامات الملاحية والجو محتاجين نت. قبل ما تطلع: اقفل النت، وافتح الخريطة وجرّبها.</span>`}
+  el.innerHTML=h+'<div class="rowbtns"><button class="btn ghost" data-act="close">قفل</button></div>'}
+setTimeout(()=>{if(offSt.k)offCheck()},6000);
+/* ---------- من غير نت: ألوان العمق بتاعتنا بتظهر حتى لو مقفولة، والقمر الصناعي بيرجع لخريطتنا ---------- */
+let chartDead=false,satT=0,satOk=0,satBad=0;
+const shadeNow=()=>shadeOn||chartDead||navigator.onLine===false;
+const netFlip=()=>{if(navigator.onLine)chartDead=false;if(map){bmSync();baseSync();if(navigator.onLine===false&&mapBase==='sat')satOff()}};
+window.addEventListener('online',netFlip);window.addEventListener('offline',netFlip);
+function satOff(){clearTimeout(satT);if(mapBase!=='sat')return;setMapBase('chart');bmSync();seaSay('صور القمر الصناعي محتاجة نت. رجّعناك لخريطة الأعماق، ودي شغالة من غير نت.')}
+function satWatch(){clearTimeout(satT);satOk=satBad=0;if(navigator.onLine===false){setTimeout(satOff,0);return}satT=setTimeout(()=>{if(!satOk)satOff()},12000)}
+function tileWatch(){
+  mapLy.sat.on('tileload',()=>{satOk++}).on('tileerror',()=>{if(++satBad>=4&&!satOk)satOff()});
+  let ok=0,bad=0;mapLy.chart.eachLayer(l=>l.on('tileload',()=>{ok++;if(chartDead){chartDead=false;bmSync()}}).on('tileerror',()=>{if(++bad>=4&&!ok&&!chartDead){chartDead=true;bmSync()}}))}
 /* ---------- شكل الخريطة المبسّط (وضع التجربة) ---------- */
-const IC={"cast":'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><path d="M12 7v6M9 10h6"/></svg>',"list":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6h11M9 12h11M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1\"/><circle cx=\"4.5\" cy=\"12\" r=\"1\"/><circle cx=\"4.5\" cy=\"18\" r=\"1\"/></svg>","buoy":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6\"/></svg>","help":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6\"/><circle cx=\"12\" cy=\"17\" r=\".6\" fill=\"currentColor\"/></svg>","route":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"6\" cy=\"19\" r=\"2\"/><circle cx=\"18\" cy=\"5\" r=\"2\"/><path d=\"M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7\"/></svg>","home":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg>","send":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/></svg>"};
+const IC={"dl":'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 10l4.5 4.5L16.5 10"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>',"ok":'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#7BE0A5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16 9.6"/></svg>',"cast":'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><path d="M12 7v6M9 10h6"/></svg>',"list":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6h11M9 12h11M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1\"/><circle cx=\"4.5\" cy=\"12\" r=\"1\"/><circle cx=\"4.5\" cy=\"18\" r=\"1\"/></svg>","buoy":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6\"/></svg>","help":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6\"/><circle cx=\"12\" cy=\"17\" r=\".6\" fill=\"currentColor\"/></svg>","route":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"6\" cy=\"19\" r=\"2\"/><circle cx=\"18\" cy=\"5\" r=\"2\"/><path d=\"M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7\"/></svg>","home":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg>","send":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/></svg>"};
 /* مسطرة بالميل البحري: أقرب رقم مدوّر يطلع حوالي 90 بكسل */
 function mScale(){
   const el=$('#mScale');if(!el||!map||!labs())return;const sz=map.getSize(),y=sz.y/2,p1=map.containerPointToLatLng([sz.x/2-45,y]),p2=map.containerPointToLatLng([sz.x/2+45,y]);
@@ -4595,7 +4689,7 @@ function openLayers(){
   <div class="ls">فوق الخريطة</div>
   <div class="tl" role="group" aria-label="فوق الخريطة">${tile('lyov','none',ov==='none','ولا حاجة')}${tile('lyov','sat',ov==='sat','قمر صناعي')}${tile('lyov','shade',ov==='shade','ألوان العمق')}</div>
   <div class="rows">${row('det',detOn,'الشعاب والأسامي','حدود الشعب وأسامي الأماكن')}${row('sea',mapSea,'العلامات الملاحية','الفنارات والشمندورات')}${row('leg',legOn,'جدول الألوان','كل لون عمقه كام')}</div>
-  <button class="more" data-act="mapleg">عن ألوان العمق ومصادرها</button></div>`;
+  <button class="more" data-act="mapleg">عن ألوان العمق ومصادرها</button><button class="more" data-act="maphelp">إزاي تستعمل الخريطة</button></div>`;
   $('#ovl').hidden=false}
 function layerToggle(k){
   if(k==='sl'){slOn=!slOn;lsSet('fishbook-shallow',slOn?'1':'0');slSync();mapDetail()}
@@ -4611,6 +4705,7 @@ function openMapHelp(){
     <li><b>زرار روح لمكان</b> (العدسة): اكتب الإحداثيات أو الصق لينك خريطة، والخريطة تنقلك هناك.</li>
     <li><b>زرار ملء الشاشة</b>: الخريطة تاخد الشاشة كلها. دوس عليه تاني عشان ترجع.</li>
     <li><b>زرار طرحة هنا</b>: دوسة واحدة تحفظ مكانك والوقت والعمق. الاسم والسمك تكتبهم بعدين من «طرحاتي».</li>
+    <li><b>زرار للبحر</b>: يحمّل الخريطة على الموبايل عشان تشتغل من غير نت. اعملها وإنت على البر.</li>
     <li><b>زرار مكاني</b>: يجيب مكانك مرة واحدة. و<b>زرار سجّل الرحلة</b> اللي تحت يتابعك ويسجل خط سيرك.</li>
     <li>الشريط اللي تحت بيتصغّر بالسهم، ويرجع لما تدوس عليه.</li>
     <li>الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.</li></ul>
@@ -4810,7 +4905,7 @@ function bmLegend(){
   el.innerHTML=`<span class="u">متر</span><div class="lg"><div class="bar" style="height:${(n-1)*13}px;background:linear-gradient(to bottom,${g})"></div><ol style="height:${(n-1)*13+10}px;margin-top:-5px">${L0.map((d,i)=>'<li>'+d+(i===n-1?'+':'')+'</li>').join('')}</ol></div><div class="lg" style="align-items:center"><div class="bar" style="height:12px;background:#8CC63F"></div><span class="u">شعب</span></div><button data-act="mapleg" aria-label="عن الألوان">؟</button>`}
 /* بيظبط الطبقات والزراير حسب وضع التجربة وزرار الألوان ونوع الخريطة */
 function bmSync(){
-  const on=bmOn(),sat=mapBase==='sat',show=on&&shadeOn;
+  const on=bmOn(),sat=mapBase==='sat',show=on&&shadeNow();
   /* الشكل الجديد مش مستني ملفات العمق: ui شكل الشاشة، وon الألوان نفسها */
   const ui=labs(),wrap=$('#mapWrap');if(wrap){wrap.classList.toggle('bm',ui);wrap.classList.toggle('l2',ui);if(!ui)wrap.classList.remove('tp')}
   if(!ui&&mfs)mapFs(false);slSync();
@@ -5420,6 +5515,10 @@ document.addEventListener('click',e=>{
   else if(act==='castold'){if(mePos)castAdd(mePos,true)}
   else if(act==='castundo'){const id=Number(a.dataset.id);marks=marks.filter(m=>m.id!==id);castLast=0;if(mapSel&&mapSel.t==='mark'&&mapSel.id===id)mapSel=null;saveMarks();drawMarks();if(view==='map')mapBar();seaSay('اتلغت.',{ms:3000})}
   else if(act==='castlist')openCasts();
+  else if(act==='offopen')openOffline();
+  else if(act==='offpick'){offPick=a.dataset.k;offUi()}
+  else if(act==='offgo')dlStart();
+  else if(act==='offstop'){if(dl)dl.stop=1}
   else if(act==='castshow')castShow(Number(a.dataset.id));
   else if(act==='markedit')openMarkEdit(Number(a.dataset.id));
   else if(act==='sonargo'){sonarSheet(null)}
