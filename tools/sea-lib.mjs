@@ -51,6 +51,7 @@ export async function open({w=390,h=844,scale=2,fake=true}={}){
   if(!exe){console.log('مفيش متصفح');process.exit(2)}
   const prof=fs.mkdtempSync(path.join(os.tmpdir(),'sea-test-')),port=9300+Math.floor(Math.random()*600);
   const pr=spawn(exe,['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port='+port,'--user-data-dir='+prof,`--window-size=${w},${h}`,'about:blank'],{stdio:'ignore'});
+  process.on('exit',()=>{try{pr.kill()}catch{}});
   let pg;for(let i=0;i<80&&!pg;i++){try{pg=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page')}catch{}if(!pg)await wait(250)}
   const B={errs:[],port};
   const attach=async pg=>{const ws=new WebSocket(pg.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const P=new Map();

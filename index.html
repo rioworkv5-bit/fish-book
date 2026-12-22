@@ -365,6 +365,9 @@ main[hidden]{display:none}
 #seaMsg{position:fixed;left:12px;right:12px;bottom:232px;max-width:456px;margin:0 auto;z-index:9;display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:16px;background:#0E2A44;color:#fff;font:600 15px/1.45 var(--font);box-shadow:0 8px 26px rgba(4,12,20,.45)}
 #seaMsg[hidden]{display:none}#seaMsg.bad{background:#A61B1B}#seaMsg>span{flex:1}
 #seaMsg button{min-height:46px;min-width:50px;padding:0 10px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font:800 14px var(--font)}
+.cstl{list-style:none;margin:0;padding:0}.cstl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.cstl li:first-child{border-top:0}
+.cstl .ci{all:unset;flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}.cstl .ci strong{font-size:16px}.cstl .btn{padding:0 12px}
+.cstm{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#FF7A3D;border:2.5px solid #fff;color:#fff;box-shadow:0 2px 7px rgba(0,0,0,.55)}.cstm svg{width:14px;height:14px}
 /* زراير البحر الكبيرة: لإيد مبلولة */
 #seaActs{display:none}
 #mapWrap.l2 #seaActs{display:flex;gap:8px;position:absolute;left:12px;right:12px;bottom:86px;z-index:1000;pointer-events:none}
@@ -374,6 +377,7 @@ main[hidden]{display:none}
 #seaActs .c{background:#C8451F}#seaActs .r{background:#0B6F4A}
 #mapWrap.l2 #mbTrk{display:none}
 @media (max-height:720px){#mapWrap.l2 #seaActs{right:70px}#seaActs button{min-height:54px;font-size:15px}}
+@media (max-height:600px){#mapWrap.l2 .mx b{display:none}}
 #map{position:absolute;inset:0;font-family:var(--font);background:#CFE6EE}
 .mtools{position:absolute;top:10px;right:10px;z-index:1000;display:flex;flex-direction:column;gap:8px}
 .mbtn{width:46px;height:46px;border-radius:14px;border:0;background:#fff;color:var(--ink);box-shadow:0 4px 12px rgba(14,42,68,.25);display:flex;align-items:center;justify-content:center}
@@ -462,9 +466,9 @@ main[hidden]{display:none}
   background:var(--gl);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid var(--glb);box-shadow:0 8px 24px rgba(4,12,20,.35);color:#fff}
 #app.m2>header{display:none}
 #app.m2 #mapWrap{margin:0;border-radius:0;box-shadow:none}
-#mapWrap.l2 .mtools{top:12px;right:12px;gap:2px;padding:4px;border-radius:16px}
+#mapWrap.l2 .mtools{top:12px;right:12px;gap:0;padding:4px;border-radius:16px}
 #mapWrap.l2.tp .mtools{top:84px}
-#mapWrap.l2 .mbtn{width:44px;height:44px;border-radius:12px;background:transparent;color:#fff;box-shadow:none}
+#mapWrap.l2 .mbtn{width:44px;height:42px;border-radius:12px;background:transparent;color:#fff;box-shadow:none}
 #mapWrap.l2 .mbtn svg{width:21px;height:21px;stroke-width:1.8}
 #mapWrap.l2 .mbtn[aria-pressed="true"]{background:rgba(63,211,227,.18);color:var(--acc)}
 #mapWrap.l2 #mbLoc{margin-top:5px;position:relative}
@@ -3948,8 +3952,19 @@ async function repAct(id,del,btn){
    Leaflet بيتحمّل أول مرة التبويب يتفتح بس. المصادر مجانية: أعماق Esri Ocean، صور Esri، وعلامات OpenSeaMap. */
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
 let map=null,mapLoad=null,mapBase='chart',mapSea=true,mapLy={},mePos=null,meMk=null,pinMk=null,markLy=null,areaLy=null,mapSel=null,mapNote='';
-let marks=[];try{const m=JSON.parse(localStorage.getItem('fishbook-marks')||'[]');if(Array.isArray(m))marks=m.filter(x=>x&&typeof x.lat==='number'&&typeof x.lon==='number')}catch(e){}
-const saveMarks=()=>{try{localStorage.setItem('fishbook-marks',JSON.stringify(marks))}catch(e){}};
+/* النقط والطرحات: في localStorage زي الأول، ومنها نسخة في IndexedDB. لو واحد فيهم مليان التاني بيشيل، ولو الاتنين بنقول بصوت عالي */
+let marks=[],marksAt=0;
+const markOk=x=>x&&typeof x.lat==='number'&&typeof x.lon==='number'&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180;
+const marksRead=()=>{try{const m=JSON.parse(localStorage.getItem('fishbook-marks')||'[]');marksAt=Number(localStorage.getItem('fishbook-marks-at'))||0;return Array.isArray(m)?m.filter(markOk).map((x,i)=>typeof x.id==='number'?x:Object.assign({},x,{id:i+1})):[]}catch(e){return []}};
+marks=marksRead();
+async function saveMarks(){
+  marksAt=Date.now();let a=true,b=true;const list=JSON.parse(JSON.stringify(marks)),at=marksAt;
+  try{localStorage.setItem('fishbook-marks',JSON.stringify(marks));localStorage.setItem('fishbook-marks-at',String(at))}catch(e){a=false}
+  const db=seaTx(['kv'],'readwrite',x=>{x.objectStore('kv').put({at,list},'marks')}).catch(()=>{b=false});
+  seaPersist();if(a)return true;await db;if(!b)seaSay('النقطة ماتحفظتش: مساحة الموبايل مليانة. ماتقفلش التطبيق، فضّي مساحة وجرّب تاني.',{bad:1,ms:60000});return b}
+const marksReady=(async()=>{await new Promise(r=>setTimeout(r,0));try{const k=await seaTx(['kv'],'readonly',x=>x.objectStore('kv').get('marks'));
+  if(k&&Array.isArray(k.list)&&k.at>marksAt){marks=k.list.filter(markOk);marksAt=k.at;drawMarks();if(view==='map')mapBar()}}catch(e){}})();
+window.addEventListener('storage',e=>{if(e.key==='fishbook-marks'){marks=marksRead();drawMarks();if(view==='map')mapBar()}});
 function loadLeaflet(){
   if(window.L)return Promise.resolve();
   if(mapLoad)return mapLoad;
@@ -4032,8 +4047,8 @@ function mapBar(){
     <span class="muted">${c.tide?'متصحح بالمد لمتوسط سطح البحر. ':'من غير تصحيح مد. '}ده متوسط مربع ${50} متر، وأدق من الألوان اللي تحته.${boatSet.src==='demo'?' (من رحلة تجريبية)':' (من رحلات الموبايل ده)'}</span>
     <div class="rowbtns"><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
   else if(mapSel&&mapSel.t==='mark'){const m=marks.find(x=>x.id===mapSel.id);
-    h=m?`<strong>${esc(m.name)}</strong><div class="pos">${posText(m.lat,m.lon)}</div>${depthLine(m)}${fromMe(m)}
-    ${bmOn()?'<div class="rowbtns"><button class="btn" data-act="arto">ارسم مسار لهنا</button></div>':''}<div class="rowbtns"><button class="btn" data-act="markshare" data-id="${m.id}">ابعت النقطة</button></div><div class="rowbtns"><button class="btn ghost" data-act="markdel" data-id="${m.id}">امسح النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
+    h=m?`<strong translate="no">${esc(m.name)}</strong><div class="pos">${posText(m.lat,m.lon)}</div>${markInfo(m)}${typeof m.d==='number'?'':depthLine(m)}${fromMe(m)}
+    ${bmOn()?'<div class="rowbtns"><button class="btn" data-act="arto">ارسم مسار لهنا</button></div>':''}<div class="rowbtns"><button class="btn" data-act="markshare" data-id="${m.id}">ابعت النقطة</button><button class="btn ghost" data-act="markedit" data-id="${m.id}">عدّل</button></div><div class="rowbtns"><button class="btn ghost" data-act="markdel" data-id="${m.id}">امسح النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
   else if(mapSel&&mapSel.t==='area'){const a=AREAS.find(x=>x.id===mapSel.id);
     h=`<strong>${a.name}</strong>${mapSel.near!=null?'<span class="muted">أقرب منطقة ليها جو في التطبيق ('+BM.fmtNm(mapSel.near)+' ميل من نص الخريطة)</span>':''}${fromMe(a)}<div class="rowbtns"><button class="btn" data-act="areago" data-id="${a.id}">جو ومؤشر صيد ${a.name}</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`}
   if(!h)h=`<span class="muted">${mapNote||'دوس على أي مكان في البحر عشان تشوف إحداثياته وتحفظه نقطة صيد. الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.'}</span>${mapNote?'':exMarks()}${labs()?`<div>${explainBtn('map')}</div>`:''}`;
@@ -4042,7 +4057,7 @@ function mapBar(){
   if(labs()&&!mapSel&&!rt){
     if(!mapNote){const dk=(act,ic,t,on)=>'<button class="dk'+(on?' on':'')+'" data-act="'+act+'">'+IC[ic]+'<span>'+t+'</span></button>';
       el.classList.add('dock');
-      put(dk('trklist','list','تراكاتي'+(trks.length?' ('+trks.length+')':''))+(ar&&ar.pts?dk('arback','route','المسار'):'')
+      put(dk('trklist','route','تراكاتي'+(trks.length?' ('+trks.length+')':''))+dk('castlist','list','طرحاتي'+(marks.length?' ('+marks.length+')':''))+(ar&&ar.pts?dk('arback','route','المسار'):'')
         +(seaTrip?dk('seaback','home','رجعت',true)+dk('seapos','send','ابعت مكاني'):dk('seastart','buoy','أنا في البحر')+(ar&&ar.pts?'':dk('maphelp','help','مساعدة'))));
       bmTop();mScale();return}
     put(`<div class="mbh"><span class="muted">${mapNote}</span><button class="mbx" data-act="mapclear" aria-label="قفل">✕</button></div>`);bmTop();return}
@@ -4087,7 +4102,7 @@ function drawMarks(){
   if(!map)return;markLy.clearLayers();areaLy.clearLayers();
   AREAS.forEach(a=>L.marker([a.lat,a.slon||a.lon],{icon:L.divIcon({className:'',html:`<span class="ak${a===area?' on':''}">${a.name}</span>`,iconSize:[0,0]}),keyboard:false})
     .on('click',()=>{mapPin(null);mapSel={t:'area',id:a.id};mapBar()}).addTo(areaLy));
-  marks.forEach(m=>L.marker([m.lat,m.lon],{icon:mkIcon('mk',22),title:m.name})
+  marks.forEach(m=>L.marker([m.lat,m.lon],{icon:isCast(m)?L.divIcon({className:'',html:'<span class="cstm">'+CATCH_FISH+'</span>',iconSize:[26,26],iconAnchor:[13,13]}):mkIcon('mk',22),title:m.name})
     .on("click",()=>{mapPin(null);mapSel={t:"mark",id:m.id};mapBar();fetchDepth(m)}).addTo(markLy));
   /* الأماكن اللي الريس علّمها من خبرته (وضع التجربة) */
   if(bmOn())known.forEach(k=>L.marker([k.lat,k.lon],{icon:L.divIcon({className:'',html:BM.knownPinHtml(k.type),iconSize:[30,30],iconAnchor:[15,36]}),title:k.name})
@@ -4096,6 +4111,7 @@ function drawMarks(){
   logs.filter(c=>typeof c.lat==='number'&&typeof c.lon==='number').forEach(c=>L.marker([c.lat,c.lon],{icon:L.divIcon({className:'',html:CATCH_ICON,iconSize:[28,28],iconAnchor:[14,14]}),title:c.species+' '+c.kg+' كجم'})
     .on('click',()=>{mapPin(null);mapSel={t:'catch',id:c.id};mapBar();fetchDepth(c)}).addTo(markLy));
 }
+const CATCH_FISH='<svg aria-hidden="true" viewBox="0 0 24 24" fill="#fff"><path d="M2 12c4-6 11-6 15 0-4 6-11 6-15 0zm15 0l5-4v8z"/></svg>';
 const CATCH_ICON='<span class="ck"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#0B7C88"><path d="M2 12c4-6 11-6 15 0-4 6-11 6-15 0zm15 0l5-4v8z"/><circle cx="7" cy="11" r="1.2" fill="#fff"/></svg></span>';
 /* فتح الخريطة على مكان معين من شاشة تانية (صيدة من السجل، أو خط سير رحلة) */
 let mapGo=null;
@@ -4594,6 +4610,7 @@ function openMapHelp(){
     <li><b>زرار الطبقات</b> (أول زرار فوق): ألوان العمق، وخطوط العمق حوالين الشعاب، وصور القمر الصناعي.</li>
     <li><b>زرار روح لمكان</b> (العدسة): اكتب الإحداثيات أو الصق لينك خريطة، والخريطة تنقلك هناك.</li>
     <li><b>زرار ملء الشاشة</b>: الخريطة تاخد الشاشة كلها. دوس عليه تاني عشان ترجع.</li>
+    <li><b>زرار طرحة هنا</b>: دوسة واحدة تحفظ مكانك والوقت والعمق. الاسم والسمك تكتبهم بعدين من «طرحاتي».</li>
     <li><b>زرار مكاني</b>: يجيب مكانك مرة واحدة. و<b>زرار سجّل الرحلة</b> اللي تحت يتابعك ويسجل خط سيرك.</li>
     <li>الشريط اللي تحت بيتصغّر بالسهم، ويرجع لما تدوس عليه.</li>
     <li>الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.</li></ul>
@@ -4654,7 +4671,7 @@ function gotoPos(p){
   if(!map)return;map.setView([p.lat,p.lon],Math.max(map.getZoom(),14),{animate:false});
   mapSel={t:'pin',lat:p.lat,lon:p.lon};mapPin(mapSel);mapBar();fetchDepth(mapSel);
   /* على طول يطلب اسم للمكان ويحفظه نقطة؛ لو داس إلغاء العلامة بتفضل والكارت بتاعها تحت */
-  if(can('marks')&&(can('marksMany')||marks.length<PRO_MARKS))setTimeout(openMarkSave,250)}
+  if(canSea('marks')&&(canSea('marksMany')||marks.length<PRO_MARKS))setTimeout(openMarkSave,250)}
 function atLine(p){
   if(!p||typeof p.lat!=='number')return '';const d=atDepth(p.lat,p.lon);if(d===null)return '';
   return `<span class="dep">عمق من الأطلس: <b>${d<10?d.toFixed(1):Math.round(d)} متر</b> <span class="muted">(من صور الأقمار الصناعية، متوسط مربع 50 متر)</span></span>`}
@@ -5138,6 +5155,65 @@ function openMarkSave(){
   <span class="muted">النقط بتتحفظ على الجهاز ده بس ومحدش غيرك بيشوفها.</span>`;
   $('#ovl').hidden=false;$('#mName').focus();
 }
+/* ---------- الطرحة بدوسة واحدة ----------
+   الطرحة نقطة عادية في نفس مخزن النقط (marks) ومعاها: kind:'cast'، t الوقت، acc دقة الـGPS، d العمق من الخريطة (da: تقريبي)، fish، note.
+   بتتحفظ فورًا، والاسم والسمك والملاحظة يتكتبوا بعدين. */
+const isCast=m=>m.kind==='cast';
+const castNo=()=>marks.reduce((a,m)=>{const x=/^طرحة (\d+)$/.exec(m.name||'');return x&&+x[1]>a?+x[1]:a},0)+1;
+const mapDepthAt=(lat,lon)=>{let d=null;try{d=atDepth(lat,lon);if(d===null)d=gridDepth(lat,lon)}catch(e){}return d===null||!(d>=.5)?null:{d:Math.round(d*10)/10,ap:true}};
+const depW=m=>typeof m.d==='number'?(m.da?'حوالي ':'')+(m.d<10?Math.round(m.d*10)/10:Math.round(m.d))+' متر':'';
+let castBusy=false,castLast=0;
+const gpsOnce=ms=>new Promise(ok=>{const t=setTimeout(()=>ok(null),ms+2000);navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);ok(p)},e=>{clearTimeout(t);ok(e)},{enableHighAccuracy:true,timeout:ms,maximumAge:3000})});
+async function castNow(){
+  const now=Date.now();if(castBusy||now-castLast<3000)return; /* دوستين ورا بعض بالغلط */
+  if(!canSea('marks')){lockSheet('marks','احفظ طرحاتك','سجّل أماكن الصيد بتاعتك على الخريطة وارجعلها تاني.');return}
+  if(!navigator.geolocation){seaSay('الجهاز ده مش بيدّي الموقع.',{bad:1});return}
+  castBusy=true;let p=null;
+  try{if(mePos&&mePos.acc!=null&&now-mePos.t<15e3)p=mePos;
+    else{seaSay('بنجيب مكانك للطرحة...',{ms:20000});const g=await gpsOnce(15000);
+      if(g&&g.coords){p=posFrom(g);p.acc=g.coords.accuracy;mePos=p;if(map)meDot()}
+      else if(g&&g.code===1){seaSay('الموقع مقفول على فيش بوك. اسمح بيه من إعدادات الموبايل عشان نحفظ الطرحة.',{bad:1});return}}}
+  finally{castBusy=false}
+  if(p){castAdd(p);return}
+  const old=mePos&&Date.now()-mePos.t<20*60e3;
+  seaSay('الطرحة ماتحفظتش: مفيش إشارة GPS.',{bad:1,btns:'<button data-act="castgo">جرّب تاني</button>'+(old?'<button data-act="castold">احفظها على آخر مكان (من '+durW((Date.now()-mePos.t)/1e3)+')</button>':'')})}
+function castAdd(p,old){
+  castLast=Date.now();const w=mapDepthAt(p.lat,p.lon),m={id:newId(),name:'طرحة '+castNo(),lat:Math.round(p.lat*1e6)/1e6,lon:Math.round(p.lon*1e6)/1e6,kind:'cast',t:Date.now()};
+  if(p.acc!=null)m.acc=Math.round(p.acc);if(w){m.d=w.d;if(w.ap)m.da=1}if(old)m.old=1;
+  marks.push(m);saveMarks().then(ok=>{if(ok)seaSay('<b>'+m.name+'</b> اتحفظت'+(w?' · '+depW(m):'')+(m.acc>50?' · دقة المكان ضعيفة ('+m.acc+' متر)':''),{ms:9000,btns:'<button data-act="markedit" data-id="'+m.id+'">عدّل</button><button data-act="castundo" data-id="'+m.id+'">تراجع</button>'})});
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  drawMarks();if(view==='map')mapBar()}
+const markWhen=m=>m.t?gDate(new Date(m.t))+' · '+tm(m.t):'';
+function openMarkEdit(id){
+  const m=marks.find(x=>x.id===id);if(!m)return;$('#seaMsg').hidden=true;
+  $('#sheet').innerHTML=`<h2>${isCast(m)?'عدّل الطرحة':'عدّل النقطة'}</h2><span class="muted">${markWhen(m)}</span><span class="muted" dir="ltr" style="text-align:right">${posText(m.lat,m.lon)}</span>
+  <form id="editForm" data-id="${m.id}" novalidate>
+    <label for="eName">الاسم<input id="eName" maxlength="30" autocomplete="off" value="${esc(m.name)}"></label>
+    <label for="eFish">السمك<input id="eFish" maxlength="40" autocomplete="off" list="eFishL" placeholder="مثلاً: ناجل" value="${esc(m.fish||'')}"></label><datalist id="eFishL">${(window.FISH_GUIDE||[]).map(f=>'<option value="'+esc(f.name)+'">').join('')}</datalist>
+    <label for="eDep">العمق بالمتر<input id="eDep" type="number" inputmode="decimal" min="0" max="3000" step="any" value="${typeof m.d==='number'?m.d:''}"></label>
+    <label for="eNote">ملاحظة<textarea id="eNote" rows="2" maxlength="200">${esc(m.note||'')}</textarea></label>
+    <div class="err" id="eErr" role="alert"></div>
+    <div class="rowbtns"><button class="btn" type="submit">احفظ</button><button class="btn ghost" type="button" data-act="close">إلغاء</button></div></form>`;
+  $('#ovl').hidden=false}
+async function markEditSave(f){
+  const m=marks.find(x=>x.id===Number(f.dataset.id)),name=$('#eName').value.trim(),dv=$('#eDep').value.trim(),d=dv===''?null:Number(dv);
+  if(!m){closeSheet();return}if(!name){$('#eErr').textContent='اكتب الاسم.';return}
+  if(d!==null&&!(d>=0&&d<=3000)){$('#eErr').textContent='اكتب العمق رقم بالمتر.';return}
+  m.name=name.slice(0,30);const set=(k,v)=>{if(v)m[k]=v;else delete m[k]};set('fish',$('#eFish').value.trim().slice(0,40));set('note',$('#eNote').value.trim().slice(0,200));
+  if(d===null){delete m.d;delete m.da}else if(d!==m.d){m.d=d;delete m.da}
+  if(await saveMarks()){closeSheet();drawMarks();if(view==='map')mapBar();seaSay('اتحفظ.',{ms:3000})}else $('#eErr').textContent='مش عارفين نحفظ: مساحة الموبايل مليانة.'}
+const markInfo=m=>`${m.t?'<span class="muted">'+markWhen(m)+(m.acc?' · دقة المكان '+m.acc+' متر':'')+(m.old?' · على آخر مكان معروف':'')+'</span>':''}${typeof m.d==='number'?'<span class="dep">'+(m.da?'العمق من الخريطة وقتها: ':'العمق: ')+'<b>'+depW(m)+'</b></span>':''}${m.fish?'<span class="dep">السمك: <b translate="no">'+esc(m.fish)+'</b></span>':''}${m.note?'<span translate="no">'+esc(m.note)+'</span>':''}`;
+/* «طرحاتي»: كل الطرحات والنقط، الأحدث فوق */
+function openCasts(){
+  const L=marks.slice().sort((a,b)=>(b.t||b.id)-(a.t||a.id));
+  $('#sheet').innerHTML=`<h2>طرحاتي</h2>${L.length?'<ul class="cstl">'+L.map(m=>`<li><button class="ci" data-act="castshow" data-id="${m.id}"><strong translate="no">${esc(m.name)}</strong><span class="muted">${[markWhen(m)||'نقطة محفوظة',depW(m),m.fish?esc(m.fish):''].filter(Boolean).join(' · ')}</span></button><button class="btn ghost sm" data-act="markedit" data-id="${m.id}">عدّل</button></li>`).join('')+'</ul>':'<p class="muted">لسه مفيش طرحات. وإنت على مكان الصيد دوس «طرحة هنا»، والمكان والوقت والعمق بيتحفظوا لوحدهم.</p>'}
+  <span class="muted">طرحاتك محفوظة على الموبايل ده بس، ومحدش غيرك بيشوفها.</span>
+  <div class="rowbtns"><button class="btn ghost" type="button" data-act="close">قفل</button></div>`;
+  $('#ovl').hidden=false}
+function castShow(id){
+  const m=marks.find(x=>x.id===id);if(!m)return;closeSheet();rt=null;mapPin(null);mapSel={t:'mark',id};mapNote='';
+  if(view!=='map'){mapGo={lat:m.lat,lon:m.lon,z:14};go('map');return}
+  if(map){drawRoute();map.setView([m.lat,m.lon],Math.max(map.getZoom(),14),{animate:false});mapBar();fetchDepth(m)}}
 /* علامة الحساب في الشريط العلوي، ظاهرة في كل الشاشات: صورة واسم لو داخل، وزرار "دخول" لو لأ */
 function acctChip(){
   if(!uid())return srvOn()?'<button class="hacct out" data-act="acct">دخول</button>':'';
@@ -5337,8 +5413,15 @@ document.addEventListener('click',e=>{
   else if(act==='arsave'){if(ar&&ar.pts)arSave()}
   else if(act==='arback'){if(ar){mapPin(null);mapSel={t:'ar'};mapBar()}}
   else if(act==='arclose'){ar=null;arDraw();mapSel=null;mapPin(null);mapBar()}
-  else if(act==='marksave'){if(!can('marks'))lockSheet('marks','احفظ طرحاتك','سجّل أماكن الصيد بتاعتك على الخريطة وارجعلها تاني.');else if(!can('marksMany')&&marks.length>=PRO_MARKS)lockSheet('marksMany','طرحات من غير حد','البرو بيحفظ لحد '+PRO_MARKS+' طرحة.');else openMarkSave()}
-  else if(act==='markdel'){marks=marks.filter(m=>m.id!==Number(a.dataset.id));saveMarks();mapSel=null;drawMarks();mapBar()}
+  else if(act==='marksave'){if(!canSea('marks'))lockSheet('marks','احفظ طرحاتك','سجّل أماكن الصيد بتاعتك على الخريطة وارجعلها تاني.');else if(!canSea('marksMany')&&marks.length>=PRO_MARKS)lockSheet('marksMany','طرحات من غير حد','البرو بيحفظ لحد '+PRO_MARKS+' طرحة.');else openMarkSave()}
+  else if(act==='markdel'){const m=marks.find(x=>x.id===Number(a.dataset.id));if(m)askSheet('تمسح النقطة دي؟','<b translate="no">'+esc(m.name)+'</b> · هتتمسح من الموبايل ومش هترجع.','امسحها','markdelok',m.id)}
+  else if(act==='markdelok'){marks=marks.filter(m=>m.id!==Number(a.dataset.id));saveMarks();mapSel=null;closeSheet();drawMarks();mapBar()}
+  else if(act==='castgo')castNow();
+  else if(act==='castold'){if(mePos)castAdd(mePos,true)}
+  else if(act==='castundo'){const id=Number(a.dataset.id);marks=marks.filter(m=>m.id!==id);castLast=0;if(mapSel&&mapSel.t==='mark'&&mapSel.id===id)mapSel=null;saveMarks();drawMarks();if(view==='map')mapBar();seaSay('اتلغت.',{ms:3000})}
+  else if(act==='castlist')openCasts();
+  else if(act==='castshow')castShow(Number(a.dataset.id));
+  else if(act==='markedit')openMarkEdit(Number(a.dataset.id));
   else if(act==='sonargo'){sonarSheet(null)}
   else if(act==='sonarb'){sonarSheet(a.dataset.b)}
   else if(act==='sightgo'){sightOpen()}
@@ -5438,11 +5521,12 @@ document.addEventListener('submit',e=>{
     lsSet('fishbook-goto',v.slice(0,600));closeSheet();gotoPos(p);return}
   if(e.target.id==='trkForm'){
     trkFormSave(e.target);return}
+  if(e.target.id==='editForm'){markEditSave(e.target);return}
   if(e.target.id==='markForm'){
     const name=$('#mName').value.trim();
     if(!name){$('#mErr').textContent='اكتب اسم للنقطة.';return}
     if(!mapSel||(mapSel.t!=='pin'&&mapSel.t!=='me')){closeSheet();return}
-    const m={id:Date.now(),name,lat:mapSel.lat,lon:mapSel.lon};marks.push(m);saveMarks();
+    const m={id:newId(),name,lat:mapSel.lat,lon:mapSel.lon,t:Date.now()};marks.push(m);saveMarks();
     mapPin(null);mapSel={t:'mark',id:m.id};closeSheet();drawMarks();mapBar();return}
   if(e.target.id==='knownForm'){if(!bmOn()||!mapSel||typeof mapSel.lat!=='number'){closeSheet();return}
     const r=BM.validKnown({name:$('#kName').value,type:$('#kType').value,depth:$('#kDep').value.trim(),own:$('#kOwn').checked,lat:mapSel.lat,lon:mapSel.lon});
