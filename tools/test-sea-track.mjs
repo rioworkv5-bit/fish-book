@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';import {serve,open,suite,wait} from './sea-lib.mjs';
 const out=process.argv[2],s=await serve(),b=await open(),{t,end}=suite(),ev=b.ev;
 const idb=(st)=>ev(`seaTx(['${st}'],'readonly',x=>x.objectStore('${st}').getAll())`);
-const st=()=>ev("({on:recOn(),n:track.length,nm:rec&&rec.nm,g:recSum(track),w:meWatch!==null,ws:__gps.watchers,bar:document.getElementById('recBar').innerText,cls:document.getElementById('recBar').className,hid:document.getElementById('recBar').hidden})");
+const st=()=>ev("({on:recOn(),n:track.length,nm:rec&&rec.nm,g:recSum(track),w:meWatch!==null,ws:__gps.watchers,bar:document.getElementById('recBar').textContent,cls:document.getElementById('recBar').className,hid:document.getElementById('recBar').hidden})");
 const clean=async()=>{await ev("(async()=>{recStop();recClear();localStorage.clear();await seaTx(['live','tracks','tpts'],'readwrite',x=>{['live','tracks','tpts'].forEach(k=>x.objectStore(k).clear())});trks=[];return 1})()");await b.reload();await ev("recReady.then(()=>trkReady).then(()=>1)")};
 await b.go(s.url);await ev("recReady.then(()=>1)");
 await t('الخطأ العابر في الـGPS مابيوقفش التسجيل، وبيرجع يكمّل لوحده',async()=>{
@@ -29,14 +29,18 @@ await t('رحلة 10 ساعات (أكتر من 4000 نقطة): كلها بتتح
   await clean();await ev("trackToggle().then(()=>1)");await ev("__gps.sail({lat:26.6,lon:34.05,brg:350,kts:9,secs:36000,every:4,wob:60}).then(()=>1)");let x=await st();console.log('   نقط',x.n,'· ميل',x.nm.toFixed(1));assert.ok(x.n>8500);assert.ok(Math.abs(x.nm-90)<1.5);assert.equal(x.g.n,0);
   const ls=await ev("recLs().length");assert.ok(ls<=2,'localStorage فيه '+ls);await b.reload();await ev("recReady.then(()=>1)");x=await st();assert.ok(x.n>8500&&x.on);assert.ok(Math.abs(x.nm-90)<1.5);assert.match(x.bar,/10:0/);
   await ev("go('map')");await b.until("!!(map&&trackLy)");await ev("__gps.sail({lat:track[track.length-1][0],lon:track[track.length-1][1],brg:0,secs:12}).then(()=>1)");await wait(1500);if(out)await b.shot(out+'/01-recording.png');
-  await ev("document.querySelector('#recBar [data-act=trackgo]').click();1");assert.ok((await st()).on,'فتح شاشة الحفظ وقّف التسجيل');if(out){await wait(500);await b.shot(out+'/04-stop-save.png')}
-  await ev("document.getElementById('tName').value='رحلة طويلة';document.querySelector('#trkForm [type=submit]').click();1");await b.until("trks.some(t=>t.name==='رحلة طويلة')&&!rec&&mapSel&&mapSel.t==='trk'");
-  await wait(300);assert.equal((await idb('live')).length,0);assert.equal((await idb('tracks'))[0].n>8500,true);assert.equal((await st()).hid,true);if(out){await wait(1200);await b.shot(out+'/05-saved-track.png')}
-  await b.reload();await ev("trkReady.then(()=>1)");assert.equal(await ev("trks.length"),1);assert.ok(await ev("trkPts(trks[0]).then(p=>p.length)")>8500)});
+  const mb=()=>ev("document.getElementById('mbTrk').className");assert.match(await mb(),/rec/);await ev("document.getElementById('mbTrk').click();1");assert.ok((await st()).on,'فتح اللوحة وقّف التسجيل');if(out){await wait(500);await b.shot(out+'/04-stop-save.png')}
+  await ev("document.querySelector('#sheet [data-act=trkstop]').click();1");x=await st();assert.ok(!x.on&&!x.w,'دوسة واحدة على «وقّف واحفظ» ماوقفتش التسجيل');assert.ok(await ev("document.getElementById('ovl').hidden"));
+  await b.until("trks.length===1&&!rec");assert.doesNotMatch(await mb(),/rec|idle/);await wait(200);if(out)await b.shot(out+'/04b-stopped.png');
+  await ev("document.querySelector('#seaMsg [data-act=trkname]').click();document.getElementById('tName').value='رحلة طويلة';document.querySelector('#trkForm [type=submit]').click();1");await b.until("trks[0].name==='رحلة طويلة'&&!!document.getElementById('trkSh')");if(out){await wait(400);await b.shot(out+'/04c-list.png')}
+  await ev("document.querySelector('#sheet [data-act=trkshow]').click();1");await b.until("trkOn!==null&&mapSel&&mapSel.t==='trk'");
+  await wait(300);assert.equal((await idb('live')).length,0);assert.equal((await idb('tracks'))[0].n>8500,true);assert.equal((await st()).hid,true);assert.ok(await ev("trkLy.getLayers().length")>0);if(out){await wait(1200);await b.shot(out+'/05-saved-track.png')}
+  await ev("openTrks();document.querySelector('#sheet [data-act=trkhide]').click();1");assert.equal(await ev("trkOn"),null);assert.equal(await ev("trkLy.getLayers().length"),0);
+  await b.reload();await ev("trkReady.then(()=>1)");assert.equal(await ev("trks.length"),1);assert.equal(await ev("trks[0].name"),'رحلة طويلة');assert.ok(await ev("trkPts(trks[0]).then(p=>p.length)")>8500)});
 await t('التطبيق اتقفل ساعتين: بيسأل يكمّل ولا يحفظ. وبعد يوم: بيتحفظ لوحده في تراكاتي',async()=>{
-  await clean();await ev("trackToggle().then(()=>1)");await ev("__gps.sail({lat:27.2,lon:33.9,secs:900}).then(()=>1)");const n=(await st()).n;await ev("__clk.sleep(7200);1");await b.reload();await ev("recReady.then(()=>1)");let x=await st();assert.ok(!x.on&&!x.w&&x.n===n);assert.match(x.bar,/كمّل/);assert.match(x.bar,/احفظ/);
+  await clean();await ev("trackToggle().then(()=>1)");await ev("__gps.sail({lat:27.2,lon:33.9,secs:900}).then(()=>1)");const n=(await st()).n;await ev("__clk.sleep(7200);1");await b.reload();await ev("recReady.then(()=>1)");let x=await st();assert.ok(!x.on&&!x.w&&x.n===n);assert.match(x.bar,/مش محفوظ/);await ev("document.getElementById('recBar').click();1");assert.match(await ev("document.getElementById('sheet').innerText"),/احفظه[^]*كمّل تسجيل/);
   if(out){await wait(800);await b.shot(out+'/06-resume-ask.png')}
-  await ev("trackToggle().then(()=>1)");await ev("__gps.sail({lat:27.21,lon:33.95,secs:60}).then(()=>1)");x=await st();assert.ok(x.on&&x.n>n&&x.g.n===1);
+  await ev("closeSheet();1");  await ev("trackToggle().then(()=>1)");await ev("__gps.sail({lat:27.21,lon:33.95,secs:60}).then(()=>1)");x=await st();assert.ok(x.on&&x.n>n&&x.g.n===1);
   await ev("__clk.sleep(30*3600);1");await b.reload();await ev("recReady.then(()=>1)");x=await st();assert.ok(x.hid&&x.n===0);assert.equal(await ev("trks.length"),1);assert.ok(await ev("trkPts(trks[0]).then(p=>p.length)")>n);assert.match(await ev("document.getElementById('seaMsg').innerText"),/تراكاتي/)});
 await t('قديم: تراكات وأثر النسخة اللي فاتت بيتنقلوا من غير نقص (حتى الأثر الأقدم من يوم)',async()=>{
   await clean();await ev(`(()=>{const p=k=>Array.from({length:50},(_,i)=>[27+k*.1+i*.001,33.9]);localStorage.setItem('fishbook-tracks',JSON.stringify([{id:11,name:'<b>أ</b>',at:1e12,p:p(1),nm:3},{id:12,name:'مسار',at:2e12,p:p(2),nm:3,kind:'route'}]));
@@ -53,7 +57,7 @@ await t('localStorage مليان: IndexedDB بيشيل. والاتنين ملي�
   await ev("trackToggle().then(()=>1)");await ev("__gps.sail({lat:27.2,lon:33.9,secs:300}).then(()=>1)");await wait(300);let x=await st();assert.ok(x.n>60);assert.notEqual(x.cls,'bad');const n=x.n;
   const db=(await idb('live')).filter(r=>r.k>=0).reduce((a,r)=>a+r.p.length,0);assert.equal(db,n);
   await ev("window.__tx=seaTx;1");await ev("seaTx=async()=>{throw new Error('full')};__gps.sail({lat:27.21,lon:33.91,secs:60}).then(()=>1)");await wait(100);x=await st();assert.equal(x.cls,'bad');assert.ok(x.on&&x.n>n);if(out)await b.shot(out+'/07-storage-full.png');
-  await ev("trkFormSave&&openTrkSave();document.querySelector('#trkForm [type=submit]').click();1");await b.until("/مليانة/.test(document.getElementById('tErr').textContent)");assert.ok(await ev("!!rec&&track.length>"+n));await ev("seaTx=window.__tx;1")});
+  await ev("openTrks();document.querySelector('#sheet [data-act=trkstop]').click();1");await b.until("/التسجيل وقف[^]*مليانة/.test(document.getElementById('seaMsg').innerText)");assert.equal((await st()).on,false);assert.ok(await ev("!!rec&&track.length>"+n));await ev("seaTx=window.__tx;1")});
 await t('الإذن مرفوض: التسجيل بيقف وبيقول السبب، واللي اتسجل بيفضل',async()=>{
   await clean();await ev("trackToggle().then(()=>1)");await ev("__gps.sail({lat:27.2,lon:33.9,secs:100}).then(()=>1)");const n=(await st()).n;await ev("__gps.err(1);1");const x=await st();assert.ok(!x.on&&!x.w&&x.n===n&&!x.hid);assert.match(await ev("document.getElementById('seaMsg').innerText"),/الموقع مقفول/)});
 await t('المركب واقفة ساعتين والـGPS بيترعش: المسافة مابتزيدش بالغلط. ونطة مستحيلة بتترمي',async()=>{

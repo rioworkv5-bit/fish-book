@@ -349,22 +349,29 @@ nav button{font-size:11.5px}
 main[hidden]{display:none}
 #mapWrap{flex:1;min-height:0;position:relative;z-index:0;margin:6px 12px 12px;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#CFE6EE}
 #mapWrap[hidden]{display:none}
-/* شريط التسجيل: فوق في كل الشاشات طول ما الرحلة بتتسجل */
-#recBar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0E3B2A;color:#fff;font:600 13px/1.35 var(--font);z-index:3}
+/* علامة التسجيل: كبسولة صغيرة فوق الخريطة، وشريط رفيع في باقي الشاشات. زرار واحد ثابت بيفتح لوحة التراك */
+#app{position:relative}
+#recBar{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:4px 12px;border:0;background:#0E3B2A;color:#fff;font:600 12px/1.3 var(--font);z-index:3;text-align:start;cursor:pointer}
 #recBar[hidden]{display:none}
+#recBar i{flex:none;width:9px;height:9px;border-radius:50%;background:#FF4D4D;animation:recp 1.6s ease-in-out infinite}
+#recBar b{font:700 12.5px/1.3 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap}
 #recBar.warn{background:#8A4B00}#recBar.bad{background:#A61B1B}#recBar.idle{background:#16232F}
-#recBar .rd{flex:none;width:14px;height:14px;border-radius:50%;background:#FF4D4D;animation:recp 1.6s ease-in-out infinite}
-#recBar.idle .rd{background:#9FB4C4;animation:none}
+#recBar.idle i{background:#9FB4C4;animation:none}
 @keyframes recp{50%{opacity:.35}}
-#recBar .rt{flex:1;min-width:0;display:flex;flex-direction:column}
-#recBar .rt b{font:800 18px/1.25 var(--font);font-variant-numeric:tabular-nums}
-#recBar .rb{flex:none;display:flex;gap:6px}
-#recBar button{min-height:48px;min-width:52px;padding:0 12px;border:0;border-radius:13px;background:rgba(255,255,255,.18);color:#fff;font:800 14px var(--font)}
-#recBar button.p{background:#fff;color:#0E2A44}
+#app.m2 #recBar{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 156px);min-height:34px;border-radius:17px;background:rgba(12,23,34,.72);box-shadow:0 3px 10px rgba(4,12,20,.35)}
+#app.m2 #recBar.warn{background:rgba(138,75,0,.94)}#app.m2 #recBar.bad{background:#A61B1B}
+#app.m2 #recBar span{display:none}
+#app.m2 #recBar.warn,#app.m2 #recBar.bad{flex-wrap:wrap}
+#app.m2 #recBar.warn span,#app.m2 #recBar.bad span{display:block;font-size:11.5px;text-align:center}
+#app.m2:has(#mapWrap.tp) #recBar{top:86px}
+#mapWrap.l2 #mbTrk.rec{background:#C62828;color:#fff}
+#mapWrap.l2 #mbTrk.idle{background:rgba(255,179,0,.28);color:#FFD27A}
+.trn{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;background:#EEF4F7}.trn strong{font-size:16px}
+.trn .stop{background:#C62828}
 /* رسالة قصيرة بتختفي لوحدها، من غير ما تقفل الشاشة */
-#seaMsg{position:fixed;left:12px;right:12px;bottom:232px;max-width:456px;margin:0 auto;z-index:9;display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:16px;background:#0E2A44;color:#fff;font:600 15px/1.45 var(--font);box-shadow:0 8px 26px rgba(4,12,20,.45)}
+#seaMsg{position:fixed;left:12px;right:12px;bottom:150px;max-width:456px;margin:0 auto;z-index:9;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:#0E2A44;color:#fff;font:600 13px/1.4 var(--font);box-shadow:0 8px 26px rgba(4,12,20,.45)}
 #seaMsg[hidden]{display:none}#seaMsg.bad{background:#A61B1B}#seaMsg>span{flex:1}
-#seaMsg button{min-height:46px;min-width:50px;padding:0 10px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font:800 14px var(--font)}
+#seaMsg button{min-height:40px;min-width:50px;padding:0 10px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font:700 13px var(--font)}
 .cstl{list-style:none;margin:0;padding:0}.cstl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.cstl li:first-child{border-top:0}
 .cstl .ci{all:unset;flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}.cstl .ci strong{font-size:16px}.cstl .btn{padding:0 12px}
 .cstm{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#FF7A3D;border:2.5px solid #fff;color:#fff;box-shadow:0 2px 7px rgba(0,0,0,.55)}.cstm svg{width:14px;height:14px}
@@ -374,15 +381,6 @@ main[hidden]{display:none}
 .cck{display:flex;flex-direction:row!important;align-items:center;gap:12px;flex:1;min-width:0;min-height:52px;font-weight:400;cursor:pointer}.cck input{width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:var(--teal)}.cck span{display:flex;flex-direction:column;min-width:0}.cck strong{font-size:16px}
 .cstb{position:sticky;bottom:-28px;background:#fff;padding:10px 0 28px;margin-bottom:-28px}
 .sndl{margin:0;padding:10px 14px;list-style:none;background:#EEF4F7;border-radius:14px;max-height:34vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
-/* زراير البحر الكبيرة: لإيد مبلولة */
-#seaActs{display:none}
-#mapWrap.l2 #seaActs{display:flex;gap:8px;position:absolute;left:12px;right:12px;bottom:86px;z-index:1000;pointer-events:none}
-#mapWrap.l2 .mbar:not(.dock)~#seaActs{display:none}
-#seaActs button{flex:1;pointer-events:auto;min-height:60px;border:2px solid rgba(255,255,255,.85);border-radius:18px;color:#fff;font:800 17px/1.2 var(--font);box-shadow:0 6px 18px rgba(4,12,20,.45);display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 8px}
-#seaActs svg{width:24px;height:24px;flex:none}
-#seaActs .c{background:#C8451F}#seaActs .r{background:#0B6F4A}
-#mapWrap.l2 #mbTrk{display:none}
-@media (max-height:720px){#mapWrap.l2 #seaActs{right:70px}#seaActs button{min-height:54px;font-size:15px}}
 @media (max-height:600px){#mapWrap.l2 .mx b{display:none}}
 #map{position:absolute;inset:0;font-family:var(--font);background:#CFE6EE}
 .mtools{position:absolute;top:10px;right:10px;z-index:1000;display:flex;flex-direction:column;gap:8px}
@@ -506,7 +504,7 @@ main[hidden]{display:none}
 #mapWrap.l2 .mx b{left:0;top:108px;transform:translateX(-50%);width:max-content;max-width:min(74vw,300px);white-space:normal;text-align:center;line-height:1.6;background:var(--gl);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid var(--glb);border-radius:12px;padding:4px 12px;font:600 14px var(--font)}
 /* المسطرة بالميل البحري */
 #mScale,#mapWrap.l2 #mScale:empty{display:none}
-#mapWrap.l2 #mScale{display:block;position:absolute;left:12px;bottom:154px;z-index:1000;border-radius:10px;padding:4px 8px 5px;font:700 11px var(--font);font-variant-numeric:tabular-nums;pointer-events:none}
+#mapWrap.l2 #mScale{display:block;position:absolute;left:12px;bottom:88px;z-index:1000;border-radius:10px;padding:4px 8px 5px;font:700 11px var(--font);font-variant-numeric:tabular-nums;pointer-events:none}
 #mScale i{display:block;height:6px;margin-top:3px;border:2px solid #fff;border-top:0;border-radius:0 0 2px 2px}
 #mapWrap.l2 .mbar:not(.dock)~#mScale{display:none}
 /* الشريط اللي تحت: لما مفيش حاجة مختارة بيبقى رصيف صغير في النص */
@@ -788,7 +786,7 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
 <body>
 <div id="app">
 <header><img class="logo" src="icons/icon-192.png" width="48" height="48" alt=""><div class="hd"><h1><span class="wm"><span>فيش</span> <span class="wm2">بوك</span><svg class="wv" viewBox="0 0 80 6" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t8 0" fill="none" stroke="#2BB3D6" stroke-width="1.8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span></h1><span id="hArea">الغردقة · نسخة تجريبية</span><span id="hPlan" class="plb" hidden><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z"/></svg>عضو ماكس</span></div><div id="hAcct"></div></header>
-<div id="recBar" role="status" aria-live="off" hidden></div>
+<button id="recBar" type="button" data-act="trackgo" hidden><i></i><b></b><span></span></button>
 <main id="main"></main>
 <div id="mapWrap" class="bm l2" hidden>
   <div id="map" dir="ltr"></div>
@@ -802,9 +800,9 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
     <button class="mbtn" id="mbDet" data-act="mapdet" aria-pressed="true" aria-label="إظهار خطوط الأعماق والشعاب" title="خطوط الأعماق والشعاب"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/></svg></button>
     <button class="mbtn" id="mbShade" data-act="mapshade" aria-pressed="true" aria-label="ألوان العمق" title="ألوان العمق" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M4 9h16M4 15h16"/></svg></button>
     <button class="mbtn" id="mbLoc" data-act="maploc" aria-pressed="false" aria-label="تابع موقعي على الخريطة" title="تابع موقعي"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
-    <button class="mbtn" id="mbTrk" data-act="trackgo" aria-pressed="false" aria-label="شغّل أو وقّف التتبع" title="التتبع" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h7a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h7"/></svg></button>
+    <button class="mbtn" id="mbTrk" data-act="trackgo" aria-pressed="false" aria-label="التراك: سجّل أو وقّف أو افتح تراك محفوظ" title="التراك"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h7a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h7"/></svg></button>
+    <button class="mbtn" id="mbCast" data-act="castopen" aria-label="سجّل طرحة" title="سجّل طرحة"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
     <button class="mbtn" id="mbSonar" data-act="sonargo" aria-label="ربط السونار بالتطبيق" title="ربط السونار"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-5 3 10 3-14 3 12 2-3h4"/></svg></button>
-    <button class="mbtn" id="mbSight" data-act="sightgo" aria-label="سجّل سمكة شفتها" title="سجّل سمكة"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
   </div>
   <div class="mx" aria-hidden="true"><i></i><span id="mapXd"></span><b id="mapXf"></b></div>
   <div id="mTop" hidden aria-live="off"></div>
@@ -813,7 +811,6 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
   <button class="mxb" id="mxI" data-act="mxinfo" aria-label="معلومات عن نص الخريطة" title="إيه هنا؟">؟</button>
   <div class="mbar" id="mapBar" aria-live="polite"></div>
   <div id="mScale" aria-hidden="true"></div>
-  <div id="seaActs"></div>
 </div>
 <nav aria-label="الأقسام">
   <button data-view="home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/></svg>الرئيسية</button>
@@ -4032,17 +4029,16 @@ function mapBar(){
   
   const put=x=>{if(el._h!==x){el._h=x;el.innerHTML=x}}; /* مانعيدش الرسم لو مفيش حاجة اتغيرت: الدوسة بتضيع لو الزرار اتبدّل تحت الصباع */
   if(rt&&!mapSel){el.classList.remove('min','dock');put(routeBar());return}
-  seaActs();
   locSync();sightSync();
   if(mapSel&&mapSel.t==='in'&&inc)h=incBar();
   else if(mapSel&&mapSel.t==='ar'&&ar)h=arBar();
   else if(mapSel&&mapSel.t==='me')h=`<strong>مكانك دلوقتي</strong><div class="pos">${posText(mapSel.lat,mapSel.lon)}</div>
     <span class="muted">دقة الموبايل: حوالي ${mapSel.acc} متر${mapSel.acc>50?'. ضعيفة، استنى شوية في مكان مفتوح ودوس على الزرار تاني.':''} · الموقع ده مرة واحدة، مش تتبع.</span>${depthLine(mapSel)}
-    <div class="rowbtns"><button class="btn" data-act="trackgo">سجّل الرحلة</button><button class="btn ghost" data-act="marksave">احفظ النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`;
+    <div class="rowbtns"><button class="btn" data-act="trkstart">سجّل تراك</button><button class="btn ghost" data-act="marksave">احفظ النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`;
   else if(mapSel&&mapSel.t==='trk'){const t=trks.find(x=>x.id===mapSel.id);
     h=t?`<strong>تراك: ${esc(t.name)}</strong><span class="muted">${gDate(new Date(t.at))} · ${fmtTrkNm(t.nm)} ميل بحري</span>
-    <span class="muted">الخط البنفسجي هو التراك: الأخضر بدايته والأحمر نهايته. شغّل تسجيل الرحلة وامشي عليه، والنقطة الزرقا هتوريك انت فين منه.</span>
-    <div class="rowbtns">${meWatch===null?'<button class="btn" data-act="trackgo">ابدأ التسجيل</button>':''}<button class="btn ghost" data-act="trkhide">اقفل التراك</button></div>`:''}
+    <span class="muted">الخط البنفسجي هو التراك: الأخضر بدايته والأحمر نهايته. ابدأ تسجيل تراك وامشي عليه، والنقطة الزرقا هتوريك انت فين منه.</span>
+    <div class="rowbtns">${meWatch===null?'<button class="btn" data-act="trkstart">ابدأ التسجيل</button>':''}<button class="btn ghost" data-act="trkhide">اقفل التراك</button></div>`:''}
   else if(mapSel&&mapSel.t==='catch'){const c=logs.find(x=>x.id===mapSel.id);
     h=c?`<strong>صيدة: ${esc(c.species)} · ${c.kg} كجم</strong><span class="muted">${gDate(fromIso(c.date))}${c.time?' · الساعة '+esc(c.time):''}${c.bait?' · طُعم: '+esc(c.bait):''}</span><div class="pos">${posText(c.lat,c.lon)}</div>${depthLine(c)}${fromMe(c)}
     <div class="rowbtns"><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
@@ -4074,12 +4070,10 @@ function mapBar(){
   put(h);if(bmOn())bmTop();
 }
 /* ---------- تسجيل السمك اللي بتشوفه على الخريطة ----------
-   زرار «سجّل سمكة» بيفتح قايمة الأنواع، والصيدة بتتحفظ في جدول fish_sightings بمكانك (لو GPS شغال) وعمقه ونوع القاع.
+   زرار «سجّل سمكة شفتها» (جوه لوحة الطرحة) بيفتح قايمة الأنواع، والصيدة بتتحفظ في جدول fish_sightings بمكانك (لو GPS شغال) وعمقه ونوع القاع.
    زرار «سجلّاتي» بيحط علامات صغيرة لسجلّاتك إنت بس، ومقفول من الأول عشان الخريطة متتلخبطش. */
 let sightLy=null,sightOn=lsGet('fishbook-sightview','0')==='1',sights=null,sightLoading=false;
 function sightSync(){
-  /* الزرار ظاهر للكل. اللي مش داخل بيتقال له يسجّل دخول لما يدوس */
-  const el=$('#mbSight');if(el)el.hidden=false;
   if(srvOn()&&uid()&&sights===null&&!sightLoading)sightLoad();
 }
 /* التسجيلات بتظهر في السطر اللي تحت الخريطة (مع الأسماء)، مش كعلامات على الخريطة */
@@ -4766,10 +4760,10 @@ function openMapHelp(){
     <li><b>زرار الطبقات</b> (أول زرار فوق): ألوان العمق، وخطوط العمق حوالين الشعاب، وصور القمر الصناعي.</li>
     <li><b>زرار روح لمكان</b> (العدسة): اكتب الإحداثيات أو الصق لينك خريطة، والخريطة تنقلك هناك.</li>
     <li><b>زرار ملء الشاشة</b>: الخريطة تاخد الشاشة كلها. دوس عليه تاني عشان ترجع.</li>
-    <li><b>زرار طرحة هنا</b>: دوسة واحدة تحفظ مكانك والوقت والعمق. الاسم والسمك تكتبهم بعدين من «طرحاتي».</li>
+    <li><b>زرار الطرحة</b> (الدبوس اللي على اليمين): يحفظ طرحة في مكانك أو في مكان العلامة اللي في النص، ومعاها الوقت والعمق.</li>
     <li><b>ابعت واستقبل</b>: من «طرحاتي» تختار طرحات وتبعتها لصاحبك، أو تلصق اللي وصلك. والتراكات من «تراكاتي».</li>
     <li><b>زرار للبحر</b>: يحمّل الخريطة على الموبايل عشان تشتغل من غير نت. اعملها وإنت على البر.</li>
-    <li><b>زرار مكاني</b>: يجيب مكانك مرة واحدة. و<b>زرار سجّل الرحلة</b> اللي تحت يتابعك ويسجل خط سيرك.</li>
+    <li><b>زرار مكاني</b>: يجيب مكانك مرة واحدة. و<b>زرار التراك</b> اللي تحته: تبدأ منه التسجيل أو توقفه، وتفتح تراك محفوظ أو تقفله. لونه أحمر طول ما بيسجّل.</li>
     <li>الشريط اللي تحت بيتصغّر بالسهم، ويرجع لما تدوس عليه.</li>
     <li>الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.</li></ul>
   ${exMarks()}<div>${explainBtn('map')}</div><div class="rowbtns"><button class="btn" data-act="close">تمام</button></div>`;
@@ -5263,9 +5257,9 @@ async function recLoad(){
   if(rec.on){if(age<H1/2){rec.pend=3;recGo();if(age>60e3)seaSay('التطبيق كان مقفول '+durW(age/1e3)+'، والتسجيل كمّل على نفس الرحلة.')}
     else{rec.on=false;recAsk=true;recMeta()}}
   drawTrack()}
-let recReady=(async()=>{await new Promise(r=>setTimeout(r,0));
-  if(!await recTake()){recOther=true;return}
-  try{await recLoad()}catch(e){console.error(e)}recUi();if(view==='map')mapBar()})();
+let recIn=false,recReady=(async()=>{await new Promise(r=>setTimeout(r,0));
+  if(!await recTake()){recOther=true;recIn=true;return}
+  try{await recLoad()}catch(e){console.error(e)}recIn=true;recUi();if(view==='map')mapBar()})();
 /* ----- الـGPS ----- */
 function gpsStart(){
   if(meWatch!==null)navigator.geolocation.clearWatch(meWatch);gps.start=Date.now();
@@ -5280,7 +5274,7 @@ function recStop(){
 async function trackToggle(){
   if(!navigator.geolocation){seaSay('الجهاز ده مش بيدّي الموقع.',{bad:1});return}
   if(!canSea('track')){lockSheet('track','سجّل رحلتك','خط سيرك في البحر بيتسجل ويتحفظ وترجعله تاني.');return}
-  await recReady;if(recOn()){openTrkSave();return}
+  await recReady;if(recOn()){openTrks();return}
   if(!await recTake()){seaSay('الرحلة بتتسجل في نافذة تانية مفتوحة لفيش بوك. ارجع لها، أو اقفلها وجرّب تاني.',{bad:1});return}
   if(recOther){recOther=false;await recLoad();if(rec){recUi();mapBar();return}await recTake()}
   rt=null;drawRoute();mapSel=null;mapPin(null);mapNote='';meFollow=true;setLocBtn();
@@ -5335,30 +5329,30 @@ function trackPt(p,l){
   if(gap&&l)L.polyline([LL(l),LL(p)],LGAP).addTo(trackLy);
   if(gap||!trackSeg||trackSeg.getLatLngs().length>=600)trackSeg=L.polyline(l&&!gap?[LL(l)]:[],LN).addTo(trackLy);
   trackSeg.addLatLng(LL(p))}
-/* ----- شريط التسجيل ----- */
+/* ----- علامة التسجيل وزرار التراك ----- */
 const recTime=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 const timesW=n=>n===1?'مرة':n===2?'مرتين':n+(n<=10?' مرات':' مرة');
-function recUi(){
-  const el=$('#recBar');if(!el)return;let h='',cls='';
-  if(recOn()){const now=Date.now(),lost=now-(gps.good||gps.start);let s='سيب الشاشة مفتوحة والتطبيق قدامك';
+const recNums=now=>recTime(now-rec.t0)+' · '+fmtTrkNm(rec.nm)+' ميل'+(meSpd!==null&&now-(gps.good||gps.start)<30e3?' · '+meSpd.toFixed(1)+' عقدة':'');
+/* حالة التسجيل: {cls, b الأرقام, s الكلام} أو null لو مفيش رحلة */
+function recState(){
+  if(recOn()){const now=Date.now(),lost=now-(gps.good||gps.start);let cls='',s='سيب الشاشة مفتوحة والتطبيق قدامك';
     if(!recLsOk&&!recDbOk){cls='bad';s='مش عارفين نحفظ: مساحة الموبايل مليانة. ماتقفلش التطبيق وفضّي مساحة.'}
     else if(gps.good&&lost>30e3){cls='warn';s=(gps.weak?'إشارة الـGPS ضعيفة من ':'إشارة الـGPS ضاعت من ')+durW(lost/1e3)+'. لسه بنسجّل وهيكمّل لوحده.'}
     else if(!gps.good){cls='warn';s=gps.weak?'إشارة الـGPS ضعيفة، مستنيينها تتحسن.':'بنستنى إشارة الـGPS...'}
     else{const o=trkOffLine(),g=recSum(track);if(o)s=o;else if(g.n)s='التسجيل وقف '+timesW(g.n)+' (المجموع '+durW(g.s)+')';else if(wakeBad)s='الموبايل ممكن يقفل الشاشة لوحده. من الإعدادات خلّي «القفل التلقائي» على «أبدًا».'}
-    h='<i class="rd"></i><div class="rt"><b><bdi dir="ltr">'+recTime(now-rec.t0)+'</bdi> · '+fmtTrkNm(rec.nm)+' ميل'+(meSpd!==null&&lost<30e3?' · '+meSpd.toFixed(1)+' عقدة':'')+'</b><span>'+s+'</span></div><div class="rb">'+(typeof castNow==='function'&&view!=='map'?'<button class="p" data-act="castgo">طرحة</button>':'')+'<button data-act="trackgo">وقّف</button></div>'}
-  else if(rec&&(track.length>1||recAsk)){cls='idle';
-    h='<i class="rd"></i><div class="rt"><b>'+fmtTrkNm(rec.nm)+' ميل مش محفوظة</b><span>'+(recAsk?'التسجيل وقف من '+durW((Date.now()-rec.beat)/1e3)+' لما التطبيق اتقفل.':'التسجيل واقف.')+'</span></div><div class="rb"><button data-act="trackgo">كمّل</button><button class="p" data-act="trksave">احفظ</button></div>'}
-  el.className=cls;if(el._h!==h){el._h=h;el.innerHTML=h}
-  if(el.hidden===!!h){el.hidden=!h;if(map&&view==='map')setTimeout(()=>map.invalidateSize(),0)}
-  seaActs()}
-function seaActs(){
-  const el=$('#seaActs');if(!el)return;
-  const h=(typeof castNow==='function'?'<button class="c" data-act="castgo">'+IC.cast+'<span>طرحة هنا</span></button>':'')+(recOn()||(rec&&(track.length>1||recAsk))?'':'<button class="r" data-act="trackgo">'+IC.route+'<span>سجّل الرحلة</span></button>');
-  if(el._h!==h){el._h=h;el.innerHTML=h}}
+    return {cls,b:recNums(now),s}}
+  if(rec&&(track.length>1||recAsk))return {cls:'idle',b:'تراك مش محفوظ · '+fmtTrkNm(rec.nm)+' ميل',s:recAsk?'التسجيل وقف من '+durW((Date.now()-rec.beat)/1e3)+' لما التطبيق اتقفل.':'التسجيل واقف.'};
+  return null}
+/* بنغيّر الكلام بس ومابنعيدش رسم الزرار: لو اتبدّل تحت الصباع كل قراية GPS، الدوسة بتضيع */
+const setTx=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
+function recUi(){
+  const el=$('#recBar');if(!el)return;const st=recState(),b=$('#mbTrk');
+  if(st){el.className=st.cls;setTx(el.children[1],st.b);setTx(el.children[2],st.s);setTx($('#trnB'),st.b);setTx($('#trnS'),st.s)}
+  if(el.hidden===!!st){el.hidden=!st;if(map&&view==='map')setTimeout(()=>map.invalidateSize(),0)}
+  if(b){b.classList.toggle('rec',recOn());b.classList.toggle('idle',!!st&&!recOn());b.setAttribute('aria-pressed',recOn())}}
 const ME_ICON=()=>L.divIcon({className:'',html:'<span class="medot"><i></i></span>',iconSize:[18,18],iconAnchor:[9,9]});
 function meTurn(){const el=meMk&&meMk.getElement()&&meMk.getElement().querySelector('.medot');if(!el)return;el.classList.toggle('h',meHead!==null);if(meHead!==null)el.style.transform='rotate('+meHead+'deg)'}
-/* وضع التجربة: زرار "مكاني" بياخد قراية واحدة بس (من غير تتبع ولا تسجيل)، وزرار التتبع لوحده بيشغّل ويوقف المتابعة وتسجيل التراك.
-   برّه وضع التجربة زرار "موقعي" شغال زي الأول (بيبدأ التتبع). */
+/* زرار "مكاني" بياخد قراية واحدة بس (من غير تتبع ولا تسجيل)، وزرار التراك لوحده للتسجيل. */
 function locSync(){const b=$('#mbLoc'),on=labs();
   if(b){b.setAttribute('aria-label',on?'هات مكاني دلوقتي':'تابع موقعي على الخريطة');b.title=on?'مكاني':'تابع موقعي'}}
 function meDot(){if(!map||!mePos)return;if(meMk)meMk.setLatLng([mePos.lat,mePos.lon]);else meMk=L.marker([mePos.lat,mePos.lon],{icon:ME_ICON(),interactive:false,zIndexOffset:500}).addTo(map);meTurn()}
@@ -5374,7 +5368,7 @@ function meOnce(){
     {enableHighAccuracy:true,timeout:20000,maximumAge:0});
 }
 /* التراكات المحفوظة: كل رحلة باسمها، على الموبايل ده بس، من غير حد للعدد. النقط بتتقري من المخزن لما التراك يتفتح. */
-let trks=[],trkLy=null,trkOn=null;
+let trks=[],trkLy=null,trkOn=null,trkIn=false;
 const lsTrks=()=>{try{const s=JSON.parse(localStorage.getItem('fishbook-tracks')||'[]');return Array.isArray(s)?s.filter(t=>t&&typeof t.id==='number'&&Array.isArray(t.p)&&t.p.length>1):[]}catch(e){return[]}};
 trks=lsTrks();
 const trkSort=()=>trks.sort((a,b)=>a.at-b.at||a.id-b.id);
@@ -5394,7 +5388,7 @@ const trkReady=(async()=>{await new Promise(r=>setTimeout(r,0));
   try{const db=await seaTx(['tracks'],'readonly',x=>x.objectStore('tracks').getAll())||[],have=new Set(db.map(t=>t.id)),l=lsTrks(),mv=l.filter(t=>!have.has(t.id));
     if(mv.length)await seaTx(['tracks','tpts'],'readwrite',x=>{mv.forEach(t=>trkRow(x,t))});
     else if(l.length)lsDel('fishbook-tracks');
-    db.forEach(t=>{if(!trks.some(x=>x.id===t.id))trks.push(t)});trkSort();if(view==='map')mapBar()}catch(e){}})();
+    db.forEach(t=>{if(!trks.some(x=>x.id===t.id))trks.push(t)});trkSort();if(view==='map')mapBar()}catch(e){}trkIn=true})();
 const fmtTrkNm=nm=>nm<10?nm.toFixed(1):String(Math.round(nm));
 function drawTrk(){
   if(!map)return;if(!trkLy)trkLy=L.layerGroup().addTo(map);trkLy.clearLayers();
@@ -5416,34 +5410,43 @@ async function trkShow(id){
   if(view!=='map'){mapGo={trk:true};go('map');return}
   if(map){drawRoute();drawTrk();map.fitBounds(L.latLngBounds(t.p.map(LL)).pad(.2),{animate:false});mapBar()}
 }
-function openTrkSave(){
-  if(!rec)return;const on=recOn();
-  if(track.length<2){if(on)recStop();recClear();mapBar();seaSay('وقّفنا التسجيل. المركب ماتحركتش، فمفيش تراك يتحفظ.');return}
-  const g=recSum(track);
-  $('#sheet').innerHTML=`<h2>${on?'توقف وتحفظ الرحلة؟':'احفظ الرحلة'}</h2><span class="muted">${fmtTrkNm(rec.nm)} ميل بحري · ${durW((rec.beat-rec.t0)/1e3)}${g.n?' · التسجيل كان واقف منهم '+durW(g.s):''}</span>
-  <form id="trkForm" novalidate><label for="tName">اسم الرحلة<input id="tName" maxlength="30" autocomplete="off" value="${esc('رحلة '+gDate(new Date(rec.t0)))}"></label>
-    <div class="err" id="tErr" role="alert"></div>
-    <div class="rowbtns"><button class="btn" type="submit">${on?'وقّف واحفظ':'احفظ'}</button><button class="btn ghost" type="button" data-act="close">${on?'كمّل تسجيل':'رجوع'}</button></div></form>
-  <span class="muted">${on?'التسجيل لسه شغال لحد ما تدوس «وقّف واحفظ». ':''}التراك بيتحفظ على الموبايل ده بس.</span>
-  <button class="btn ghost" type="button" data-act="trackclear">امسحها من غير حفظ</button>`;
+/* وقّف واحفظ: دوسة واحدة. التسجيل بيقف الأول مهما حصل، وبعدين بيتحفظ باسم اليوم، والاسم يتغيّر بعدين */
+let trkBusy=false;
+async function trkStop(){
+  if(!rec){closeSheet();return}if(trkBusy)return;
+  if(recOn())recStop();closeSheet();
+  if(track.length<2){recClear();mapBar();seaSay('التسجيل وقف. المركب ماتحركتش، فمفيش تراك يتحفظ.');return}
+  trkBusy=true;const t={id:newId(),name:('رحلة '+gDate(new Date(rec.t0))+' '+tm(rec.t0)).slice(0,30),at:rec.beat,p:track.slice(),nm:rec.nm};
+  try{await trkPut(t)}catch(e){seaSay('التسجيل وقف، بس مش عارفين نحفظه: مساحة الموبايل مليانة. التراك لسه موجود، فضّي مساحة واحفظه من زرار التراك.',{bad:1});return}
+  finally{trkBusy=false}
+  recClear();if(view==='map')mapBar();
+  seaSay('التسجيل وقف، والتراك اتحفظ ('+fmtTrkNm(t.nm)+' ميل).',{ms:10000,btns:'<button data-act="trkshow" data-id="'+t.id+'">اعرضه</button><button data-act="trkname" data-id="'+t.id+'">سمّيه</button>'})}
+function openTrkName(id){
+  const t=trks.find(x=>x.id===id);if(!t)return;$('#seaMsg').hidden=true;
+  $('#sheet').innerHTML=`<h2>اسم التراك</h2><form id="trkForm" data-id="${id}" novalidate><label for="tName">الاسم<input id="tName" maxlength="30" autocomplete="off" value="${esc(t.name)}"></label>
+    <div class="err" id="tErr" role="alert"></div><div class="rowbtns"><button class="btn" type="submit">احفظ</button><button class="btn ghost" type="button" data-act="close">إلغاء</button></div></form>`;
   $('#ovl').hidden=false}
 async function trkFormSave(form){
-  const name=$('#tName').value.trim(),b=form.querySelector('[type=submit]');
-  if(!name){$('#tErr').textContent='اكتب اسم للرحلة.';return}
-  if(!rec||track.length<2){closeSheet();return}
-  if(b.disabled)return;b.disabled=true;if(recOn())recStop();
-  const t={id:newId(),name:name.slice(0,30),at:rec.beat,p:track.slice(),nm:rec.nm};
-  try{await trkPut(t)}catch(e){b.disabled=false;const x=$('#tErr');if(x)x.textContent='مش عارفين نحفظها: مساحة الموبايل مليانة. الرحلة لسه موجودة، فضّي مساحة وجرّب تاني.';return}
-  recClear();closeSheet();seaSay('الرحلة اتحفظت في «تراكاتي».');trkShow(t.id)}
+  const name=$('#tName').value.trim(),t=trks.find(x=>x.id===Number(form.dataset.id));if(!t){closeSheet();return}
+  if(!name){$('#tErr').textContent='اكتب اسم للتراك.';return}
+  const old=t.name;t.name=name.slice(0,30);
+  try{await trkPts(t);await trkPut(t)}catch(e){t.name=old;const x=$('#tErr');if(x)x.textContent='مش عارفين نحفظ الاسم دلوقتي.';return}
+  if(view==='map')mapBar();openTrks()}
+/* لوحة التراك: التسجيل فوق (ابدأ أو وقّف)، وتحته المحفوظ (اعرضه أو اخفيه) */
 function openTrks(){
+  const st=recState(),on=recOn();
+  const top=on?`<div class="trn"><strong>بيسجّل دلوقتي</strong><b id="trnB">${st.b}</b><span class="muted" id="trnS">${st.s}</span><button class="btn stop" data-act="trkstop">وقّف واحفظ</button></div>`
+    :st?`<div class="trn"><strong id="trnB">${st.b}</strong><span class="muted" id="trnS">${st.s}</span><div class="rowbtns"><button class="btn" data-act="trkstop">احفظه</button><button class="btn ghost" data-act="trkstart">كمّل تسجيل</button></div><button class="btn ghost" data-act="trackclear">امسحه من غير حفظ</button></div>`
+    :'<button class="btn" data-act="trkstart">ابدأ تسجيل تراك</button><span class="muted">وإنت بتسجّل سيب الشاشة مفتوحة والتطبيق قدامك.</span>';
   const rows=trks.slice().reverse().map(t=>`<li><div><strong translate="no">${esc(t.name)}</strong><span class="muted">${gDate(new Date(t.at))} · ${fmtTrkNm(t.nm)} ميل بحري</span></div>
-    <div class="rowbtns"><button class="btn sm" data-act="trkshow" data-id="${t.id}">اعرضه على الخريطة</button><button class="btn ghost sm" data-act="trksend" data-id="${t.id}">ابعته</button><button class="btn ghost sm" data-act="trkdel" data-id="${t.id}">امسحه</button></div></li>`).join('');
-  $('#sheet').innerHTML=`<h2>تراكاتي</h2>${trkOn!==null?'<button class="btn ghost" data-act="trkhide">شيل التراك المعروض من على الخريطة</button>':''}${rows?'<ul class="trkl">'+rows+'</ul>':'<p class="muted">لسه مفيش تراكات محفوظة. دوس «سجّل الرحلة» على الخريطة وإنت طالع، ولما ترجع دوس «وقّف» واحفظها باسمها.</p>'}
+    <div class="rowbtns">${trkOn===t.id?'<button class="btn sm" data-act="trkhide">اخفيه من الخريطة</button>':'<button class="btn sm" data-act="trkshow" data-id="'+t.id+'">اعرضه</button>'}<button class="btn ghost sm" data-act="trksend" data-id="${t.id}">ابعته</button><button class="btn ghost sm" data-act="trkname" data-id="${t.id}">سمّيه</button><button class="btn ghost sm" data-act="trkdel" data-id="${t.id}">امسحه</button></div></li>`).join('');
+  $('#sheet').innerHTML=`<h2 id="trkSh">التراك</h2>${top}${rows?'<strong>تراكاتي المحفوظة</strong><ul class="trkl">'+rows+'</ul>':'<p class="muted">لسه مفيش تراكات محفوظة.</p>'}
   <button class="btn ghost" data-act="recv">استقبل تراك أو طرحات</button>
   <span class="muted">التراكات محفوظة على الموبايل ده بس.</span>
   <div class="rowbtns"><button class="btn ghost" type="button" data-act="close">قفل</button></div>`;
-  $('#ovl').hidden=false;
-}
+  $('#ovl').hidden=false}
+/* بتتفتح فورًا حتى لو المخزن لسه بيتقري، عشان «وقّف» مايستناش حاجة */
+function trkPanel(){openTrks();if(!trkIn||!recIn)Promise.all([trkReady,recReady]).then(()=>{if($('#trkSh'))openTrks()})}
 function openMarkSave(){
   if(!mapSel||(mapSel.t!=='pin'&&mapSel.t!=='me'))return;
   $('#sheet').innerHTML=`<h2>احفظ نقطة صيد</h2><span class="muted" dir="ltr" style="text-align:right">${posText(mapSel.lat,mapSel.lon)}</span>
@@ -5453,7 +5456,7 @@ function openMarkSave(){
   <span class="muted">النقط بتتحفظ على الجهاز ده بس ومحدش غيرك بيشوفها.</span>`;
   $('#ovl').hidden=false;$('#mName').focus();
 }
-/* ---------- الطرحة بدوسة واحدة ----------
+/* ---------- الطرحة ----------
    الطرحة نقطة عادية في نفس مخزن النقط (marks) ومعاها: kind:'cast'، t الوقت، acc دقة الـGPS، d العمق من الخريطة (da: تقريبي)، fish، note.
    بتتحفظ فورًا، والاسم والسمك والملاحظة يتكتبوا بعدين. */
 const isCast=m=>m.kind==='cast';
@@ -5462,6 +5465,20 @@ const mapDepthAt=(lat,lon)=>{try{const b=bestDepth(lat,lon);return b?{d:b.d>=.05
 const depW=m=>typeof m.d==='number'?(m.da?'حوالي ':'')+(m.d<10?Math.round(m.d*10)/10:Math.round(m.d))+' متر':'';
 let castBusy=false,castLast=0;
 const gpsOnce=ms=>new Promise(ok=>{const t=setTimeout(()=>ok(null),ms+2000);navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);ok(p)},e=>{clearTimeout(t);ok(e)},{enableHighAccuracy:true,timeout:ms,maximumAge:3000})});
+/* لوحة الطرحة: في مكانك، أو عند العلامة اللي في نص الخريطة. الاسم والسمك اختياري */
+let castO=null;
+function openCastNew(){
+  $('#sheet').innerHTML=`<h2>سجّل طرحة</h2><form id="castForm" novalidate>
+    <label for="cName">الاسم<input id="cName" maxlength="30" autocomplete="off" value="طرحة ${castNo()}"></label>
+    <label for="cFish">السمك (اختياري)<input id="cFish" maxlength="40" autocomplete="off" list="cFishL" placeholder="مثلاً: ناجل"></label><datalist id="cFishL">${(window.FISH_GUIDE||[]).map(f=>'<option value="'+esc(f.name)+'">').join('')}</datalist>
+    <button class="btn" type="submit">احفظ في مكاني دلوقتي</button>
+    <button class="btn ghost" type="button" data-act="castmid">احفظ عند العلامة اللي في نص الخريطة</button></form>
+  <div class="rowbtns"><button class="btn ghost sm" data-act="castlist">طرحاتي (${marks.length})</button><button class="btn ghost sm" data-act="sightgo">سجّل سمكة شفتها</button><button class="btn ghost sm" data-act="close">قفل</button></div>`;
+  $('#ovl').hidden=false}
+const castRead=()=>{const n=$('#cName'),f=$('#cFish');castO={name:n?n.value.trim().slice(0,30):'',fish:f?f.value.trim().slice(0,40):''};closeSheet()};
+function castMid(){
+  if(!map)return;if(!canSea('marks')){lockSheet('marks','احفظ طرحاتك','سجّل أماكن الصيد بتاعتك على الخريطة وارجعلها تاني.');return}
+  const c=map.getCenter();castRead();castAdd({lat:c.lat,lon:c.lng})}
 async function castNow(){
   const now=Date.now();if(castBusy||now-castLast<3000)return; /* دوستين ورا بعض بالغلط */
   if(!canSea('marks')){lockSheet('marks','احفظ طرحاتك','سجّل أماكن الصيد بتاعتك على الخريطة وارجعلها تاني.');return}
@@ -5476,9 +5493,9 @@ async function castNow(){
   const old=mePos&&Date.now()-mePos.t<20*60e3;
   seaSay('الطرحة ماتحفظتش: مفيش إشارة GPS.',{bad:1,btns:'<button data-act="castgo">جرّب تاني</button>'+(old?'<button data-act="castold">احفظها على آخر مكان (من '+durW((Date.now()-mePos.t)/1e3)+')</button>':'')})}
 function castAdd(p,old){
-  castLast=Date.now();const w=mapDepthAt(p.lat,p.lon),m={id:newId(),name:'طرحة '+castNo(),lat:Math.round(p.lat*1e6)/1e6,lon:Math.round(p.lon*1e6)/1e6,kind:'cast',t:Date.now()};
-  if(p.acc!=null)m.acc=Math.round(p.acc);if(w.d!==null){m.d=w.d;if(w.ap)m.da=1}if(w.wait)m.nd=1;if(old)m.old=1;
-  marks.push(m);saveMarks().then(ok=>{if(ok)seaSay('<b>'+m.name+'</b> اتحفظت'+(w.d!==null?' · '+depW(m):'')+(m.acc>50?' · دقة المكان ضعيفة ('+m.acc+' متر)':''),{ms:9000,btns:'<button data-act="markedit" data-id="'+m.id+'">عدّل</button><button data-act="castundo" data-id="'+m.id+'">تراجع</button>'})});
+  castLast=Date.now();const w=mapDepthAt(p.lat,p.lon),m={id:newId(),name:castO&&castO.name||'طرحة '+castNo(),lat:Math.round(p.lat*1e6)/1e6,lon:Math.round(p.lon*1e6)/1e6,kind:'cast',t:Date.now()};
+  if(p.acc!=null)m.acc=Math.round(p.acc);if(w.d!==null){m.d=w.d;if(w.ap)m.da=1}if(w.wait)m.nd=1;if(old)m.old=1;if(castO&&castO.fish)m.fish=castO.fish;castO=null;
+  marks.push(m);saveMarks().then(ok=>{if(ok)seaSay('<b>'+esc(m.name)+'</b> اتحفظت'+(w.d!==null?' · '+depW(m):'')+(m.acc>50?' · دقة المكان ضعيفة ('+m.acc+' متر)':''),{ms:9000,btns:'<button data-act="markedit" data-id="'+m.id+'">عدّل</button><button data-act="castundo" data-id="'+m.id+'">تراجع</button>'})});
   try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
   drawMarks();if(view==='map')mapBar();castFill()}
 const markWhen=m=>m.t?gDate(new Date(m.t))+' · '+tm(m.t):'';
@@ -5505,7 +5522,7 @@ const markInfo=m=>`${m.t?'<span class="muted">'+markWhen(m)+(m.acc?' · دقة �
 function openCasts(){
   const L=marks.slice().sort((a,b)=>(b.t||b.id)-(a.t||a.id)),dt=m=>[markWhen(m)||'نقطة محفوظة',depW(m),m.fish?esc(m.fish):'',m.rx?'اتبعتتلك':''].filter(Boolean).join(' · ');
   if(cstSel){const y=$('#sheet').scrollTop;$('#sheet').innerHTML=`<h2>اختار اللي هتبعته</h2><button class="btn ghost" data-act="cstall">${cstSel.size===L.length?'شيل الكل':'اختار الكل ('+L.length+')'}</button><ul class="cstl">${L.map(m=>`<li><label class="cck"><input type="checkbox" data-cst="1" value="${m.id}"${cstSel.has(m.id)?' checked':''}><span><strong translate="no">${esc(m.name)}</strong><span class="muted">${dt(m)}</span></span></label></li>`).join('')}</ul><div class="rowbtns cstb"><button class="btn" id="cstGo" data-act="cstgo">ابعت المختار</button><button class="btn ghost" data-act="cstback">رجوع</button></div>`;$('#ovl').hidden=false;$('#sheet').scrollTop=y;cstBtn();return}
-  $('#sheet').innerHTML=`<h2>طرحاتي</h2><div class="rowbtns">${L.length?'<button class="btn" data-act="cstsel">ابعت طرحات</button>':''}<button class="btn ghost" data-act="recv">استقبل</button></div>${L.length?'<ul class="cstl">'+L.map(m=>`<li><button class="ci" data-act="castshow" data-id="${m.id}"><strong translate="no">${esc(m.name)}</strong><span class="muted">${dt(m)}</span></button><button class="btn ghost sm" data-act="markedit" data-id="${m.id}">عدّل</button></li>`).join('')+'</ul>':'<p class="muted">لسه مفيش طرحات. وإنت على مكان الصيد دوس «طرحة هنا»، والمكان والوقت والعمق بيتحفظوا لوحدهم.</p>'}
+  $('#sheet').innerHTML=`<h2>طرحاتي</h2><div class="rowbtns">${L.length?'<button class="btn" data-act="cstsel">ابعت طرحات</button>':''}<button class="btn ghost" data-act="recv">استقبل</button></div>${L.length?'<ul class="cstl">'+L.map(m=>`<li><button class="ci" data-act="castshow" data-id="${m.id}"><strong translate="no">${esc(m.name)}</strong><span class="muted">${dt(m)}</span></button><button class="btn ghost sm" data-act="markedit" data-id="${m.id}">عدّل</button></li>`).join('')+'</ul>':'<p class="muted">لسه مفيش طرحات. على الخريطة دوس زرار الدبوس اللي على اليمين، والمكان والوقت والعمق بيتحفظوا مع الطرحة.</p>'}
   <span class="muted">طرحاتك محفوظة على الموبايل ده بس، ومحدش غيرك بيشوفها.</span>
   <div class="rowbtns"><button class="btn ghost" type="button" data-act="close">قفل</button></div>`;
   $('#ovl').hidden=false}
@@ -5668,9 +5685,10 @@ document.addEventListener('click',e=>{
   else if(act==='mapsea'){mapSea=!mapSea;setMapBase(mapBase)}
   else if(act==="maploc")meOnce();
   else if(act==='msgx'){$('#seaMsg').hidden=true}
-  else if(act==='trackgo')trackToggle();
-  else if(act==='trksave'){if(labs())openTrkSave()}
-  else if(act==='trklist'){trkReady.then(openTrks)}
+  else if(act==='trackgo'||act==='trklist')trkPanel();
+  else if(act==='trkstart'){closeSheet();trackToggle()}
+  else if(act==='trkstop')trkStop();
+  else if(act==='trkname')openTrkName(Number(a.dataset.id));
   else if(act==='trkshow'){if(labs())trkShow(Number(a.dataset.id))}
   else if(act==='trkhide'){closeSheet();trkOn=null;if(mapSel&&mapSel.t==='trk')mapSel=null;drawTrk();mapBar()}
   else if(act==='trkdel'){const t=trks.find(x=>x.id===Number(a.dataset.id));if(t)askSheet('تمسح التراك ده؟','<b translate="no">'+esc(t.name)+'</b> · هيتمسح من الموبايل ومش هيرجع.','امسحه','trkdelok',t.id)}
@@ -5731,6 +5749,8 @@ document.addEventListener('click',e=>{
   else if(act==='marksave'){if(!canSea('marks'))lockSheet('marks','احفظ طرحاتك','سجّل أماكن الصيد بتاعتك على الخريطة وارجعلها تاني.');else if(!canSea('marksMany')&&marks.length>=PRO_MARKS)lockSheet('marksMany','طرحات من غير حد','البرو بيحفظ لحد '+PRO_MARKS+' طرحة.');else openMarkSave()}
   else if(act==='markdel'){const m=marks.find(x=>x.id===Number(a.dataset.id));if(m)askSheet('تمسح النقطة دي؟','<b translate="no">'+esc(m.name)+'</b> · هتتمسح من الموبايل ومش هترجع.','امسحها','markdelok',m.id)}
   else if(act==='markdelok'){marks=marks.filter(m=>m.id!==Number(a.dataset.id));saveMarks();mapSel=null;closeSheet();drawMarks();mapBar()}
+  else if(act==='castopen')openCastNew();
+  else if(act==='castmid')castMid();
   else if(act==='castgo')castNow();
   else if(act==='castold'){if(mePos)castAdd(mePos,true)}
   else if(act==='castundo'){const id=Number(a.dataset.id);marks=marks.filter(m=>m.id!==id);castLast=0;if(mapSel&&mapSel.t==='mark'&&mapSel.id===id)mapSel=null;saveMarks();drawMarks();if(view==='map')mapBar();seaSay('اتلغت.',{ms:3000})}
@@ -5839,6 +5859,7 @@ document.addEventListener('submit',e=>{
     if(/#in=/.test(v)){inOpen(v).then(ok=>{if(!ok&&$('#goErr'))$('#goErr').textContent='اللينك ده ناقص أو اتغيّر. اطلب من صاحبك يبعته تاني.'});return}
     if(!p){$('#goErr').innerHTML=/goo\.gl|maps\.app/i.test(v)?'اللينك ده مختصر ومفيهوش الإحداثيات. افتحه في جوجل ماب، دوس على المكان، وانسخ الإحداثيات اللي بتظهر.':'مفهمتش الإحداثيات دي. اكتبها زي اللي على جهاز الـ GPS: <bdi dir="ltr">N27 25.548 E033 52.539</bdi> أو <bdi dir="ltr">27.4258, 33.8757</bdi>';return}
     lsSet('fishbook-goto',v.slice(0,600));closeSheet();gotoPos(p);return}
+  if(e.target.id==='castForm'){castRead();castLast=0;castNow();return}
   if(e.target.id==='trkForm'){
     trkFormSave(e.target);return}
   if(e.target.id==='inForm'){const v=$('#inQ').value;if(!v.trim())$('#inErr').textContent='الصق الرسالة الأول، أو اختار ملف.';else inOpen(v);return}
