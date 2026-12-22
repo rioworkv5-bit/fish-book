@@ -432,7 +432,7 @@ main[hidden]{display:none}
 /* ===== شكل الخريطة الاحترافي (وضع التجربة): الخريطة على الشاشة كلها، والأدوات زجاج غامق بأيقونات بيضا ===== */
 #mapWrap.l2{--gl:rgba(12,23,34,.5);--glb:rgba(255,255,255,.13);--acc:#3FD3E3;background:#0F2233}
 /* لون بحر سادة لحد ما ألوان العمق تتحمل */
-#mapWrap.l2 #map{background:#1B5673}
+#mapWrap.l2 #map{background:#102E46}
 #mapWrap.l2 .gl,#mapWrap.l2 .mtools,#mapWrap.l2 .leaflet-bar,#mapWrap.l2 .mxb,#mapWrap.l2 .mx span,#mapWrap.l2 #mTop,#mapWrap.l2 .mbar.dock,#mapWrap.l2 #mLeg,#mapWrap.l2 #mScale{
   background:var(--gl);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid var(--glb);box-shadow:0 8px 24px rgba(4,12,20,.35);color:#fff}
 #app.m2>header{display:none}
@@ -4191,7 +4191,7 @@ function mapDetail(){
     if(on){ly.setStyle({color:sat?'#EAF7FF':'#1F5F8B'});if(!map.hasLayer(ly))ly.addTo(map)}else map.removeLayer(ly)}
   /* الشعاب: حد واضح لوحده (غير خطوط العمق) ومليان خفيف، من غير ما نخمّن ليها عمق */
   const rfs=reefLys(),rst=sat?{color:'#FFE66D',weight:1.6,opacity:.95,fillColor:'#FFE66D',fillOpacity:mapBase==='sat'?0:.1}:{color:'#1B7F5C',weight:1.5,opacity:1,fillColor:'#9AD9B0',fillOpacity:.45};
-  if(reefRed){rst.color='#FF8A5B';rst.weight=z>=12?1.8:1.2;rst.opacity=.95;rst.fillColor='#FFB27A';rst.fillOpacity=.1}
+  if(reefRed){rst.color='#8CC63F';rst.weight=z>=12?1.8:1.2;rst.opacity=.95;rst.fillColor='#345916';rst.fillOpacity=.3}
   [det.reef,atReef,osmReef].forEach(l=>{if(!l)return;if(detOn&&z>=9&&rfs.includes(l)){l.setStyle(rst);if(!map.hasLayer(l))l.addTo(map)}else map.removeLayer(l)});
   lblLy.clearLayers();if(!detOn||z<9)return;
   /* ما نرسمش اسم فوق اسم تاني: الاسم اللي يتراكب على اللي قبله بيتشال */
@@ -4408,7 +4408,7 @@ function bmLandDraw(x,c,sz,fill,stroke,lw){
 function bmLand(){
   if(!BM||!map||!landIx||landLy)return;
   const Ld=L.GridLayer.extend({createTile(c){const r=tileDpr(),sz=Math.round(256*r),t=document.createElement('canvas');t.width=t.height=sz;
-    const x=t.getContext('2d'),w=c.z>=12?1.8:c.z>=10?1.2:.8;if(mapBase==='sat')bmLandDraw(x,c,sz,null,'rgba(255,255,255,.95)',1.6*r);else bmLandDraw(x,c,sz,'#CFC6B2','#4A4234',w*r);return t}});
+    const x=t.getContext('2d'),w=c.z>=12?1.8:c.z>=10?1.2:.8;if(mapBase==='sat')bmLandDraw(x,c,sz,null,'rgba(255,255,255,.95)',1.6*r);else bmLandDraw(x,c,sz,'#533B0F','#8C6A2C',w*r);return t}});
   landLy=new Ld({pane:'landPane',minZoom:5,maxZoom:17,tileSize:256,keepBuffer:1});bmSync()}
 /* ---------- أعماق قمر ناسا ICESat-2 (وضع التجربة) ----------
    data/icesat/: مربعات 50 متر من نقط القاع اللي ليزر القمر قاسها (ATL24 v003)، كل مربع فيه 5 نقط على الأقل ومتفقين مع بعض.
@@ -4508,8 +4508,8 @@ function ctLevels(z,lo,hi){
   for(const [lim,s] of st){d=Math.ceil(d/s)*s;for(;d<=lim;d+=s)if(d>=lo&&d<=hi&&!out.includes(d))out.push(d)}
   return out}
 const ctMajor=d=>[10,20,50,100,200,500,1000,1500,2000].includes(d);
-/* الأبيض في الضحل (على الزيتوني)، والأزرق الفاتح في الغويط */
-const ctStyle=z=>d=>{const m=ctMajor(d),k=z<11?.85:1;return {color:d<=10?'rgba(255,255,255,'+(m?1:.8)+')':'rgba(150,218,250,'+(m?1:.72)+')',width:(m?1.5:.85)*k}};
+/* أزرق فاتح على الغامق، والخطوط الرئيسية أفتح */
+const ctStyle=z=>d=>{const m=ctMajor(d),k=z<11?.85:1;return {color:m?'#86C2FF':'#4697EF',width:(m?1.5:.85)*k}};
 let ctFont='';
 function ctMake(){
   const G=L.GridLayer.extend({createTile(c,done){
@@ -4544,7 +4544,7 @@ function mapFs(on){
     if(!on&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}
   setTimeout(()=>{if(map)map.invalidateSize()},80);setTimeout(()=>{if(map)map.invalidateSize()},400)}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&mfs)mapFs(false)});
-const LTH={"plain":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><rect width=\"70\" height=\"70\" fill=\"#CFE6F2\"/><path d=\"M0 52q18-6 28 4t14 14H0z\" fill=\"#F1E3A8\"/><path d=\"M0 44q20-4 30 8t16 18\" fill=\"none\" stroke=\"#5FB07A\" stroke-width=\"5\"/><path d=\"M40 0q-6 20 8 34t22 10M55 0q-4 14 8 24\" fill=\"none\" stroke=\"#3C6E91\" stroke-width=\"1.4\"/></svg>","lines":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><rect width=\"70\" height=\"70\" fill=\"#1E5F8E\"/><path d=\"M0 54q16-4 24 6t10 10H0z\" fill=\"#E9D79A\"/><path d=\"M22 0q-8 24 8 40t20 30\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M28 0q-7 26 8 40t20 27\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M34 0q-6 28 8 40t20 24\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M40 0q-5 30 8 40t20 21\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M46 0q-4 32 8 40t20 18\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M52 0q-3 34 8 40t20 15\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M58 0q-2 36 8 40t20 12\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M64 0q-1 38 8 40t20 9\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/></svg>","none":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><rect width=\"70\" height=\"70\" fill=\"#F4F6F7\"/><path d=\"M0 50q14-2 22 8t12 12H0z\" fill=\"#C9CED2\"/><path d=\"M38 0q-6 22 10 34t22 8M54 0q-2 12 10 20\" fill=\"none\" stroke=\"#9AA3AA\" stroke-width=\"1.4\"/></svg>","sat":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><defs><linearGradient id=\"lgS\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8A9468\"/><stop offset=\".35\" stop-color=\"#D9CDA3\"/><stop offset=\".5\" stop-color=\"#7FCFC4\"/><stop offset=\".75\" stop-color=\"#2E8C9A\"/><stop offset=\"1\" stop-color=\"#0F4660\"/></linearGradient></defs><rect width=\"70\" height=\"70\" fill=\"url(#lgS)\"/><path d=\"M8 20q10-6 18 2t4 16q-10 4-16-4t-6-14z\" fill=\"#6B7A52\" opacity=\".8\"/></svg>","shade":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><defs><linearGradient id=\"lgD\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#96904A\"/><stop offset=\".3\" stop-color=\"#7E9256\"/><stop offset=\".45\" stop-color=\"#3AA4D6\"/><stop offset=\".7\" stop-color=\"#30768E\"/><stop offset=\"1\" stop-color=\"#1D4B61\"/></linearGradient></defs><rect width=\"70\" height=\"70\" fill=\"url(#lgD)\"/><path d=\"M0 46q14-6 24 4t10 20\" fill=\"none\" stroke=\"#E0553B\" stroke-width=\"4\"/><path d=\"M30 10q8 6 4 14t6 10\" fill=\"none\" stroke=\"#E0553B\" stroke-width=\"3\"/></svg>"};
+const LTH={"plain":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><rect width=\"70\" height=\"70\" fill=\"#CFE6F2\"/><path d=\"M0 52q18-6 28 4t14 14H0z\" fill=\"#F1E3A8\"/><path d=\"M0 44q20-4 30 8t16 18\" fill=\"none\" stroke=\"#5FB07A\" stroke-width=\"5\"/><path d=\"M40 0q-6 20 8 34t22 10M55 0q-4 14 8 24\" fill=\"none\" stroke=\"#3C6E91\" stroke-width=\"1.4\"/></svg>","lines":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><rect width=\"70\" height=\"70\" fill=\"#1E5F8E\"/><path d=\"M0 54q16-4 24 6t10 10H0z\" fill=\"#E9D79A\"/><path d=\"M22 0q-8 24 8 40t20 30\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M28 0q-7 26 8 40t20 27\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M34 0q-6 28 8 40t20 24\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M40 0q-5 30 8 40t20 21\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M46 0q-4 32 8 40t20 18\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M52 0q-3 34 8 40t20 15\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M58 0q-2 36 8 40t20 12\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/><path d=\"M64 0q-1 38 8 40t20 9\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"1.1\"/></svg>","none":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><rect width=\"70\" height=\"70\" fill=\"#F4F6F7\"/><path d=\"M0 50q14-2 22 8t12 12H0z\" fill=\"#C9CED2\"/><path d=\"M38 0q-6 22 10 34t22 8M54 0q-2 12 10 20\" fill=\"none\" stroke=\"#9AA3AA\" stroke-width=\"1.4\"/></svg>","sat":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><defs><linearGradient id=\"lgS\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8A9468\"/><stop offset=\".35\" stop-color=\"#D9CDA3\"/><stop offset=\".5\" stop-color=\"#7FCFC4\"/><stop offset=\".75\" stop-color=\"#2E8C9A\"/><stop offset=\"1\" stop-color=\"#0F4660\"/></linearGradient></defs><rect width=\"70\" height=\"70\" fill=\"url(#lgS)\"/><path d=\"M8 20q10-6 18 2t4 16q-10 4-16-4t-6-14z\" fill=\"#6B7A52\" opacity=\".8\"/></svg>","shade":"<svg viewBox=\"0 0 70 70\" aria-hidden=\"true\"><defs><linearGradient id=\"lgD\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#345916\"/><stop offset=\".3\" stop-color=\"#345916\"/><stop offset=\".4\" stop-color=\"#24578D\"/><stop offset=\".7\" stop-color=\"#102E46\"/><stop offset=\"1\" stop-color=\"#01050A\"/></linearGradient></defs><rect width=\"70\" height=\"70\" fill=\"url(#lgD)\"/><path d=\"M0 46q14-6 24 4t10 20\" fill=\"none\" stroke=\"#E0553B\" stroke-width=\"4\"/><path d=\"M30 10q8 6 4 14t6 10\" fill=\"none\" stroke=\"#E0553B\" stroke-width=\"3\"/></svg>"};
 /* لوحة الطبقات: نوع الخريطة (عادية أو بخطوط العمق)، وبعدين اللي فوقها (ولا حاجة، قمر صناعي، ألوان العمق)، وبعدين مفاتيح الباقي */
 function openLayers(){
   const ov=mapBase==='sat'?'sat':shadeOn?'shade':'none';
@@ -4768,7 +4768,7 @@ function bmShowBoat(cells,src){
 function bmLegend(){
   const el=$('#mLeg');if(!el||!BM)return;const L0=BM.LEGEND,n=L0.length;
   const g=L0.map((d,i)=>BM.depthCss(d)+' '+Math.round(i/(n-1)*100)+'%').join(',');
-  el.innerHTML=`<span class="u">متر</span><div class="lg"><div class="bar" style="height:${(n-1)*13}px;background:linear-gradient(to bottom,${g})"></div><ol style="height:${(n-1)*13+10}px;margin-top:-5px">${L0.map((d,i)=>'<li>'+d+(i===n-1?'+':'')+'</li>').join('')}</ol></div><div class="lg" style="align-items:center"><div class="bar" style="height:12px;background:#FF8A5B"></div><span class="u">شعب</span></div><button data-act="mapleg" aria-label="عن الألوان">؟</button>`}
+  el.innerHTML=`<span class="u">متر</span><div class="lg"><div class="bar" style="height:${(n-1)*13}px;background:linear-gradient(to bottom,${g})"></div><ol style="height:${(n-1)*13+10}px;margin-top:-5px">${L0.map((d,i)=>'<li>'+d+(i===n-1?'+':'')+'</li>').join('')}</ol></div><div class="lg" style="align-items:center"><div class="bar" style="height:12px;background:#8CC63F"></div><span class="u">شعب</span></div><button data-act="mapleg" aria-label="عن الألوان">؟</button>`}
 /* بيظبط الطبقات والزراير حسب وضع التجربة وزرار الألوان ونوع الخريطة */
 function bmSync(){
   const on=bmOn(),sat=mapBase==='sat',show=on&&shadeOn;
@@ -4814,7 +4814,7 @@ function openKnown(){
   $('#ovl').hidden=false;$('#kName').focus()}
 function openLegendInfo(){
   $('#sheet').innerHTML=`<h2>عن ألوان العمق</h2><ul class="bd-why" style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px">
-    <li>الزيتوني ضحل، والأزرق الفاتح متوسط، وكل ما الأزرق يغمق كل ما يبقى أعمق. والخط البرتقالي حدود الشعاب.</li>
+    <li>البني أرض، والأخضر ضحل جدًا، والأزرق كل ما يغمق كل ما يبقى أعمق لحد الأسود (50 متر وأكتر). والخط الأخضر الفاتح حدود الشعاب.</li>
     <li>الألوان دي من شبكة أعماق عالمية مجانية (GMRT)، كل خلية فيها حوالي <b>نص كيلو</b>. يعني تقريبية، وجنب الشعاب والساحل بتغلط.</li>
     <li>المربعات الصغيرة الواضحة جاية من أجهزة المراكب نفسها، ودي <b>أدق بكتير</b>. لما تدوس على مربع بيقولك ثقته: عالية أو متوسطة أو ضعيفة.</li>
     <li>المربعات اللي على خطوط مايلة طويلة جاية من <b>قمر ناسا ICESat-2</b>، اللي بيقيس القاع بالليزر لحد حوالي 40 متر. دقيقة جدًا، بس موجودة على خطوط سير القمر بس، ومن تكبير قريب.</li>

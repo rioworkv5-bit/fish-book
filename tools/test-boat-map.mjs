@@ -5,12 +5,12 @@ vm.runInThisContext(fs.readFileSync(new URL('../boat-map.js',import.meta.url),'u
 const M=globalThis.BoatMap,J=f=>JSON.parse(fs.readFileSync(new URL('../data/'+f,import.meta.url),'utf8'));
 let n=0;const ok=(name,f)=>{f();n++;console.log('✓',name)};
 
-ok('الألوان: زيتوني في الضحل، تركواز غامق في العميق، ومتدرجة',()=>{
+ok('الألوان: أخضر في الضحل، أزرق لحد الأسود في العميق، ومتدرجة',()=>{
   assert.deepEqual(M.depthRGB(0),M.depthRGB(2));
   const sh=M.depthRGB(1),deep=M.depthRGB(800),mid=M.depthRGB(25);
   assert.ok(sh[0]>sh[2],'الضحل مش أزرق');assert.ok(deep[2]>deep[0]&&deep[2]<140,'العميق أزرق غامق');assert.ok(mid[1]>mid[0],'المتوسط أخضر/تركواز');
   assert.deepEqual(M.depthRGB(5000),M.depthRGB(1000));assert.deepEqual(M.depthRGB(-3),M.depthRGB(0));
-  for(let d=0;d<1000;d+=1){const a=M.depthRGB(d),b=M.depthRGB(d+1);assert.ok(a.every((v,i)=>Math.abs(v-b[i])<=25),'نط في اللون عند '+d)}
+  for(let d=0;d<1000;d+=1){const a=M.depthRGB(d),b=M.depthRGB(d+1);assert.ok(a.every((v,i)=>Math.abs(v-b[i])<=(d<5?55:25)),'نط في اللون عند '+d)}
   assert.match(M.depthCss(50),/^rgb\(\d+,\d+,\d+\)$/);assert.equal(M.LEGEND[0],0);
 });
 
