@@ -3037,7 +3037,7 @@ function enStart(){
 }
 function enSync(){
   const want=lang==='en'&&labs();
-  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=11';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
+  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=12';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
   else if(!want&&enOn)location.reload();
 }
 /* نوع الحساب: في الفري التغيير مفتوح. في باقة مدفوعة، النوع اللي باقتك مش بتغطيه محتاج ترقية الأول */
@@ -4707,7 +4707,7 @@ function offUi(msg){
   if(D&&D.on){const p=D.tot?Math.min(100,Math.round(D.bytes/D.tot*100)):0;
     h=`<strong>${D.step||'بنحمّل: '+mbW(D.bytes)+' من '+mbW(D.tot)}</strong><div class="offp" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div><span class="muted">${D.n?D.done+' ملف من '+D.n+' · ':''}سيب الشاشة مفتوحة لحد ما يخلص.</span><div class="rowbtns"><button class="btn ghost" data-act="offstop">وقّف التحميل</button></div>`}
   else{const st=offSt.ok===true?`<div class="offs ok"><b>✓ جاهزة من غير نت</b><span>${offSt.k==='all'?'البحر الأحمر المصري كله':offSt.k==='near'?'الغردقة والجونة والطويلة وجوبال':'المنطقة اللي اخترتها'} محفوظ على الموبايل: الأعماق والخطوط والشعاب والساحل.</span></div>`
-      :offSt.k&&offSt.ok===null?'<div class="offs"><span>بنراجع الملفات المحفوظة...</span></div>':offSt.k?`<div class="offs no"><b>محتاجة تكمّل تحميل</b><span>${offSt.miss>0?'فيه '+offSt.miss+' ملف ناقص أو اتحدّث.':'مش قادرين نتأكد من الملفات دلوقتي.'}</span></div>`:'<div class="offs no"><b>مش متحمّلة</b><span>من غير تحميل، الخريطة في البحر هتبان ناقصة.</span></div>';
+      :offSt.k&&offSt.ok===null?'<div class="offs"><span>بنراجع الملفات المحفوظة...</span></div>':offSt.k?`<div class="offs no"><b>محتاجة تكمّل تحميل</b><span>${offSt.miss>0?offSt.miss+' ملف ناقص أو اتحدّث.':'مش قادرين نتأكد من الملفات دلوقتي.'}</span></div>`:'<div class="offs no"><b>مش متحمّلة</b><span>من غير تحميل، الخريطة في البحر هتبان ناقصة.</span></div>';
     const o=(k,t,s)=>`<button class="q" data-act="offpick" data-k="${k}" aria-pressed="${offPick===k}"><strong>${offPick===k?'● ':'○ '}${t}</strong><br><span class="muted">${s}</span></button>`,sz=k=>offSize[k]===undefined?'':offSize[k]?' · فاضل '+mbW(offSize[k]):' · متحمّلة';
     h=`${st}${D&&D.err||msg?'<span class="err" role="alert">'+(D&&D.err||msg)+'</span>':''}${o('all','البحر الأحمر المصري كله','أحسن اختيار'+sz('all'))}${o('near','الغردقة والجونة والطويلة وجوبال','أصغر وأسرع'+sz('near'))}${map?o('view','اللي ظاهر على الشاشة دلوقتي','وحواليه شوية'):''}
     <div class="rowbtns"><button class="btn" data-act="offgo">حمّل الخريطة للبحر</button></div>
@@ -4858,7 +4858,7 @@ function gpxWrite(M,T){
   for(const t of T){o.push('<trk><name>'+xmlE(t.name)+'</name><trkseg>');t.p.forEach((p,i)=>{const g=i&&p[3]>0;o.push((g?'</trkseg><trkseg>':'')+`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]>1e8?'<time>'+isoT(p[2]*1e3)+'</time>':''}${g?'<extensions><fb:gap why="'+p[3]+'"/></extensions>':''}</trkpt>`)});o.push('</trkseg></trk>')}
   o.push('</gpx>');return o.join('\n')}
 function gpxRead(x){
-  const no=inErr('الملف ده مش GPX سليم. اطلب من صاحبك يبعته تاني من فيش بوك، أو صدّره GPX من البرنامج التاني.');
+  const no=inErr('الملف ده مش GPX. اطلب من صاحبك يبعته تاني من فيش بوك، أو صدّره GPX من البرنامج التاني.');
   if(x.length>IN_MAX.bytes)throw inErr('الملف كبير قوي ومش هنقدر نفتحه.');if(/<!DOCTYPE|<!ENTITY/i.test(x))throw no;
   const D=new DOMParser().parseFromString(x.replace(/^\uFEFF/,'').trim(),'application/xml');if(D.getElementsByTagName('parsererror').length||!D.documentElement||D.documentElement.localName!=='gpx')throw no;
   const all=(e,n)=>[...e.getElementsByTagNameNS('*',n)],kid=(e,n)=>{for(const c of e.children)if(c.localName===n)return c.textContent;return ''},pos=e=>[parseFloat(e.getAttribute('lat')),parseFloat(e.getAttribute('lon'))],when=e=>{const t=Date.parse(kid(e,'time'));return isFinite(t)?t:0};

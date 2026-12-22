@@ -89,7 +89,7 @@ async function mapFile(e, name) {
 /* ---------- ملفات التطبيق ---------- */
 let slowTill = 0; // النت طلع بطيء على فتح الصفحة: باقي ملفاتها من نفس النسخة المحفوظة، عشان ماتتخلطش نسختين
 async function codeFile(e, nav) {
-  const saved = () => caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || (nav ? caches.open(CACHE).then(c => c.match('./index.html')) : undefined));
+  const saved = () => caches.open(CACHE).then(c => c.match(e.request).then(r => r || c.match(e.request, { ignoreSearch: true }))).then(r => r || (nav ? caches.open(CACHE).then(c => c.match('./index.html')) : undefined));
   // نسأل الموقع كل مرة على آخر نسخة (no-cache)، عشان المتصفح ميفتحش نسخة قديمة من الكاش بتاعه بعد تحديث
   const net = fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => {
     if (r.ok) {
