@@ -100,16 +100,53 @@ function atlasWindow(at,w,s,e,n,stepDeg){
 function blend(a,g,t,R){
   if(g===null)return t<=0?a:null;const u=Math.abs(t)/R;if(u>=1)return t<0?a:g;const w=1-u*u*(3-2*u);
   return t<=0?a-w*Math.max(0,a-g):g-w*Math.max(0,g-a)}
+/* ---------- شبكة الأعماق الجديدة 25 متر (data/depth-grid) ----------
+   dgs: {I: الفهرس، get(k) => {w,h,d} أو null}. d هي قيم الصورة زي ما هي (بايت للخلية)، وDGT بتحوّلها لمتر. 0 = بر.
+   من بعيد بناخد أضحل خلية في كل f×f عشان راس الشعب ماتضيعش. */
+const DG_EDGE=700; /* متر بره حدود الشبكة الجديدة اللي بتتدرج فيهم للطريقة القديمة، عشان مفيش خط فاصل */
+const DGT=new Float32Array(256);for(let v=1;v<256;v++)DGT[v]=v<=200?v/10:20*Math.exp((v-200)*.075);
+const dgDecode=v=>DGT[v];
+const dgBox=I=>({w:I.x0,n:I.y1,e:I.x0+I.w*I.cellLon,s:I.y1-I.h*I.cellLat});
+function dgKeys(I,s,w,n,e){const B=dgBox(I),T=I.tile,out=[];s=Math.max(s,B.s+1e-7);n=Math.min(n,B.n-1e-7);w=Math.max(w,B.w+1e-7);e=Math.min(e,B.e-1e-7);if(s>n||w>e)return out;
+  for(let r=Math.floor((B.n-n)/I.cellLat/T);r<=Math.floor((B.n-s)/I.cellLat/T);r++)for(let c=Math.floor((w-B.w)/I.cellLon/T);c<=Math.floor((e-B.w)/I.cellLon/T);c++)if(I.tiles[r+'_'+c])out.push(r+'_'+c);
+  return out}
+/* نسخة مصغّرة من ملف الشبكة: أضحل خلية في كل f×f (f من قوى 2). بتتحسب مرة واحدة وبتفضل مع الملف */
+function dgMip(P,f){
+  if(f===1)return P;const M=P.m=P.m||{};if(M[f])return M[f];const w=Math.ceil(P.w/f),h=Math.ceil(P.h/f),d=new Uint8Array(w*h);
+  for(let y=0;y<P.h;y++){const o=y*P.w,q=Math.floor(y/f)*w;for(let x=0;x<P.w;x++){const v=P.d[o+x];if(!v)continue;const k=q+Math.floor(x/f);if(!d[k]||v<d[k])d[k]=v}}
+  return M[f]={w,h,d}}
+function dgWindow(dgs,w,s,e,n,stepDeg){
+  const I=dgs.I,B=dgBox(I),f=Math.max(1,Math.min(16,Math.pow(2,Math.floor(Math.log2(stepDeg/I.cellLon+.01))))),T=I.tile/f,cx=I.cellLon*f,cy=I.cellLat*f,IW=Math.ceil(I.w/f),IH=Math.ceil(I.h/f);
+  const x0=Math.max(0,Math.floor((w-B.w)/cx)-2),y0=Math.max(0,Math.floor((B.n-n)/cy)-2),x1=Math.min(IW,Math.floor((e-B.w)/cx)+3),y1=Math.min(IH,Math.floor((B.n-s)/cy)+3);if(x1<=x0||y1<=y0)return null;
+  const W=x1-x0,H=y1-y0,v=new Float32Array(W*H);let any=false;
+  for(let tr=Math.floor(y0/T);tr<=Math.floor((y1-1)/T);tr++)for(let tc=Math.floor(x0/T);tc<=Math.floor((x1-1)/T);tc++){
+    let P=dgs.get(tr+'_'+tc);if(!P)continue;any=true;P=dgMip(P,f);const ya=Math.max(y0,tr*T),yb=Math.min(y1,tr*T+P.h),xa=Math.max(x0,tc*T),xb=Math.min(x1,tc*T+P.w);
+    for(let y=ya;y<yb;y++){const o=(y-tr*T)*P.w-tc*T,q=(y-y0)*W-x0;for(let x=xa;x<xb;x++)v[q+x]=DGT[P.d[o+x]]}}
+  return any?{W,H,v,x0:B.w+x0*cx,y1:B.n-y0*cy,cx,cy,B}:null}
+/* قيمة الشباك عند نقطة: استكمال بين الخلايا اللي فيها مية بس. 0 = بر أو مفيش */
+function dgPick(G,lat,lon){
+  const fx=(lon-G.x0)/G.cx-.5,fy=(G.y1-lat)/G.cy-.5;let x=Math.floor(fx),y=Math.floor(fy);const u=fx-x,v=fy-y,X=Math.round(fx),Y=Math.round(fy);
+  const at=(a,b)=>G.v[(b<0?0:b>=G.H?G.H-1:b)*G.W+(a<0?0:a>=G.W?G.W-1:a)];
+  if(X<-1||Y<-1||X>G.W||Y>G.H||!at(X,Y))return 0;let S=0,Q=0;
+  for(let b=0;b<2;b++)for(let a=0;a<2;a++){const d=at(x+a,y+b),k=(a?u:1-u)*(b?v:1-v);if(d&&k){S+=d*k;Q+=k}}return Q?S/Q:0}
 /* الحقل كله لبلاطة c = {x,y,z}. at: {I (فهرس الأطلس), get(k) => {w,h,d} أو null, max} أو null. sh: ظل الشبكة أو null.
    القيمة NaN = مفيش بيانات. النقطة (i,j) مكانها في البلاطة ((i-pad)*S , (j-pad)*S) بكسل. */
-function depthField(c,S,pad,g,at,sh){
+function depthField(c,S,pad,g,at,sh,dgs){
   const N=256/S+1+2*pad,v=new Float32Array(N*N),s=sh?new Float32Array(N*N):null,ox=c.x*256,oy=c.y*256;let lo=1e9,hi=-1;
   const lon0=tileLon(ox-pad*S,c.z),dl=tileLon(ox+S,c.z)-tileLon(ox,c.z),lats=new Float64Array(N);for(let j=0;j<N;j++)lats[j]=tileLat(oy+(j-pad)*S,c.z);
   const A=at?atlasWindow(at,lon0,lats[N-1],lon0+dl*(N-1),lats[0],dl):null;
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const la=lats[j],lo_=lon0+dl*i,k=j*N+i;let d=gridSmooth(g,la,lo_);
+  const kx=111320*Math.cos(lats[N>>1]*Math.PI/180),mx=DG_EDGE/kx,my=DG_EDGE/111320,G=dgs?dgWindow(dgs,lon0-mx,lats[N-1]-my,lon0+dl*(N-1)+mx,lats[0]+my,dl):null;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const la=lats[j],lo_=lon0+dl*i,k=j*N+i;const gs=gridSmooth(g,la,lo_);let d=gs,aV=0,aT=9;
     if(A){const fx=(lo_-A.x0)/A.cell-.5,fy=(A.y1-la)/A.cell-.5,x=Math.floor(fx),y=Math.floor(fy);
       if(x>=0&&y>=0&&x<A.W-1&&y<A.H-1){const u=fx-x,w=fy-y,q=y*A.W+x,b=(m)=>(m[q]*(1-u)+m[q+1]*u)*(1-w)+(m[q+A.W]*(1-u)+m[q+A.W+1]*u)*w,t=b(A.t);
-        if(t<A.R)d=blend(b(A.val),d,t,A.R)}}
+        if(t<A.R){aV=b(A.val);aT=t;d=blend(aV,d,t,A.R)}}}
+    if(G){const B=G.B,cl=la<B.s?B.s:la>B.n?B.n:la,co=lo_<B.w?B.w:lo_>B.e?B.e:lo_,ea=(la-cl)*111320,eo=(lo_-co)*kx,out=ea||eo?Math.sqrt(ea*ea+eo*eo):0;
+      if(out<DG_EDGE){let n=dgPick(G,cl,co);if(n>20){const q=out?gridSmooth(g,cl,co):gs;if(q!==null)n=Math.min(n*1.04,Math.max(n*.96,q))} /* الغويط متخزن بدرجات 7.5%: جوه الدرجة بناخد القيمة الناعمة، عشان الخط مايطلعش متكسر */
+        if(n){if(!out){d=n;
+            /* لو الأطلس بيقول أضحل بأكتر من متر: بناخد الأضحل (متر سماح، ده غلط الأطلس نفسه)، وبيتلاشى على حد الأطلس */
+            if(aT<0)d=Math.min(n,aV+1+Math.max(0,aT+1)*8)}
+          /* بره الحد: من قيمة الحد نفسها لحد الطريقة القديمة. والضحل مابيتغوّطش أبدًا */
+          else{const u=out/DG_EDGE,w=1-u*u*(3-2*u);if(d===null)d=n;else{const m=d+(n-d)*w;d=d<8?Math.min(d,m):m}}}}}
     v[k]=d===null?NaN:d;if(d!==null){if(d<lo)lo=d;if(d>hi)hi=d}
     if(s){const q=sample(g,sh,la,lo_);s[k]=q?1+(q[1]-1)*.5:1}}
   return {v,s,N,S,pad,lo,hi}}
@@ -174,6 +211,31 @@ function drawContours(ctx,f,levels,r,o){
     ctx.globalCompositeOperation='destination-out';ctx.fillRect(-w/2-2.5*r,-5.5*r,w+5*r,11*r);ctx.globalCompositeOperation='source-over';
     ctx.lineWidth=2.4*r;ctx.strokeStyle='rgba(6,26,42,.8)';ctx.strokeText(q.d,0,.5*r);ctx.fillStyle='#fff';ctx.fillText(q.d,0,.5*r);ctx.restore()}
   return lines}
+/* ---------- خطوط العمق الجاهزة (data/contour-tiles/hi، الشكل FBC1 في README هناك) ---------- */
+function fbcRead(buf){
+  const b=new Uint8Array(buf),L=b.length;let p=4;if(L<6||String.fromCharCode(b[0],b[1],b[2],b[3])!=='FBC1')throw new Error('fbc');
+  const v=()=>{let r=0,m=1,x;do{if(p>=L)throw new Error('fbc');x=b[p++];r+=(x&127)*m;m*=128}while(x>127);return r%2?-(r+1)/2:r/2};
+  const T={lines:[],labels:[]};
+  for(let n=v();n>0;n--){const d=v();let k=v(),x=0,y=0;const parts=[];
+    for(;k>0;k--){const c=v();if(!(c>=0&&c<=L))throw new Error('fbc');const a=new Int16Array(c*2);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+      for(let i=0;i<c;i++){x+=v();y+=v();a[i*2]=x;a[i*2+1]=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}parts.push({a,x0,x1,y0,y1})}
+    T.lines.push({d,parts})}
+  let x=0,y=0;for(let n=v();n>0;n--){x+=v();y+=v();T.labels.push({x,y,d:v(),ang:v(),z:v()})}
+  return T}
+/* بيرسم الجزء بتاع بلاطة الخريطة c من بلاطة الخطوط T (تكبير tz). levels: Set بالمستويات. o زي drawContours */
+function fbcDraw(ctx,T,tz,ext,c,levels,r,o){
+  const n=Math.pow(2,c.z-tz),S=256*n,k=S/ext*r,ox=(c.x-Math.floor(c.x/n)*n)*256*r,oy=(c.y-Math.floor(c.y/n)*n)*256*r,m=4/n*ext/256,W=256*r;
+  const x0=ox/k-m,x1=(ox+W)/k+m,y0=oy/k-m,y1=(oy+W)/k+m,curve=c.z>=15;let cnt=0;ctx.lineJoin='round';ctx.lineCap='round';
+  for(const L of T.lines){if(!levels.has(L.d))continue;ctx.beginPath();let any=false;
+    for(const q of L.parts){if(q.x1<x0||q.x0>x1||q.y1<y0||q.y0>y1)continue;const a=q.a,N=a.length;if(N<4)continue;any=true;cnt++;ctx.moveTo(a[0]*k-ox,a[1]*k-oy);
+      if(!curve||N<6)for(let i=2;i<N;i+=2)ctx.lineTo(a[i]*k-ox,a[i+1]*k-oy);
+      else{for(let i=2;i<N-2;i+=2)ctx.quadraticCurveTo(a[i]*k-ox,a[i+1]*k-oy,(a[i]+a[i+2])/2*k-ox,(a[i+1]+a[i+3])/2*k-oy);ctx.lineTo(a[N-2]*k-ox,a[N-1]*k-oy)}}
+    if(any){const st=o.style(L.d);ctx.strokeStyle=st.color;ctx.lineWidth=st.width*r;ctx.stroke()}}
+  const lb=40/n*ext/256;ctx.font='700 '+10.5*r+'px '+o.font;ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const l of T.labels){if(l.z>c.z||!levels.has(l.d)||l.x<x0-lb||l.x>x1+lb||l.y<y0-lb||l.y>y1+lb)continue;const w=ctx.measureText(l.d).width;
+    ctx.save();ctx.translate(l.x*k-ox,l.y*k-oy);ctx.rotate(l.ang*Math.PI/180);ctx.globalCompositeOperation='destination-out';ctx.fillRect(-w/2-2.5*r,-5.5*r,w+5*r,11*r);ctx.globalCompositeOperation='source-over';
+    ctx.lineWidth=2.4*r;ctx.strokeStyle='rgba(6,26,42,.8)';ctx.strokeText(l.d,0,.5*r);ctx.fillStyle='#fff';ctx.fillText(l.d,0,.5*r);ctx.restore()}
+  return cnt}
 /* ---------- اليابس ---------- */
 function landIndex(j){
   const Q=j.q,cells=new Map(),water=new Map(),unit=v=>Math.round(v*Q);
@@ -254,7 +316,7 @@ const cellBox=(c,cellM)=>{const ky=(cellM||50)/111320/2,kx=(cellM||50)/(111320*M
 const confText=c=>'الثقة '+CONF_WORD[c.conf]+(c.boats>1?' (من '+c.boats+' مراكب)':' (من مركب واحد)');
 /* مكان طبقة أطلس الشعاب: لما الملف ييجي، tools/build-map-data.mjs يكتب data/reefzones.json وده يقراه */
 const reefZones=null;
-root.BoatMap={STOPS,depthRGB,depthCss,LEGEND,shadeGrid,sample,tileLon,tileLat,lonPx,latPx,paintTile,landIndex,drawLand,
+root.BoatMap={V:3,DG_EDGE,dgDecode,dgBox,dgKeys,dgWindow,dgPick,fbcRead,fbcDraw,STOPS,depthRGB,depthCss,LEGEND,shadeGrid,sample,tileLon,tileLat,lonPx,latPx,paintTile,landIndex,drawLand,
   distNm,bearing,navInfo,fmtNm,fmtClock,nearest,KNOWN_TYPES,validKnown,loadKnown,saveKnown,knownPinHtml,
   mono,gridSmooth,atlasWindow,blend,depthField,paintField,contours,labelSpots,drawContours,
   BOAT_KEY,CONF_WORD,cleanCells,saveBoatCells,loadBoatCells,cellBox,confText,reefZones};

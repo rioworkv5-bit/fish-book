@@ -41,7 +41,7 @@ try{let pg;for(let i=0;i<60&&!pg;i++){try{pg=(await(await fetch(`http://127.0.0.
     await wait(1500);await call('Emulation.setCPUThrottlingRate',{rate:+(a2||4)});
     for(const z of (a1||'11,12,13,14').split(',').map(Number)){
       const r=await ev(`(async()=>{const z=${z},cx=Math.floor(BM.lonPx(33.78,z)/256),cy=Math.floor(BM.latPx(27.55,z)/256),T=[];for(let y=-2;y<=2;y++)for(let x=-1;x<=1;x++)T.push({x:cx+x,y:cy+y,z});
-        const kk=new Set();for(const c of T)atKeys(BM.tileLat(c.y*256+290,z),BM.tileLon(c.x*256-30,z),BM.tileLat(c.y*256-30,z),BM.tileLon(c.x*256+290,z)).forEach(k=>kk.add(k));if(z>=11)await Promise.all([...kk].map(atLoad));
+        const kk=new Set();for(const c of T)atKeys(BM.tileLat(c.y*256+290,z),BM.tileLon(c.x*256-30,z),BM.tileLat(c.y*256-30,z),BM.tileLon(c.x*256+290,z)).forEach(k=>kk.add(k));if(z>=11)await Promise.all([...kk].map(atLoad));if(typeof srcWait==='function')for(const c of T)await Promise.all(srcWait(c));
         const one=(ly,c)=>new Promise(ok=>{let sync=true;const t=ly.createTile(Object.assign(L.point(c.x,c.y),{z:c.z}),()=>ok());if(ly.createTile.length<2)ok()});
         const q={};const lys={shade:shadeLy,contours:ctLy,land:landLy};try{if(atLy)lys.atlas=atLy}catch(e){}
         if(z>=12||typeof fldMem!=='undefined'){}else delete lys.land;
