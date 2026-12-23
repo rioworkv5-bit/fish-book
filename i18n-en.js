@@ -1,5 +1,16 @@
 /* فيش بوك: قاموس الإنجليزي. كل جملة عربي في التطبيق قصادها الترجمة. بيتحمّل بس لما حد يختار English (وضع التجربة). */
 window.I18N_EN={
+"سوبر كاست":"Superforecast",
+"كل 3 ساعات":"Every 3 hours",
+"شكل جدول الجو":"Weather table view",
+"الجو كل ساعة":"Hourly weather",
+"الهبّات":"Gusts",
+"كل عمود ساعة":"Each column is one hour",
+"اسحب بالعرض تشوف":"Swipe sideways to see",
+"الأرقام متوسط":"Numbers are the average of",
+"نماذج جو، والسهم رايح مع الريح":"weather models, and the arrow points where the wind goes",
+"باقي اليوم":"the rest of the day",
+"مفيش بيانات جو لليوم ده":"No weather data for this day",
 "لون السمكة":"Fish colour",
 "أخضر":"Green",
 "أحمر":"Red",
