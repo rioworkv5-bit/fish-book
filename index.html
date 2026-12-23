@@ -796,6 +796,20 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
   .tbl .wind{font-size:16px!important;gap:5px}.tbl .wind .u,.tbl .wind small{font-size:11px}
   .tbl .row.h>span{font-size:12px}}
 .supseg{margin:8px 14px 2px}
+.card.tbl{touch-action:pan-y pinch-zoom}
+#swday{position:fixed;top:calc(env(safe-area-inset-top) + 96px);left:50%;transform:translate(-50%,-8px);z-index:60;background:var(--ink);color:#fff;font:800 16px var(--font);padding:10px 20px;border-radius:999px;box-shadow:0 6px 20px rgba(14,42,68,.3);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .2s}#swday.on{opacity:1;transform:translate(-50%,0)}
+/* جدول الجو: كل عنوان فوق رقمه، ومفيش كلام بيتكسر، فالصفوف كلها بارتفاع واحد */
+.tbl .row{padding-inline:12px;gap:5px;grid-template-columns:48px 1fr 44px 44px}
+.tbl.p5 .row{grid-template-columns:48px 1fr 40px 40px 42px}
+.tbl .row>span{text-align:center;white-space:nowrap}
+.tbl .row.h{padding-block:10px 8px}.tbl .row.h>span{font-size:12.5px}
+.tbl .row.h>span:nth-child(2){text-align:start;padding-inline-start:24px}
+.tbl .row.wx .tm{justify-self:center;padding:2px 7px}
+.tbl .row>.wind{text-align:start;gap:6px;min-width:0}.tbl .wind .u,.tbl .wind small{font-size:11px}
+.tbl .row .pr small{min-height:15px}
+@media (max-width:379px){.tbl .row{padding-inline:8px;gap:4px}.tbl .wind .u,.tbl .wind small{font-size:10px}.tbl .wind{gap:4px}}
+@media (max-width:349px){.tbl .wind small{white-space:normal}.tbl .row>.wind{font-size:14px!important}.tbl .wind .u,.tbl .wind small{font-size:9px}.tbl .wind svg{width:14px;height:14px}}
+html[dir=ltr] .tbl .row.h>span{font-size:10.4px;letter-spacing:-.1px}html[dir=ltr] .supseg button[data-v="0"]{font-size:0}html[dir=ltr] .supseg button[data-v="0"]::after{content:"Every 3 hours";font-size:15px}html[dir=ltr] .tbl .row.h>span:last-child{font-size:0}html[dir=ltr] .tbl .row.h>span:last-child::after{content:"Temp";font-size:10.4px}
 </style>
 </head>
 <body>
@@ -1239,6 +1253,20 @@ function wxRows(d,w){
   for(let h=0;h<24;h++){const n=k=>r[k]&&typeof r[k][h]==='number'?r[k][h]:null,R=k=>n(k)===null?null:Math.round(n(k));if(['wind','dir','temp','pres'].some(k=>n(k)===null))continue;
     o.push({t:(h%12||12)+' '+(h<12?'ص':'م'),i:o.length,w:R('wind'),g:n('gust')===null?null:Math.max(R('gust'),R('wind')),lo:R('wlo'),hi:R('whi'),dir:(R('dir')+180)%360,v:n('wave'),c:R('temp'),p:R('pres'),b:3})}
   return o.length?o:base}
+/* السحب بالصباع على جدول الجو: بيغيّر اليوم. نفس اتجاه شريط الأيام: بالعربي اليوم اللي بعده على الشمال، فالسحب لليمين بيجيبه (والإنجليزي بالعكس).
+   لحساب المالك بس لحد ما يفتحها للكل (supMine). حرف الشاشة متساب لحركة الرجوع بتاعة الموبايل. */
+let swp=null,swpT=0;
+function swipeSay(t){let e=$('#swday');if(!e){e=document.createElement('div');e.id='swday';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(swpT);swpT=setTimeout(()=>e.classList.remove('on'),1800)}
+function swipeDay(n){
+  const L=fdays.some(x=>iso(x)===sel)?fdays:viewDays(),i=L.findIndex(x=>iso(x)===sel),x=L[i+n];
+  if(i<0)return;if(!x){swipeSay(n>0?'ده آخر يوم في توقعات الجو':'ده أول يوم');return}
+  const m=$('#main'),y=m.scrollTop,be=$('#bars'),se=$('#dstrip');if(be)barScroll=be.scrollLeft;if(se)stripScroll=se.scrollLeft;
+  sel=iso(x);render();m.scrollTop=y;swipeSay(gDate(x));
+  const c=document.querySelector('#main .card.tbl');if(c&&!redMo())c.animate([{transform:'translateX('+(((n>0)===(document.documentElement.dir!=='ltr'))?-48:48)+'px)',opacity:.35},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'})}
+document.addEventListener('touchstart',e=>{const t=e.touches[0];swp=supMine&&view==='home'&&e.touches.length===1&&e.target.closest&&e.target.closest('#main .card.tbl')&&!e.target.closest('select,button,.seg')&&t.clientX>22&&t.clientX<innerWidth-22?{x:t.clientX,y:t.clientY,t:Date.now()}:null},{passive:true});
+document.addEventListener('touchend',e=>{const s=swp;swp=null;if(!s||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+  if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.7||Date.now()-s.t>900)return;swipeDay((dx>0)===(document.documentElement.dir!=='ltr')?1:-1)},{passive:true});
+document.addEventListener('touchcancel',()=>{swp=null},{passive:true});
 const areaPick=()=>`<div class="filter" style="padding:10px 18px 8px"><label for="areaSel">جو منطقة<select id="areaSel">${AREAS.map(a=>`<option value="${a.id}" ${a===area?'selected':''}>${a.name}</option>`).join('')}</select></label></div>`;
 /* النسخة المنشورة على claude.ai ممنوع فيها الاتصال بالنت، فبيتحط معاها جو محفوظ وقت النشر في window.FB_SNAPSHOT */
 function useSnap(){const s=window.FB_SNAPSHOT,x=s&&s.areas&&s.areas[area.id];if(!x||!x.wj||!x.wj.hourly)return false;applyLive(x.wj,x.mj);live='snap';liveAt=s.at;return true}
@@ -2348,7 +2376,7 @@ function home(){
     <div><h2>${sWord(s.val)}${hq('score')}</h2><div class="muted">${gDate(d)} · ${hText(d)}</div>
     <div style="margin-top:6px">${tideChips}${s.conf?(s.conf.bad?' <span class="chip warn">التوقعات مختلفة</span>':(s.conf.ok&&!isFarFc(d)?' <span class="chip okc">توقع مؤكد</span>':'')):''}</div>
     <div class="muted" style="margin-top:6px">أهدى رياح الساعة ${SLOTS[s.best]} · الضغط ${s.stable?'مستقر':'بيتغير'}</div>${s.conf&&s.conf.bad?`<div class="muted" style="margin-top:6px"><b>نماذج الجو مش متفقة:</b> رياح النهار من ${s.conf.lo} لـ${s.conf.hi} عقدة حسب النموذج. راجع الجو تاني قبل الرحلة.</div>`:''}${isFarFc(d)?`<div class="muted" style="margin-top:6px"><b>توقع بعيد (بعد ${NEAR_DAYS} أيام):</b> الرياح ممكن تتغير${w.realWave?'':'، والموج تقريبي من الرياح'}. راجعه تاني قبل الرحلة.</div>`:''}${fishLine(d)}</div></div>${breakdown(s)}${strip}
-  <div class="card tbl${P5?' p5':''}" style="margin-top:8px">${supSeg()}${areaPick()}<div class="row h"><span>الوقت</span><span>الرياح${hq('knot')}</span><span>الموج${hq('wave')}</span>${P5?`<span>الضغط${hq('pres')}<small style="display:block;font-size:10px">مليبار</small></span>`:''}<span style="text-align:center">الحرارة</span></div>${rows}${P5?presNote(w):''}<div class="muted" style="padding:10px 18px 4px;border-top:1px solid var(--line)">${w.lo?'رقم الرياح متوسط '+w.nm+' نماذج جو، و"من كذا لكذا" أقل وأعلى نموذج. ':''}الشريط تحت كل ساعة بطول سرعة الرياح${w.gust?'، والجزء الفاتح منه الهبّات (أعلى سرعة لحظية)':''}.</div></div>`}
+  <div class="card tbl${P5?' p5':''}" style="margin-top:8px">${supSeg()}${areaPick()}<div class="row h"><span>الوقت</span><span>الرياح</span><span>الموج</span>${P5?'<span>الضغط</span>':''}<span style="text-align:center">الحرارة</span></div>${rows}${P5?presNote(w):''}<div class="muted" style="padding:10px 18px 4px;border-top:1px solid var(--line)">${w.lo?'رقم الرياح متوسط '+w.nm+' نماذج جو، و"من كذا لكذا" أقل وأعلى نموذج. ':''}الشريط تحت كل ساعة بطول سرعة الرياح${w.gust?'، والجزء الفاتح منه الهبّات (أعلى سرعة لحظية)':''}.${P5?' الضغط بالمليبار.':''}</div></div>`}
   ${labs()?bestCard(d):''}
   ${tideCard(d)}
   ${moonCard(d)}
