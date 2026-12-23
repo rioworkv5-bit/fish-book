@@ -810,6 +810,12 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
 @media (max-width:379px){.tbl .row{padding-inline:8px;gap:4px}.tbl .wind .u,.tbl .wind small{font-size:10px}.tbl .wind{gap:4px}}
 @media (max-width:349px){.tbl .wind small{white-space:normal}.tbl .row>.wind{font-size:14px!important}.tbl .wind .u,.tbl .wind small{font-size:9px}.tbl .wind svg{width:14px;height:14px}}
 html[dir=ltr] .tbl .row.h>span{font-size:10.4px;letter-spacing:-.1px}html[dir=ltr] .supseg button[data-v="0"]{font-size:0}html[dir=ltr] .supseg button[data-v="0"]::after{content:"Every 3 hours";font-size:13px}html[dir=ltr] .tbl .row.h>span:last-child{font-size:0}html[dir=ltr] .tbl .row.h>span:last-child::after{content:"Temp";font-size:10.4px}
+.card.now{display:flex;flex-direction:column;gap:6px;padding:14px 18px}.card.now .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nbig{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700}.nbig i{width:22px;height:22px;border-radius:7px;border:2px solid;flex:none}.nbig b{font-size:24px}
+.nal{background:var(--soft,#E8F6FA);border-radius:12px;padding:9px 12px;font-weight:700}.nal.bad{background:#FFF0D6;color:#7A4200}.nage{font-size:13px}.nage.old{color:#9A2B1E;font-weight:800}
+.card.seainfo{margin-top:12px;padding:6px 18px}.si{display:flex;gap:12px;padding:7px 0}.si+.si{border-top:1px solid var(--line)}.si>span:first-child{flex:0 0 74px}
+.trow.mdk{flex-wrap:wrap}
+#dayBar{position:fixed;z-index:9;display:flex;justify-content:center;align-items:center;gap:7px;min-height:42px;padding:4px 10px;border:0;border-bottom:1px solid var(--line);background:#fff;color:var(--ink);font:800 14.5px var(--font);box-shadow:0 4px 12px rgba(14,42,68,.12);white-space:nowrap;cursor:pointer}#dayBar[hidden]{display:none}#dayBar .pill{min-height:0;padding-block:2px}
 </style>
 </head>
 <body>
@@ -1091,13 +1097,13 @@ const WX_MODELS=['gfs_seamless','ecmwf_ifs025','icon_seamless','meteofrance_seam
 const WX_NAMES={gfs_seamless:'الأمريكي',ecmwf_ifs025:'الأوروبي',icon_seamless:'الألماني',meteofrance_seamless:'الفرنساوي',ukmo_seamless:'الإنجليزي'};
 const wxModels=()=>WX_MODELS;
 let wxN=1,wxGot=[]; /* عدد النماذج اللي رجعت فعلًا في آخر تحميل، وأساميها */
-const wxUrl=a=>'https://api.open-meteo.com/v1/forecast?latitude='+a.lat+'&longitude='+a.lon+'&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,pressure_msl&wind_speed_unit=kn&timezone=Africa%2FCairo&past_days=31&forecast_days=16&models='+wxModels().join(',');
-const seaUrl=a=>'https://marine-api.open-meteo.com/v1/marine?latitude='+a.lat+'&longitude='+(a.slon||a.lon)+'&hourly=wave_height,sea_level_height_msl&timezone=Africa%2FCairo&past_days=1&forecast_days=16';
+const wxUrl=a=>'https://api.open-meteo.com/v1/forecast?latitude='+a.lat+'&longitude='+a.lon+'&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,pressure_msl,visibility,weather_code&wind_speed_unit=kn&timezone=Africa%2FCairo&past_days=31&forecast_days=16&models='+wxModels().join(',');
+const seaUrl=a=>'https://marine-api.open-meteo.com/v1/marine?latitude='+a.lat+'&longitude='+(a.slon||a.lon)+'&hourly=wave_height,sea_level_height_msl,wave_period,wave_direction,sea_surface_temperature&timezone=Africa%2FCairo&past_days=1&forecast_days=16';
 /* fetch بوقت أقصى: في البحر الشبكة بتبقى موجودة ومابتردش */
 function fetchT(u,o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||15000);return fetch(u,Object.assign({signal:c.signal},o)).finally(()=>setTimeout(()=>clearTimeout(t),ms||15000))}
 async function seaGet(a){const j=await fetchT(seaUrl(a)).then(r=>r.ok?r.json():null);
-  if(j&&j.hourly&&a.wm){const w=await fetchT(seaUrl(a).replace('wave_height,sea_level_height_msl','wave_height')+'&models='+a.wm).then(r=>r.ok?r.json():null).catch(()=>null);
-    if(w&&w.hourly)j.hourly.wave_height=w.hourly.wave_height}
+  if(j&&j.hourly&&a.wm){const w=await fetchT(seaUrl(a).replace('wave_height,sea_level_height_msl,wave_period,wave_direction,sea_surface_temperature','wave_height,wave_period,wave_direction')+'&models='+a.wm).then(r=>r.ok?r.json():null).catch(()=>null);
+    if(w&&w.hourly)for(const f of ['wave_height','wave_period','wave_direction'])j.hourly[f]=w.hourly[f]}
   return j}
 let realWx={},sea=[],tideEv=[],seaFrom=0,seaTo=0,seaMin=0,seaMax=0,live='loading',liveAt=0;
 function applyLive(wj,mj){
@@ -1113,9 +1119,11 @@ function applyLive(wj,mj){
     const G=vals('wind_gusts_10m');if(G.length)set('gust',mean(G));
     const T=vals('temperature_2m');if(T.length)set('temp',mean(T));
     const P=vals('pressure_msl');if(P.length)set('pres',mean(P));
+    /* الرؤية: أقل نموذج (احتياط)، والشبورة لو أي نموذج قالها (كود 45 و48) */
+    const VS=vals('visibility');if(VS.length)set('vis',Math.min.apply(null,VS));if(vals('weather_code').some(c=>c===45||c===48))set('fog',1);
     /* الاتجاه زاوية، فمتوسطه دائري */
     const D=vals('wind_direction_10m');if(D.length){let sx=0,sy=0;D.forEach(a=>{sx+=Math.sin(a*R);sy+=Math.cos(a*R)});set('dir',(Math.atan2(sx,sy)/R+360)%360)}});
-  if(mj&&mj.hourly)put(mj,{wave_height:'wave'});
+  if(mj&&mj.hourly)put(mj,{wave_height:'wave',wave_period:'wper',wave_direction:'wdir',sea_surface_temperature:'sst'});
   realWx=days;for(const k in wxCache)delete wxCache[k];clearRng();
   /* مستوى البحر كل ساعة: منه المنحنى وأوقات أعلى مد وأقل جزر */
   const s=[];
@@ -1278,6 +1286,70 @@ function liveNote(){
   if(live==='loading')return '<div class="muted" style="padding:8px 6px 0">بنحمّل الجو الحقيقي...</div>';
   return '<div class="muted" style="padding:8px 6px 0;display:flex;align-items:center;gap:10px;justify-content:space-between"><span>معرفناش نحمّل الجو.</span><button class="btn ghost sm" data-act="reload">جرّب تاني</button></div>';
 }
+/* ---------- دلوقتي، وأصعب وقت جاي، وحالة البحر ----------
+   من الجو الحقيقي المتحمّل بس (realWx). مفيش أرقام تجريبية هنا، ومفيش كلمة "أمان": التوقعات بس. */
+const HARD_WIND=15; /* من أول السرعة دي الهوا يتقال عليه عالي */
+const FROM_AR=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'];
+const fromAr=a=>FROM_AR[Math.round(a/45)%8];
+const hr12=h=>(h%12||12)+' '+(h<12?'ص':'م');
+const hourVal=(x,k,h)=>{const r=realWx[iso(x)];return r&&r[k]&&typeof r[k][h]==='number'?r[k][h]:null};
+/* الساعات من دلوقتي لـ24 ساعة قدام، وبتقف عند أول ساعة ناقصة */
+function windAhead(now){const out=[];for(let i=0;i<=24;i++){const t=new Date(now.getTime()+i*36e5),h=t.getHours(),w=hourVal(t,'wind',h);if(w===null)break;
+  const g=hourVal(t,'gust',h);out.push({h,next:iso(t)!==iso(now),w:Math.round(w),g:g===null?null:Math.round(Math.max(g,w))})}return out}
+const whenTxt=x=>(x.next?'بكرة':'النهارده')+' الساعة '+hr12(x.h);
+function windAlert(L){
+  const now=L[0],rest=L.slice(1),peak=a=>a.reduce((m,x)=>x.w>m.w?x:m,a[0]),short=L.length<24?' التوقعات المتاحة لحد '+whenTxt(L[L.length-1])+'.':'';
+  if(now.w>=HARD_WIND){const c=rest.find(x=>x.w<HARD_WIND);return{bad:true,t:'الهوا عالي دلوقتي. '+(c?'التوقعات بتقول يهدى '+whenTxt(c)+'.':'ومش متوقع يهدى في الساعات الجاية.')+short}}
+  const i=rest.findIndex(x=>x.w>=HARD_WIND);
+  if(i>=0){let j=i;while(j+1<rest.length&&rest[j+1].w>=HARD_WIND)j++;const top=peak(rest.slice(i,j+1));
+    return{bad:true,t:'الهوا هيقوم '+whenTxt(rest[i])+': من '+now.w+' لـ'+top.w+' عقدة. خلي رجوعك قبلها.'}}
+  const top=peak(L),gust=Math.max.apply(null,L.map(x=>x.g||0));
+  return{bad:false,t:'أعلى هوا متوقع '+top.w+' عقدة '+whenTxt(top)+(gust>=HARD_WIND+7?'، والهبّات لحد '+gust:'')+'.'+short}}
+const everyTxt=p=>{const n=Math.max(1,Math.round(p));return 'موجة كل '+n+(n>10?' ثانية':' ثواني')};
+const agoTxt=ms=>{const m=Math.max(1,Math.round(ms/6e4));if(enOn)return m<60?m+' min':m<2880?Math.floor(m/60)+' h':Math.floor(m/1440)+' days';if(m<60)return m+' دقيقة';const h=Math.floor(m/60);if(h>=48)return Math.floor(h/24)+' يوم';return h===1?'ساعة':h===2?'ساعتين':h+(h<=10?' ساعات':' ساعة')};
+const WX_OLDISH=6*3600e3;
+function nowCard(){
+  const n=new Date(),h=n.getHours(),L=windAhead(n),off=navigator.onLine===false;
+  const head=`<div class="top"><span class="chip">دلوقتي · ${esc(area.name)}</span><span class="muted">${tm(n.getTime())}</span></div>`;
+  if(!L.length)return `<div class="card now" id="nowCard">${head}<span class="muted">${live==='loading'?'بنحمّل الجو...':'مفيش توقعات جو للساعة دي. متحكمش على البحر من التطبيق دلوقتي.'}</span></div>`;
+  const v=k=>hourVal(n,k,h),dir=v('dir'),wave=v('wave'),per=v('wper'),sst=v('sst'),a=windAlert(L),age=liveAt?Date.now()-liveAt:0;
+  const more=[wave===null?'':'موج '+wave.toFixed(1)+' م'+(per===null?'':' · '+everyTxt(per)),sst===null?'':'مية البحر '+Math.round(sst)+'°'].filter(Boolean).join(' · ');
+  return `<div class="card now" id="nowCard">${head}<div class="nbig"><i style="background:${windColor(L[0].w)};border-color:${windBar(L[0].w)}"></i><span>هوا <b>${L[0].w}</b> عقدة${dir===null?'':' · من '+fromAr(dir)}</span></div>
+  ${more?'<div>'+more+'</div>':''}<div class="nal${a.bad?' bad':''}">${a.t}</div>
+  ${age?`<div class="${age>=WX_OLDISH||off?'nage old':'nage muted'}">عمر التوقعات: ${agoTxt(age)}${off?' · مفيش نت':''}${age>=WX_OLDISH?' · حدّثها قبل ما تطلع':''}</div>`:''}</div>`}
+function nowRefresh(){const e=$('#nowCard');if(e&&view==='home')e.outerHTML=nowCard()}
+setInterval(nowRefresh,60e3);window.addEventListener('online',nowRefresh);window.addEventListener('offline',nowRefresh);
+/* حالة البحر لليوم المختار (5 ص لـ5 م): المية والموج والرؤية */
+function seaInfo(d){
+  const H=[5,6,7,8,9,10,11,12,13,14,15,16,17],get=k=>H.map(h=>({h,v:hourVal(d,k,h)})).filter(x=>x.v!==null),mean=a=>a.reduce((s,x)=>s+x.v,0)/a.length;
+  const T=get('sst'),W=get('wave'),P=get('wper'),D=get('wdir'),V=get('vis'),F=get('fog'),rows=[];
+  if(T.length)rows.push(['مية البحر',`<b>${Math.round(mean(T))}°</b>`]);
+  if(W.length){const wm=mean(W),pm=P.length?mean(P):null;let dir='';
+    if(D.length){let x=0,y=0;D.forEach(o=>{x+=Math.sin(o.v*RAD);y+=Math.cos(o.v*RAD)});dir='، جاي من '+fromAr((Math.atan2(x,y)/RAD+360)%360)}
+    rows.push(['الموج',`<b>${wm.toFixed(1)} م</b>${pm===null?'':' · '+everyTxt(pm)}${dir}${pm!==null&&pm<5&&wm>=.8?' · <b>قصير ومتعب</b>':''}`])}
+  if(F.length)rows.push(['الرؤية',`<b class="err">شبورة من ${hr12(F[0].h)} لـ ${hr12(F[F.length-1].h)}</b>`]);
+  else if(V.length){const m=V.reduce((a,x)=>x.v<a.v?x:a,V[0]),km=Math.round(m.v/1000);rows.push(['الرؤية',m.v<8000?`<b class="err">ضعيفة: ${km} كم الساعة ${hr12(m.h)}</b>`:`كويسة (${km} كم)`])}
+  return rows.length?`<div class="card seainfo">${rows.map(r=>`<div class="si"><span class="muted">${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`:''}
+/* ---------- الليلة من غير قمر من كام لكام ---------- */
+function moonDark(d){
+  const t0=new Date(d).setHours(0,0,0,0),sc=cross(sunUp,t0+12*36e5,t0+36*36e5),ss=sc.find(e=>!e.up),sr=ss&&sc.find(e=>e.up&&e.t>ss.t);
+  if(!sr)return null;const out=[];let from=moonUp(ss.t)>0?null:ss.t;
+  for(const e of cross(moonUp,ss.t,sr.t)){if(e.up){if(from!==null)out.push([from,e.t]);from=null}else from=e.t}
+  if(from!==null)out.push([from,sr.t]);
+  const L=out.filter(x=>x[1]-x[0]>=20*MIN);
+  return{all:L.length===1&&L[0][0]===ss.t&&L[0][1]===sr.t,list:L}}
+function moonDarkRow(d){const x=moonDark(d);if(!x)return '';
+  const t=!x.list.length?'مفيش: القمر طالع طول الليل':x.all?'طول الليل':x.list.map(a=>'من <b>'+tm(a[0])+'</b> لـ <b>'+tm(a[1])+'</b>').join(' و');
+  return `<div class="trow mdk"><span>ساعات من غير قمر</span><span>${t}</span></div>`}
+/* ---------- اليوم والمنطقة ثابتين فوق وإنت نازل ---------- */
+function dayBar(){
+  let b=$('#dayBar');const m=$('#main'),c=view==='home'&&!tourOn?m.querySelector('.card.sum'):null,mr=m.getBoundingClientRect();
+  if(!c||c.getBoundingClientRect().bottom>mr.top+8){if(b)b.hidden=true;return}
+  if(!b){b=document.createElement('button');b.id='dayBar';b.type='button';b.addEventListener('click',()=>{const e=$('#main .card.sum');if(e)e.scrollIntoView({block:'start',behavior:redMo()?'auto':'smooth'})});document.getElementById('app').appendChild(b)}
+  const d=fromIso(sel),s=score(d);
+  b.innerHTML=`<span>${gDate(d)}</span><span>·</span><span>${esc(area.name)}</span><span>·</span>${noWx(d)?'<b>من غير جو</b>':`<b class="pill ${s.prelim?'':sClass(s.val)}">${s.val}%${s.prelim?' تيار':''}</b>`}`;
+  b.style.top=mr.top+'px';b.style.left=mr.left+'px';b.style.width=mr.width+'px';b.hidden=false}
+$('#main').addEventListener('scroll',dayBar,{passive:true});window.addEventListener('resize',dayBar);
 function tideCard(d){
   const a=new Date(d);a.setHours(0,0,0,0);const t0=a.getTime(),t1=t0+864e5,{ev,real}=tideEvents(t0,t1);
   const hd=hijri(d).day,amp=0.3+0.15*Math.cos(2*Math.PI*(hd-15)/14.77),mid=(seaMax+seaMin)/2,half=(seaMax-seaMin)/2||1;
@@ -1335,6 +1407,7 @@ function moonCard(d){
   <div class="sum" style="margin:10px 0 12px">${moonIcon(m.frac,m.wax,64)}<div><strong style="font-size:16px">${m.name}</strong><div class="muted">إضاءة القمر ${Math.round(m.frac*100)}% · ${hText(d)}</div><div style="margin-top:4px"><span class="chip">${MOON_KIND[m.kind]}</span> <span class="chip">${isFasad(hd)?'فساد':'حمل'}${isTurn(hd)?' · يوم تحول':''}</span> <span class="pill ${sd.prelim?'':sClass(sd.val)}"${sd.prelim?' style="border:1.5px dashed var(--ink)"':''}>${sd.val}%${sd.prelim?' من التيار':''}</span></div></div></div>
   <div class="trow"><span>بيطلع <b>${m.rise?tm(m.rise):'مفيش طلوع في اليوم ده'}</b></span><span>بيغيب <b>${m.set?tm(m.set):'—'}</b>${m.setNext?' <span class="muted">تاني يوم</span>':''}</span></div>
   <div class="trow"><span>مدة ظهوره <b>${m.up?hm(m.up):'—'}</b></span><span>منها بالليل <b>${hm(m.nightMoon)}</b> <span class="muted">من ${hm(m.night)}</span></span></div>
+  ${moonDarkRow(d)}
   <div class="muted" style="border-top:1px solid var(--line);padding-top:8px;margin-top:10px">الأوقات محسوبة فلكيًا لمنطقة ${area.name}، وممكن تفرق دقايق عن الواقع. الليلة بتتحسب من غروب شمس اليوم لشروق اللي بعده.</div>${labs()?nightCard(d):''}</div>`;
 }
 
@@ -2364,7 +2437,7 @@ function home(){
     tripsHtml=`<div class="trip"><strong>${mode==='boat'?'مفيش مركب متاحة كاملة':'مفيش رحلات'}${dur===''?'':' '+dWord(Number(dur))} بتبدأ في اليوم ده</strong><div class="bot"><span class="muted">${alerts[sel]?'هننبهك أول ما تنزل رحلة فيه.':'نبعتلك تنبيه أول ما تنزل رحلة؟'}</span><button class="btn ghost" data-act="alert" ${alerts[sel]?'disabled':''}>${alerts[sel]?'التنبيه شغال':'نبهني'}</button></div></div>`
       +(near.length?'<span class="muted" style="font-weight:700">أقرب اختيارات متاحة</span>'+near.map(tripCard).join(''):'');
   }
-  return `${maxHello()}${startCard()}${labs()?`<div class="xplw">${explainBtn('home')}</div>`:''}${morning()}${labs()?seaCard()+lastYearHtml():''}${chart}${adSlot(0)}
+  return `${maxHello()}${startCard()}${labs()?`<div class="xplw">${explainBtn('home')}</div>`:''}${morning()}${labs()?seaCard()+lastYearHtml():''}${nowCard()}${chart}${adSlot(0)}
   ${noWx(d)?`<div class="card sum"><div class="big pre"><b>؟</b><span>من غير جو</span></div>
     <div><h2>${gDate(d)} ${d.getFullYear()}</h2><div class="muted">${hText(d)}</div>
     <div style="margin-top:6px">${tideChips}</div>
@@ -2378,7 +2451,7 @@ function home(){
   `<div class="card sum hasbrk"><div class="big ${sClass(s.val)}" style="--p:${s.val}"><b>${s.val}%</b><span>مؤشر الصيد</span></div>
     <div><h2>${sWord(s.val)}${hq('score')}</h2><div class="muted">${gDate(d)} · ${hText(d)}</div>
     <div style="margin-top:6px">${tideChips}${s.conf?(s.conf.bad?' <span class="chip warn">التوقعات مختلفة</span>':(s.conf.ok&&!isFarFc(d)?' <span class="chip okc">توقع مؤكد</span>':'')):''}</div>
-    <div class="muted" style="margin-top:6px">أهدى رياح الساعة ${SLOTS[s.best]} · الضغط ${s.stable?'مستقر':'بيتغير'}</div>${s.conf&&s.conf.bad?`<div class="muted" style="margin-top:6px"><b>نماذج الجو مش متفقة:</b> رياح النهار من ${s.conf.lo} لـ${s.conf.hi} عقدة حسب النموذج. راجع الجو تاني قبل الرحلة.</div>`:''}${isFarFc(d)?`<div class="muted" style="margin-top:6px"><b>توقع بعيد (بعد ${NEAR_DAYS} أيام):</b> الرياح ممكن تتغير${w.realWave?'':'، والموج تقريبي من الرياح'}. راجعه تاني قبل الرحلة.</div>`:''}${fishLine(d)}</div></div>${breakdown(s)}${wxTop(w.real?supSeg():'')}${strip}
+    <div class="muted" style="margin-top:6px">أهدى رياح الساعة ${SLOTS[s.best]} · الضغط ${s.stable?'مستقر':'بيتغير'}</div>${s.conf&&s.conf.bad?`<div class="muted" style="margin-top:6px"><b>نماذج الجو مش متفقة:</b> رياح النهار من ${s.conf.lo} لـ${s.conf.hi} عقدة حسب النموذج. راجع الجو تاني قبل الرحلة.</div>`:''}${isFarFc(d)?`<div class="muted" style="margin-top:6px"><b>توقع بعيد (بعد ${NEAR_DAYS} أيام):</b> الرياح ممكن تتغير${w.realWave?'':'، والموج تقريبي من الرياح'}. راجعه تاني قبل الرحلة.</div>`:''}${fishLine(d)}</div></div>${breakdown(s)}${seaInfo(d)}${wxTop(w.real?supSeg():'')}${strip}
   <div class="card tbl${P5?' p5':''}" style="margin-top:8px"><div class="row h"><span>الوقت</span><span>الرياح</span><span>الموج</span>${P5?'<span>الضغط</span>':''}<span style="text-align:center">الحرارة</span></div>${rows}${P5?presNote(w):''}<div class="muted" style="padding:10px 18px 4px;border-top:1px solid var(--line)">${w.lo?'رقم الرياح متوسط '+w.nm+' نماذج جو، و"من كذا لكذا" أقل وأعلى نموذج. ':''}الشريط تحت كل ساعة بطول سرعة الرياح${w.gust?'، والجزء الفاتح منه الهبّات (أعلى سرعة لحظية)':''}.${P5?' الضغط بالمليبار.':''}</div></div>`}
   ${labs()?bestCard(d):''}
   ${tideCard(d)}
@@ -3097,7 +3170,7 @@ function enStart(){
 }
 function enSync(){
   const want=lang==='en'&&labs();
-  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=14';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
+  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=15';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
   else if(!want&&enOn)location.reload();
 }
 /* نوع الحساب: في الفري التغيير مفتوح. في باقة مدفوعة، النوع اللي باقتك مش بتغطيه محتاج ترقية الأول */
@@ -5681,7 +5754,7 @@ function render(){syncAreas();slackLoad();
   /* شريط الأيام: نرجّع مكان السحب، ولو اليوم المختار مش باين نجيبه في النص */
   if(view==="home"){const se=$("#dstrip"),el=se&&se.querySelector("[aria-pressed=true]");if(se){if(stripScroll!==null)se.scrollLeft=stripScroll;
     if(el){const a=el.getBoundingClientRect(),b=se.getBoundingClientRect();if(a.left<b.left+4||a.right>b.right-4)se.scrollLeft+=a.left-b.left-(b.width-a.width)/2}}}
-  areaKeep();
+  areaKeep();dayBar();
   /* لينك رحلة متشارك: نفضل نوصل للرحلة لحد ما الجو يخلص تحميل (الصفحة بتترسم تاني) */
   if(scrollToTrip&&view==='trips'){const el=document.querySelector('[data-trip="'+scrollToTrip+'"]'),m=$('#main');
     if(el)m.scrollTo({top:m.scrollTop+el.getBoundingClientRect().top-m.getBoundingClientRect().top-90,behavior:'instant'});
