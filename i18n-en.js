@@ -1,5 +1,6 @@
 /* فيش بوك: قاموس الإنجليزي. كل جملة عربي في التطبيق قصادها الترجمة. بيتحمّل بس لما حد يختار English (وضع التجربة). */
 window.I18N_EN={
+"أفضل أيام الصيد في":"Best fishing days in",
 "ده أول يوم":"This is the first day",
 "ده آخر يوم في توقعات الجو":"This is the last forecast day",
 "الضغط بالمليبار":"Pressure is in millibars",
