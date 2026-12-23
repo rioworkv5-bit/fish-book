@@ -4,9 +4,9 @@ const out=process.argv[2],s=await serve(),b=await open(),{t,end}=suite(),ev=b.ev
 const tap=q=>ev(`document.querySelector(${J(q)}).click();1`),txt=q=>ev(`(document.querySelector(${J(q)})||{}).innerText||''`),shot=async n=>{if(out){await wait(500);await b.shot(out+'/'+n)}};
 const ready="Promise.all([recReady,marksReady,trkReady]).then(()=>1)",mapUp="!!(map&&BM&&landIx&&dg)";
 /* n طرحة في أماكن وأوقات مختلفة، فيها أسامي عربي وسمك وملاحظات */
-const mk=n=>`Array.from({length:${n}},(_,i)=>({id:1000+i,kind:'cast',name:i%3?'طرحة '+(i+1):'شعب الناجل '+i,lat:27.5+i*.00731,lon:33.7+(i%7)*.0123,t:Math.floor(Date.now()/6e4)*6e4-i*36e5,d:12.5+i,...(i%2?{da:1}:{}),...(i%4?{}:{fish:'ناجل'}),...(i%5?{}:{note:'تيار جامد & "كويس" <b>'})}))`;
+const mk=n=>`Array.from({length:${n}},(_,i)=>({id:1000+i,kind:'cast',name:i%3?'طرحة '+(i+1):'شعب الناجل '+i,lat:27.5+i*.00731,lon:33.7+(i%7)*.0123,t:Math.floor(Date.now()/6e4)*6e4-i*36e5,d:12.5+i,...(i%2?{da:1}:{}),...(i%4?{}:{fish:'ناجل'}),...(i%6===1?{c:'r'}:i%6===2?{c:'g'}:{}),...(i%5?{}:{note:'تيار جامد & "كويس" <b>'})}))`;
 const setM=async n=>{await ev(`marks=${mk(n)};saveMarks().then(()=>1)`)},clean=async()=>{await ev("(async()=>{marks=[];await saveMarks();for(const x of trks.slice())await trkDel(x.id);inc=null;mapSel=null;closeSheet()})().then(()=>1)")};
-const strip="m=>({n:m.name,a:+m.lat.toFixed(5),o:+m.lon.toFixed(5),k:m.kind,t:m.t,d:m.d,da:m.da,f:m.fish,e:m.note})";
+const strip="m=>({n:m.name,a:+m.lat.toFixed(5),o:+m.lon.toFixed(5),k:m.kind,t:m.t,d:m.d,da:m.da,f:m.fish,e:m.note,c:m.c})";
 await b.go(s.url);await ev(ready);
 let link1='',link20='',gpx100='',trackGpx='';
 await t('طرحة واحدة: بيوري هيبعت إيه الأول، والرسالة فيها الإحداثيات ولينك',async()=>{

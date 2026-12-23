@@ -205,11 +205,11 @@ function drawContours(ctx,f,levels,r,o){
   const lines=contours(f,levels);ctx.lineJoin='round';ctx.lineCap='round';
   levels.forEach((d,i)=>{if(!lines[i].length)return;const st=o.style(d);ctx.beginPath();for(const q of lines[i])tracePath(ctx,q,r);ctx.strokeStyle=st.color;ctx.lineWidth=st.width*r;ctx.stroke()});
   if(!o.labels)return lines;
-  ctx.font='700 '+10.5*r+'px '+o.font;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='400 '+10.5*r+'px '+o.font;ctx.textAlign='center';ctx.textBaseline='middle';
   for(const q of labelSpots(levels,lines,o.major,o.labels)){const w=ctx.measureText(q.d).width;ctx.save();ctx.translate(q.x*r,q.y*r);ctx.rotate(q.a);
     /* فتحة في الخط ورا الرقم عشان يتقري */
     ctx.globalCompositeOperation='destination-out';ctx.fillRect(-w/2-2.5*r,-5.5*r,w+5*r,11*r);ctx.globalCompositeOperation='source-over';
-    ctx.lineWidth=2.4*r;ctx.strokeStyle='rgba(6,26,42,.8)';ctx.strokeText(q.d,0,.5*r);ctx.fillStyle='#fff';ctx.fillText(q.d,0,.5*r);ctx.restore()}
+    ctx.lineWidth=1.8*r;ctx.strokeStyle='rgba(6,26,42,.9)';ctx.strokeText(q.d,0,.5*r);ctx.fillStyle='#fff';ctx.fillText(q.d,0,.5*r);ctx.restore()}
   return lines}
 /* ---------- خطوط العمق الجاهزة (data/contour-tiles/hi، الشكل FBC1 في README هناك) ---------- */
 function fbcRead(buf){
@@ -231,10 +231,10 @@ function fbcDraw(ctx,T,tz,ext,c,levels,r,o){
       if(!curve||N<6)for(let i=2;i<N;i+=2)ctx.lineTo(a[i]*k-ox,a[i+1]*k-oy);
       else{for(let i=2;i<N-2;i+=2)ctx.quadraticCurveTo(a[i]*k-ox,a[i+1]*k-oy,(a[i]+a[i+2])/2*k-ox,(a[i+1]+a[i+3])/2*k-oy);ctx.lineTo(a[N-2]*k-ox,a[N-1]*k-oy)}}
     if(any){const st=o.style(L.d);ctx.strokeStyle=st.color;ctx.lineWidth=st.width*r;ctx.stroke()}}
-  const lb=40/n*ext/256;ctx.font='700 '+10.5*r+'px '+o.font;ctx.textAlign='center';ctx.textBaseline='middle';
+  const lb=40/n*ext/256;ctx.font='400 '+10.5*r+'px '+o.font;ctx.textAlign='center';ctx.textBaseline='middle';
   for(const l of T.labels){if(l.z>c.z||!levels.has(l.d)||l.x<x0-lb||l.x>x1+lb||l.y<y0-lb||l.y>y1+lb)continue;const w=ctx.measureText(l.d).width;
     ctx.save();ctx.translate(l.x*k-ox,l.y*k-oy);ctx.rotate(l.ang*Math.PI/180);ctx.globalCompositeOperation='destination-out';ctx.fillRect(-w/2-2.5*r,-5.5*r,w+5*r,11*r);ctx.globalCompositeOperation='source-over';
-    ctx.lineWidth=2.4*r;ctx.strokeStyle='rgba(6,26,42,.8)';ctx.strokeText(l.d,0,.5*r);ctx.fillStyle='#fff';ctx.fillText(l.d,0,.5*r);ctx.restore()}
+    ctx.lineWidth=1.8*r;ctx.strokeStyle='rgba(6,26,42,.9)';ctx.strokeText(l.d,0,.5*r);ctx.fillStyle='#fff';ctx.fillText(l.d,0,.5*r);ctx.restore()}
   return cnt}
 /* ---------- اليابس ---------- */
 function landIndex(j){

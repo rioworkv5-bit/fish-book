@@ -375,7 +375,10 @@ main[hidden]{display:none}
 #seaMsg button{min-height:40px;min-width:50px;padding:0 10px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font:700 13px var(--font)}
 .cstl{list-style:none;margin:0;padding:0}.cstl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.cstl li:first-child{border-top:0}
 .cstl .ci{all:unset;flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}.cstl .ci strong{font-size:16px}.cstl .btn{padding:0 12px}
-.cstm{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#FF7A3D;border:2.5px solid #fff;color:#fff;box-shadow:0 2px 7px rgba(0,0,0,.55)}.cstm svg{width:14px;height:14px}
+.cstm{--fc:#3B5BDB;position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:19px;height:19px;border-radius:50%;background:var(--fc);border:1.5px solid #fff;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.6)}.cstm svg{width:13px;height:13px}
+.cstm.r{--fc:#D92D20}.cstm.g{--fc:#4CAF32}.cstm::after{content:'';position:absolute;left:50%;bottom:-4.5px;margin-left:-3px;border:3px solid transparent;border-bottom:0;border-top:4px solid #fff}
+.fcol{border:0;padding:0;margin:0;display:flex;gap:10px;flex-wrap:wrap}.fcol legend{padding:0;margin-bottom:6px;font-weight:700}.fcol label{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1.5px solid #D5DEE6;border-radius:14px;cursor:pointer}.fcol label:has(input:checked){border-color:var(--teal);background:#E8F6F7}.fcol input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.fcol label:has(input:focus-visible){outline:3px solid var(--teal)}.fcol .cstm{width:26px;height:26px}.fcol .cstm svg{width:18px;height:18px}
+.cstl .ci strong .cstm{display:inline-flex;vertical-align:middle;margin-inline-end:7px}
 .offb{display:flex;flex-direction:column;gap:12px}.offb .q[aria-pressed="true"]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
 .offs{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:#EEF4F7}.offs.ok{background:#DDF5E7;color:#0F5132}.offs.no{background:#FFF1DC;color:#6B3E00}.offs b{font-size:17px}
 .offp{height:16px;border-radius:8px;background:#DCE6EA;overflow:hidden}.offp i{display:block;height:100%;background:var(--teal);transition:width .3s}
@@ -394,19 +397,19 @@ main[hidden]{display:none}
 .mbar .rowbtns .btn{min-height:44px;padding:0 12px;font-size:14px}
 .mk{display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#E0553B;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .mk.pin{background:var(--brand)}
-.ak{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;background:rgba(14,42,68,.88);color:#fff;font:700 12px var(--font);border-radius:999px;padding:2px 10px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.ak{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;background:rgba(14,42,68,.88);color:#fff;font:600 10.5px var(--font);border-radius:999px;padding:0 7px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .ak.on{background:var(--accent)}
-.cl{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;font:800 10px var(--font);color:#FFE066;text-rendering:geometricPrecision;text-shadow:1px 0 0 #03111c,-1px 0 0 #03111c,0 1px 0 #03111c,0 -1px 0 #03111c;-webkit-font-smoothing:antialiased}
-.cl.s,.pl.s{color:#fff;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000;background:none}
-.pl{display:inline-flex;align-items:center;gap:3px;direction:ltr;transform:translate(-50%,-50%);white-space:nowrap;font:800 10px var(--font);color:#FFE066;text-rendering:geometricPrecision;text-shadow:1px 0 0 #03111c,-1px 0 0 #03111c,0 1px 0 #03111c,0 -1px 0 #03111c;cursor:pointer;-webkit-font-smoothing:antialiased}
-.pl i{font-style:normal}.pl .pr{color:#C0392B;font-size:15px;font-weight:800;line-height:1}
-.pl .ps{width:8px;height:8px;border-radius:50%;background:#E0553B;border:1.5px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.5)}
+.cl{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;font:400 10.5px var(--font);color:#FFE066;text-rendering:geometricPrecision;text-shadow:.7px .7px 0 #03111c,-.7px .7px 0 #03111c,.7px -.7px 0 #03111c,-.7px -.7px 0 #03111c;-webkit-font-smoothing:antialiased}
+.cl.s,.pl.s{color:#fff;text-shadow:.7px .7px 0 #000,-.7px .7px 0 #000,.7px -.7px 0 #000,-.7px -.7px 0 #000;background:none}
+.pl{display:inline-flex;align-items:center;gap:3px;direction:ltr;transform:translate(-50%,-50%);white-space:nowrap;font:400 10.5px var(--font);color:#FFE066;text-rendering:geometricPrecision;text-shadow:.7px .7px 0 #03111c,-.7px .7px 0 #03111c,.7px -.7px 0 #03111c,-.7px -.7px 0 #03111c;cursor:pointer;-webkit-font-smoothing:antialiased}
+.pl i{font-style:normal}.pl .pr{color:#C0392B;font-size:13px;font-weight:800;line-height:1}
+.pl .ps{width:7px;height:7px;border-radius:50%;background:#E0553B;border:1.5px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.5)}
 .wrk{position:absolute;transform:translate(-50%,-50%);width:36px;height:28px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer}
-.wrk svg{width:34px;height:21px;flex:none}.wrk span{position:absolute;top:23px;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 11px/1.3 var(--font);color:#fff;text-shadow:1px 0 0 #2B0733,-1px 0 0 #2B0733,0 1px 0 #2B0733,0 -1px 0 #2B0733,0 0 4px #2B0733}
-.wrk.rig svg{width:23px;height:23px}
-.wrk.sm{width:22px;height:16px}.wrk.sm svg{width:21px;height:13px}.wrk.rig.r1,.wrk.rig.r2{width:16px;height:16px}.wrk.rig.r1 svg{width:5px;height:5px}.wrk.rig.r2 svg{width:8px;height:8px}.wrk.rig.r3 svg{width:14px;height:14px}
+.wrk svg{width:21px;height:13px;flex:none}.wrk span{position:absolute;top:20px;left:50%;transform:translateX(-50%);white-space:nowrap;font:400 10.5px/1.3 var(--font);color:#fff;text-shadow:.7px .7px 0 #1a0a20,-.7px .7px 0 #1a0a20,.7px -.7px 0 #1a0a20,-.7px -.7px 0 #1a0a20}
+.wrk.rig svg{width:14px;height:14px}
+.wrk.sm{width:22px;height:16px}.wrk.sm svg{width:15px;height:9px}.wrk.rig.r1,.wrk.rig.r2{width:16px;height:16px}.wrk.rig.r1 svg{width:5px;height:5px}.wrk.rig.r2 svg{width:7px;height:7px}.wrk.rig.r3 svg{width:10px;height:10px}
 .pl .pa{color:#134B70;font-size:12px;line-height:1}
-.pl.t-fish{background:#0B7C88;color:#fff;text-shadow:none;border-radius:999px;padding:1px 9px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pl.t-fish{background:#0B7C88;color:#fff;text-shadow:none;border-radius:999px;padding:0 6px;font-size:10px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .pl.t-reef{color:#B9FFD9;border-color:rgba(185,255,217,.7)}.pl.t-isl,.pl.t-cape{cursor:default}
 .rn{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#E0553B;color:#fff;font:800 13px var(--font);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45)}
 .rn.a{background:#136B3A}
@@ -502,13 +505,13 @@ main[hidden]{display:none}
 /* علامة النص */
 #mapWrap.l2 .mxb{border-radius:14px;color:#fff;font:700 20px var(--font)}
 #mapWrap.l2 .mxb svg{width:22px;height:22px}
-#mapWrap.l2 .mx span{border-radius:12px;padding:4px 14px;font:700 19px var(--font);letter-spacing:.3px;top:-142px}
+#mapWrap.l2 .mx span{border-radius:9px;padding:1px 9px;font:600 14px/1.7 var(--font);border-width:1px;top:auto;bottom:96px}
 /* السمك المتوقع على العمق ده: تحت علامة النص */
 .mx b{position:absolute;left:16px;top:8px;white-space:nowrap;background:#0E2A44;color:#fff;font:700 13px var(--font);border-radius:10px;padding:2px 10px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .mx b:empty,.mx em:empty{display:none}
 .mx em{position:absolute;left:16px;top:-64px;white-space:nowrap;max-width:min(80vw,320px);overflow:hidden;text-overflow:ellipsis;background:rgba(62,64,68,.9);color:#fff;font:700 16px/1.7 var(--font);font-style:normal;border-radius:12px;padding:3px 14px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.mx em svg{width:30px;height:19px;vertical-align:middle;margin-inline-end:8px}.mx em.rig svg{width:22px;height:22px}.mx em.fish svg{width:20px;height:20px}
-#mapWrap.l2 .mx em{left:0;top:-180px;transform:translateX(-50%)}
+.mx em svg{width:22px;height:14px;vertical-align:middle;margin-inline-end:8px}.mx em.rig svg{width:15px;height:15px}.mx em.fish svg{width:20px;height:20px}
+#mapWrap.l2 .mx em{left:0;top:auto;bottom:128px;font-size:13px;font-weight:600;padding:1px 10px;transform:translateX(-50%)}
 #mapWrap.l2 .mx b{left:0;top:108px;transform:translateX(-50%);width:max-content;max-width:min(74vw,300px);white-space:normal;text-align:center;line-height:1.6;background:var(--gl);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid var(--glb);border-radius:12px;padding:4px 12px;font:600 14px var(--font)}
 /* المسطرة بالميل البحري */
 #mScale,#mapWrap.l2 #mScale:empty{display:none}
@@ -3044,7 +3047,7 @@ function enStart(){
 }
 function enSync(){
   const want=lang==='en'&&labs();
-  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=12';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
+  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=13';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
   else if(!want&&enOn)location.reload();
 }
 /* نوع الحساب: في الفري التغيير مفتوح. في باقة مدفوعة، النوع اللي باقتك مش بتغطيه محتاج ترقية الأول */
@@ -4116,7 +4119,7 @@ function drawMarks(){
   if(!map)return;markLy.clearLayers();areaLy.clearLayers();
   AREAS.forEach(a=>L.marker([a.lat,a.slon||a.lon],{icon:L.divIcon({className:'',html:`<span class="ak${a===area?' on':''}">${a.name}</span>`,iconSize:[0,0]}),keyboard:false})
     .on('click',()=>{mapPin(null);mapSel={t:'area',id:a.id};mapBar()}).addTo(areaLy));
-  marks.forEach(m=>L.marker([m.lat,m.lon],{icon:isCast(m)?L.divIcon({className:'',html:'<span class="cstm">'+CATCH_FISH+'</span>',iconSize:[26,26],iconAnchor:[13,13]}):mkIcon('mk',22),title:m.name})
+  marks.forEach(m=>L.marker([m.lat,m.lon],{icon:isCast(m)?L.divIcon({className:'',html:fishPin(m.c),iconSize:[19,24],iconAnchor:[9.5,24]}):mkIcon('mk',22),title:m.name})
     .on("click",()=>{mapPin(null);mapSel={t:"mark",id:m.id};mapBar();fetchDepth(m)}).addTo(markLy));
   /* الأماكن اللي الريس علّمها من خبرته (وضع التجربة) */
   if(bmOn())known.forEach(k=>L.marker([k.lat,k.lon],{icon:L.divIcon({className:'',html:BM.knownPinHtml(k.type),iconSize:[30,30],iconAnchor:[15,36]}),title:k.name})
@@ -4125,6 +4128,9 @@ function drawMarks(){
   logs.filter(c=>typeof c.lat==='number'&&typeof c.lon==='number').forEach(c=>L.marker([c.lat,c.lon],{icon:L.divIcon({className:'',html:CATCH_ICON,iconSize:[28,28],iconAnchor:[14,14]}),title:c.species+' '+c.kg+' كجم'})
     .on('click',()=>{mapPin(null);mapSel={t:'catch',id:c.id};mapBar();fetchDepth(c)}).addTo(markLy));
 }
+/* علامة الطرحة: سمكة في دايرة صغيرة بلون من تلاتة (m.c: r أحمر، g أخضر، ومن غيره أزرق)، وسنّها على المكان بالظبط */
+const FISH_COL=[['','أزرق'],['r','أحمر'],['g','أخضر']],fishC=c=>c==='r'||c==='g'?c:'';
+const fishPin=c=>'<span class="cstm '+fishC(c)+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#fff"><path d="M1.5 12.2C4.6 8 8.8 6.5 12.3 6.7l2.4-2.2.9 3c1.5.8 2.7 1.8 3.7 3l3.4-3c-.7 3.1-.7 5.9 0 9l-3.4-3c-1 1.3-2.2 2.3-3.7 3l-.7 2.6-2.4-1.9C8.8 17.4 4.6 16.2 1.5 12.2z"/><circle cx="6.6" cy="11.2" r="1.15" fill="var(--fc)"/></svg></span>';
 const CATCH_FISH='<svg aria-hidden="true" viewBox="0 0 24 24" fill="#fff"><path d="M2 12c4-6 11-6 15 0-4 6-11 6-15 0zm15 0l5-4v8z"/></svg>';
 const CATCH_ICON='<span class="ck"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#0B7C88"><path d="M2 12c4-6 11-6 15 0-4 6-11 6-15 0zm15 0l5-4v8z"/><circle cx="7" cy="11" r="1.2" fill="#fff"/></svg></span>';
 /* فتح الخريطة على مكان معين من شاشة تانية (صيدة من السجل، أو خط سير رحلة) */
@@ -4253,8 +4259,8 @@ function mapDetail(){
   for(const k in det.lv){const ly=det.lv[k].ly,on=detOn&&!(bmOn()&&(!slOn||z>=11))&&(z>=10||(z>=8&&CMID.includes(+k))||CMAIN.includes(+k));
     if(on){ly.setStyle({color:sat?'#EAF7FF':'#1F5F8B'});if(!map.hasLayer(ly))ly.addTo(map)}else map.removeLayer(ly)}
   /* الشعاب: حد واضح لوحده (غير خطوط العمق) ومليان خفيف، من غير ما نخمّن ليها عمق */
-  const rfs=reefLys(),rst=sat?{color:'#FFE66D',weight:1.6,opacity:.95,fillColor:'#FFE66D',fillOpacity:mapBase==='sat'?0:.1}:{color:'#1B7F5C',weight:1.5,opacity:1,fillColor:'#9AD9B0',fillOpacity:.45};
-  if(reefRed){rst.color='#8CC63F';rst.weight=z>=12?1.8:1.2;rst.opacity=.95;rst.fillColor='#345916';rst.fillOpacity=.3}
+  const rfs=reefLys(),rst=sat?{color:'#FFE66D',weight:1.1,opacity:1,fillColor:'#FFE66D',fillOpacity:mapBase==='sat'?0:.1}:{color:'#1B7F5C',weight:1.5,opacity:1,fillColor:'#9AD9B0',fillOpacity:.45};
+  if(reefRed){rst.color='#8CC63F';rst.weight=z>=12?1:.8;rst.opacity=1;rst.fillColor='#345916';rst.fillOpacity=.3}
   [det.reef,atReef,osmReef].forEach(l=>{if(!l)return;if(detOn&&z>=9&&rfs.includes(l)){l.setStyle(rst);if(!map.hasLayer(l))l.addTo(map)}else map.removeLayer(l)});
   lblLy.clearLayers();if(!(detOn&&z>=9)&&!((wrOn||rgOn)&&z>=7))return;
   /* ما نرسمش اسم فوق اسم تاني: الاسم اللي يتراكب على اللي قبله بيتشال */
@@ -4423,7 +4429,7 @@ const bmOn=()=>labs()&&!!BM&&!!map;
 let bmF=null;
 function bmFiles(){
   if(bmF)return bmF;
-  const code=window.BoatMap?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='boat-map.js?v=3';s.onload=()=>window.BoatMap&&window.BoatMap.depthField?ok():no(new Error('boat-map'));s.onerror=()=>{s.remove();no(new Error('boat-map'))};document.head.appendChild(s)});
+  const code=window.BoatMap?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='boat-map.js?v=4';s.onload=()=>window.BoatMap&&window.BoatMap.depthField?ok():no(new Error('boat-map'));s.onerror=()=>{s.remove();no(new Error('boat-map'))};document.head.appendChild(s)});
   const land=getData('data/land.json').catch(()=>null),grid=dg?Promise.resolve():loadDepthGrid(DG_META);
   code.catch(()=>{});grid.catch(()=>{});
   return bmF={code,land,grid}}
@@ -4548,7 +4554,7 @@ function bmLandDraw(x,c,sz,fill,stroke,lw){
 function bmLand(){
   if(!BM||!map||!landIx||landLy)return;
   const Ld=L.GridLayer.extend({createTile(c){const r=tileDpr(),sz=Math.round(256*r),t=document.createElement('canvas');t.width=t.height=sz;
-    const x=t.getContext('2d'),w=c.z>=12?1.8:c.z>=10?1.2:.8;if(mapBase==='sat')bmLandDraw(x,c,sz,null,'rgba(255,255,255,.95)',1.6*r);else bmLandDraw(x,c,sz,'#533B0F','#8C6A2C',w*r);return t}});
+    const x=t.getContext('2d'),w=c.z>=10?1:.7;if(mapBase==='sat')bmLandDraw(x,c,sz,null,'rgba(255,255,255,.95)',1.1*r);else bmLandDraw(x,c,sz,'#533B0F','#8C6A2C',w*r);return t}});
   landLy=new Ld({pane:'landPane',minZoom:5,maxZoom:17,tileSize:256,keepBuffer:1});bmSync()}
 /* ---------- أعماق قمر ناسا ICESat-2 (وضع التجربة) ----------
    data/icesat/: مربعات 50 متر من نقط القاع اللي ليزر القمر قاسها (ATL24 v003)، كل مربع فيه 5 نقط على الأقل ومتفقين مع بعض.
@@ -4648,8 +4654,8 @@ function ctLevels(z,lo,hi){
   for(const [lim,s] of st){d=Math.ceil(d/s)*s;for(;d<=lim;d+=s)if(d>=lo&&d<=hi&&!out.includes(d))out.push(d)}
   return out}
 const ctMajor=d=>[10,20,50,100,200,500,1000,1500,2000].includes(d);
-/* أزرق فاتح على الغامق، والخطوط الرئيسية أفتح */
-const ctStyle=z=>d=>{const m=ctMajor(d),k=z<11?.85:1;return {color:m?'#86C2FF':'#4697EF',width:(m?1.5:.85)*k}};
+/* لون واحد تقريبًا وخط رفيع حاد، والخطوط الرئيسية أفتح سنة */
+const ctStyle=z=>d=>{const m=ctMajor(d),k=z<11?.85:1;return {color:m?'#7CC6FF':'#58B0FA',width:(m?.8:.6)*k}};
 let ctFont='';
 function ctMake(){
   const G=L.GridLayer.extend({createTile(c,done){
@@ -4868,7 +4874,7 @@ function pkWrite(M,T){
   const b=[1],te=new TextEncoder(),u=v=>{v=Math.max(0,Math.round(v));while(v>127){b.push(v%128+128);v=Math.floor(v/128)}b.push(v)},z=v=>{v=Math.round(v);u(v<0?-v*2-1:v*2)},s=(t,n)=>{const e=te.encode(inTxt(t,n));u(e.length);for(const c of e)b.push(c)};
   let la=0,lo=0,t0=0;const at=(a,o)=>{const x=Math.round(a*1e5),y=Math.round(o*1e5);z(x-la);z(y-lo);la=x;lo=y};
   u(M.length);for(const m of M){const no=/^طرحة (\d{1,6})$/.exec(m.name||''),dp=typeof m.d==='number';
-    u((isCast(m)?1:0)|(m.t?2:0)|(dp?4:0)|(m.da?8:0)|(m.fish?16:0)|(m.note?32:0)|(no?64:0));at(m.lat,m.lon);if(m.t){const x=Math.round(m.t/6e4);z(x-t0);t0=x}if(dp)u(m.d*10);if(no)u(+no[1]);else s(m.name,30);if(m.fish)s(m.fish,40);if(m.note)s(m.note,200)}
+    u((isCast(m)?1:0)|(m.t?2:0)|(dp?4:0)|(m.da?8:0)|(m.fish?16:0)|(m.note?32:0)|(no?64:0)|(fishC(m.c)?128:0));at(m.lat,m.lon);if(m.t){const x=Math.round(m.t/6e4);z(x-t0);t0=x}if(dp)u(m.d*10);if(no)u(+no[1]);else s(m.name,30);if(m.fish)s(m.fish,40);if(m.note)s(m.note,200);if(fishC(m.c))u(m.c==='r'?1:2)}
   u(T.length);for(const t of T){s(t.name,30);u(t.nm*100);u(t.at/1e3);u(t.p.length);let pt=0;for(const p of t.p){at(p[0],p[1]);const g=p[3]>0,x=p[2]||0;z((x-pt)*2+(g?1:0));pt=x;if(g){u(p[3]);u(p[4]||0)}}}
   b.push(...pkSum(b,b.length));let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.slice(i,i+8192));return btoa(o).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function pkRead(x){
@@ -4877,7 +4883,7 @@ function pkRead(x){
     if(b[0]!==1)throw inErr('اللينك ده من نسخة أحدث من فيش بوك. اقفل التطبيق وافتحه والنت شغال وجرّب تاني.');
     let p=1;const td=new TextDecoder(),u=()=>{let r=0,m=1,c;do{if(p>=N||m>1e15)throw bad;c=b[p++];r+=(c&127)*m;m*=128}while(c>127);return r},z=()=>{const v=u();return v%2?-(v+1)/2:v/2},s=()=>{const n=u();if(p+n>N)throw bad;p+=n;return td.decode(b.subarray(p-n,p))};
     let la=0,lo=0,t0=0;const at=()=>{la+=z();lo+=z();return [la/1e5,lo/1e5]},M=[],T=[];
-    let n=u();if(n>IN_MAX.marks)throw bad;while(n--){const f=u(),[lat,lon]=at(),m={lat,lon};if(f&1)m.kind='cast';if(f&2)m.t=(t0+=z())*6e4;if(f&4)m.d=u()/10;if(f&8)m.da=1;m.name=f&64?'طرحة '+u():s();if(f&16)m.fish=s();if(f&32)m.note=s();M.push(m)}
+    let n=u();if(n>IN_MAX.marks)throw bad;while(n--){const f=u(),[lat,lon]=at(),m={lat,lon};if(f&1)m.kind='cast';if(f&2)m.t=(t0+=z())*6e4;if(f&4)m.d=u()/10;if(f&8)m.da=1;m.name=f&64?'طرحة '+u():s();if(f&16)m.fish=s();if(f&32)m.note=s();if(f&128)m.c=['','r','g'][u()]||'';M.push(m)}
     n=u();if(n>IN_MAX.tracks)throw bad;while(n--){const t={name:s(),nm:u()/100,at:u()*1e3,p:[]};let c=u(),pt=0;if(c>IN_MAX.pts)throw bad;while(c--){const [a,o]=at(),d=z(),g=Math.abs(d%2);pt+=Math.floor(d/2);const q=[a,o,pt];if(g)q.push(u(),u());t.p.push(q)}T.push(t)}
     return {marks:M,tracks:T}}catch(e){throw e.say?e:bad}}
 /* تبسيط الخط عشان يدخل في لينك: مفيش نقطة بتبعد عن الخط أكتر من tol متر. حدود الأجزاء المتقطعة بتفضل */
@@ -4890,7 +4896,7 @@ const xmlE=s=>inTxt(s,300).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function gpxWrite(M,T){
   const o=['<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Fish Book" xmlns="http://www.topografix.com/GPX/1/1" xmlns:fb="'+FBNS+'">'];
   for(const m of M){const x=[m.fish?'السمك: '+m.fish:'',typeof m.d==='number'?'العمق: '+depW(m):'',m.note||''].filter(Boolean).join(' · ');
-    o.push(`<wpt lat="${m.lat.toFixed(6)}" lon="${m.lon.toFixed(6)}">${m.t?'<time>'+isoT(m.t)+'</time>':''}<name>${xmlE(m.name)}</name>${x?'<desc>'+xmlE(x)+'</desc>':''}<sym>Fishing Hot Spot Facility</sym><extensions><fb:p${isCast(m)?' cast="1"':''}${typeof m.d==='number'?' depth="'+m.d+'"':''}${m.da?' approx="1"':''}${m.fish?' fish="'+xmlE(m.fish)+'"':''}${m.note?' note="'+xmlE(m.note)+'"':''}/></extensions></wpt>`)}
+    o.push(`<wpt lat="${m.lat.toFixed(6)}" lon="${m.lon.toFixed(6)}">${m.t?'<time>'+isoT(m.t)+'</time>':''}<name>${xmlE(m.name)}</name>${x?'<desc>'+xmlE(x)+'</desc>':''}<sym>Fishing Hot Spot Facility</sym><extensions><fb:p${isCast(m)?' cast="1"':''}${typeof m.d==='number'?' depth="'+m.d+'"':''}${m.da?' approx="1"':''}${m.fish?' fish="'+xmlE(m.fish)+'"':''}${m.note?' note="'+xmlE(m.note)+'"':''}${fishC(m.c)?' color="'+m.c+'"':''}/></extensions></wpt>`)}
   for(const t of T){o.push('<trk><name>'+xmlE(t.name)+'</name><trkseg>');t.p.forEach((p,i)=>{const g=i&&p[3]>0;o.push((g?'</trkseg><trkseg>':'')+`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]>1e8?'<time>'+isoT(p[2]*1e3)+'</time>':''}${g?'<extensions><fb:gap why="'+p[3]+'"/></extensions>':''}</trkpt>`)});o.push('</trkseg></trk>')}
   o.push('</gpx>');return o.join('\n')}
 function gpxRead(x){
@@ -4900,14 +4906,14 @@ function gpxRead(x){
   const all=(e,n)=>[...e.getElementsByTagNameNS('*',n)],kid=(e,n)=>{for(const c of e.children)if(c.localName===n)return c.textContent;return ''},pos=e=>[parseFloat(e.getAttribute('lat')),parseFloat(e.getAttribute('lon'))],when=e=>{const t=Date.parse(kid(e,'time'));return isFinite(t)?t:0};
   const W=all(D,'wpt'),K=[...all(D,'trk'),...all(D,'rte')],M=[],T=[];if(W.length>IN_MAX.marks||K.length>IN_MAX.tracks)throw inErr('الملف فيه نقط أكتر من اللي نقدر نفتحه.');
   for(const e of W){const [lat,lon]=pos(e),m={lat,lon,name:kid(e,'name')},t=when(e),f=all(e,'p').find(q=>q.namespaceURI===FBNS);if(t)m.t=t;
-    if(f){if(f.getAttribute('cast'))m.kind='cast';if(f.hasAttribute('depth'))m.d=parseFloat(f.getAttribute('depth'));if(f.getAttribute('approx'))m.da=1;m.fish=f.getAttribute('fish')||'';m.note=f.getAttribute('note')||''}else m.note=kid(e,'desc')||kid(e,'cmt');M.push(m)}
+    if(f){if(f.getAttribute('cast'))m.kind='cast';if(f.hasAttribute('depth'))m.d=parseFloat(f.getAttribute('depth'));if(f.getAttribute('approx'))m.da=1;m.fish=f.getAttribute('fish')||'';m.note=f.getAttribute('note')||'';m.c=f.getAttribute('color')||''}else m.note=kid(e,'desc')||kid(e,'cmt');M.push(m)}
   let tot=0;for(const e of K){const S=e.localName==='rte'?[e]:all(e,'trkseg'),p=[];S.forEach(s=>all(s,e.localName==='rte'?'rtept':'trkpt').forEach((q,i)=>{if(++tot>IN_MAX.pts)throw inErr('الملف فيه نقط أكتر من اللي نقدر نفتحه.');
       const [a,b]=pos(q),t=Math.round(when(q)/1e3),r=[a,b,t],l=p[p.length-1];if(!i&&l){const g=all(q,'gap').find(z=>z.namespaceURI===FBNS),w=g?+g.getAttribute('why'):2;r.push(w>=1&&w<=4?Math.round(w):2,t&&l[2]?Math.max(0,t-l[2]):0)}p.push(r)}));T.push({name:kid(e,'name'),p})}
   return {marks:M,tracks:T}}
 /* مراجعة اللي جه من بره: أرقام في حدودها، وأسامي قصيرة. الغلط بيتشال، ولو مفضلش حاجة بنقول */
 function inClean(d){
   const now=Date.now(),geo=(a,b)=>typeof a==='number'&&typeof b==='number'&&isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180&&!(a===0&&b===0),tOk=t=>t>9466848e5&&t<now+2*864e5,M=[],T=[];
-  for(const m of d.marks.slice(0,IN_MAX.marks)){if(!geo(m.lat,m.lon))continue;const r={name:inTxt(m.name,30)||'نقطة',lat:Math.round(m.lat*1e6)/1e6,lon:Math.round(m.lon*1e6)/1e6};if(m.kind==='cast')r.kind='cast';if(tOk(m.t))r.t=m.t;if(typeof m.d==='number'&&m.d>=0&&m.d<=3000){r.d=Math.round(m.d*10)/10;if(m.da)r.da=1}const f=inTxt(m.fish,40),n=inTxt(m.note,200);if(f)r.fish=f;if(n)r.note=n;M.push(r)}
+  for(const m of d.marks.slice(0,IN_MAX.marks)){if(!geo(m.lat,m.lon))continue;const r={name:inTxt(m.name,30)||'نقطة',lat:Math.round(m.lat*1e6)/1e6,lon:Math.round(m.lon*1e6)/1e6};if(m.kind==='cast')r.kind='cast';if(tOk(m.t))r.t=m.t;if(typeof m.d==='number'&&m.d>=0&&m.d<=3000){r.d=Math.round(m.d*10)/10;if(m.da)r.da=1}const f=inTxt(m.fish,40),n=inTxt(m.note,200);if(f)r.fish=f;if(n)r.note=n;if(fishC(m.c))r.c=m.c;M.push(r)}
   for(const t of d.tracks.slice(0,IN_MAX.tracks)){const p=[];for(const q of t.p){if(!geo(q[0],q[1]))continue;const r=[Math.round(q[0]*1e5)/1e5,Math.round(q[1]*1e5)/1e5,tOk(q[2]*1e3)?q[2]:0];if(p.length&&q[3]>=1&&q[3]<=4)r.push(Math.round(q[3]),Math.max(0,Math.min(1e7,Math.round(q[4]||0))));p.push(r)}
     if(p.length<2)continue;let nm=0;for(let i=1;i<p.length;i++)if(!(p[i][3]>0))nm+=mBetween(p[i-1],p[i])/1852;if(t.nm>=nm&&t.nm<=nm*1.3+.5)nm=t.nm; /* الخط المبسّط أقصر شوية من الحقيقي */
     const e=p[p.length-1][2];T.push({name:inTxt(t.name,30)||'تراك',at:tOk(t.at)?t.at:e?e*1e3:now,nm,p})}
@@ -5547,6 +5553,7 @@ function openMarkEdit(id){
   <form id="editForm" data-id="${m.id}" novalidate>
     <label for="eName">الاسم<input id="eName" maxlength="30" autocomplete="off" value="${esc(m.name)}"></label>
     <label for="eFish">السمك<input id="eFish" maxlength="40" autocomplete="off" list="eFishL" placeholder="مثلاً: ناجل" value="${esc(m.fish||'')}"></label><datalist id="eFishL">${(window.FISH_GUIDE||[]).map(f=>'<option value="'+esc(f.name)+'">').join('')}</datalist>
+    ${isCast(m)?'<fieldset class="fcol"><legend>لون السمكة</legend>'+FISH_COL.map(([c,n])=>'<label><input type="radio" name="eCol" value="'+c+'"'+(fishC(m.c)===c?' checked':'')+'>'+fishPin(c)+n+'</label>').join('')+'</fieldset>':''}
     <label for="eDep">العمق بالمتر<input id="eDep" type="number" inputmode="decimal" min="0" max="3000" step="any" value="${typeof m.d==='number'?m.d:''}"></label>
     <label for="eNote">ملاحظة<textarea id="eNote" rows="2" maxlength="200">${esc(m.note||'')}</textarea></label>
     <div class="err" id="eErr" role="alert"></div>
@@ -5556,7 +5563,7 @@ async function markEditSave(f){
   const m=marks.find(x=>x.id===Number(f.dataset.id)),name=$('#eName').value.trim(),dv=$('#eDep').value.trim(),d=dv===''?null:Number(dv);
   if(!m){closeSheet();return}if(!name){$('#eErr').textContent='اكتب الاسم.';return}
   if(d!==null&&!(d>=0&&d<=3000)){$('#eErr').textContent='اكتب العمق رقم بالمتر.';return}
-  m.name=name.slice(0,30);const set=(k,v)=>{if(v)m[k]=v;else delete m[k]};set('fish',$('#eFish').value.trim().slice(0,40));set('note',$('#eNote').value.trim().slice(0,200));
+  m.name=name.slice(0,30);const set=(k,v)=>{if(v)m[k]=v;else delete m[k]};set('fish',$('#eFish').value.trim().slice(0,40));set('note',$('#eNote').value.trim().slice(0,200));const cl=f.querySelector('input[name=eCol]:checked');if(cl)set('c',fishC(cl.value));
   if(d===null){delete m.d;delete m.da}else if(d!==m.d){m.d=d;delete m.da}delete m.nd;
   if(await saveMarks()){closeSheet();drawMarks();if(view==='map')mapBar();seaSay('اتحفظ.',{ms:3000})}else $('#eErr').textContent='مش عارفين نحفظ: مساحة الموبايل مليانة.'}
 const markInfo=m=>`${m.t?'<span class="muted">'+markWhen(m)+(m.acc?' · دقة المكان '+m.acc+' متر':'')+(m.old?' · على آخر مكان معروف':'')+'</span>':''}${typeof m.d==='number'?'<span class="dep">'+(m.da?'العمق من الخريطة وقتها: ':'العمق: ')+'<b>'+depW(m)+'</b></span>':''}${m.fish?'<span class="dep">السمك: <b translate="no">'+esc(m.fish)+'</b></span>':''}${m.note?'<span translate="no">'+esc(m.note)+'</span>':''}`;
@@ -5564,7 +5571,7 @@ const markInfo=m=>`${m.t?'<span class="muted">'+markWhen(m)+(m.acc?' · دقة �
 function openCasts(){
   const L=marks.slice().sort((a,b)=>(b.t||b.id)-(a.t||a.id)),dt=m=>[markWhen(m)||'نقطة محفوظة',depW(m),m.fish?esc(m.fish):'',m.rx?'اتبعتتلك':''].filter(Boolean).join(' · ');
   if(cstSel){const y=$('#sheet').scrollTop;$('#sheet').innerHTML=`<h2>اختار اللي هتبعته</h2><button class="btn ghost" data-act="cstall">${cstSel.size===L.length?'شيل الكل':'اختار الكل ('+L.length+')'}</button><ul class="cstl">${L.map(m=>`<li><label class="cck"><input type="checkbox" data-cst="1" value="${m.id}"${cstSel.has(m.id)?' checked':''}><span><strong translate="no">${esc(m.name)}</strong><span class="muted">${dt(m)}</span></span></label></li>`).join('')}</ul><div class="rowbtns cstb"><button class="btn" id="cstGo" data-act="cstgo">ابعت المختار</button><button class="btn ghost" data-act="cstback">رجوع</button></div>`;$('#ovl').hidden=false;$('#sheet').scrollTop=y;cstBtn();return}
-  $('#sheet').innerHTML=`<h2>طرحاتي</h2><div class="rowbtns">${L.length?'<button class="btn" data-act="cstsel">ابعت طرحات</button>':''}<button class="btn ghost" data-act="recv">استقبل</button></div>${L.length?'<ul class="cstl">'+L.map(m=>`<li><button class="ci" data-act="castshow" data-id="${m.id}"><strong translate="no">${esc(m.name)}</strong><span class="muted">${dt(m)}</span></button><button class="btn ghost sm" data-act="markedit" data-id="${m.id}">عدّل</button></li>`).join('')+'</ul>':'<p class="muted">لسه مفيش طرحات. على الخريطة دوس زرار الدبوس اللي على اليمين، والمكان والوقت والعمق بيتحفظوا مع الطرحة.</p>'}
+  $('#sheet').innerHTML=`<h2>طرحاتي</h2><div class="rowbtns">${L.length?'<button class="btn" data-act="cstsel">ابعت طرحات</button>':''}<button class="btn ghost" data-act="recv">استقبل</button></div>${L.length?'<ul class="cstl">'+L.map(m=>`<li><button class="ci" data-act="castshow" data-id="${m.id}"><strong translate="no">${isCast(m)?fishPin(m.c):''}${esc(m.name)}</strong><span class="muted">${dt(m)}</span></button><button class="btn ghost sm" data-act="markedit" data-id="${m.id}">عدّل</button></li>`).join('')+'</ul>':'<p class="muted">لسه مفيش طرحات. على الخريطة دوس زرار الدبوس اللي على اليمين، والمكان والوقت والعمق بيتحفظوا مع الطرحة.</p>'}
   <span class="muted">طرحاتك محفوظة على الموبايل ده بس، ومحدش غيرك بيشوفها.</span>
   <div class="rowbtns"><button class="btn ghost" type="button" data-act="close">قفل</button></div>`;
   $('#ovl').hidden=false}
@@ -6091,6 +6098,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v69</div>
+<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v70</div>
 </body>
 </html>
