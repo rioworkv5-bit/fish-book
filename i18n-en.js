@@ -2342,7 +2342,7 @@ window.I18N_EN={
 "جماد آخر":"Jumada II",
 "القعدة":"Qidah",
 "الحجة":"Hijjah",
-"تحت كل يوم التاريخ الميلادي، وتحته بالأخضر التاريخ الهجري":"Under each day is the Gregorian date, with the Hijri date in green below it",
+"التاريخ الميلادي تحت كل يوم، والهجري بالأخضر فوق مع القمر":"The Gregorian date is under each day, and the Hijri date is in green at the top with the moon",
 "المراكب الغرقانة":"Shipwrecks",
 "المراكب الغرقانة (الريك)":"Shipwrecks",
 "ريك":"Wreck",
