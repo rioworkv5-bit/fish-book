@@ -792,17 +792,7 @@ html[dir=ltr] .row.wx{background:linear-gradient(to right,var(--wc),var(--card) 
   .tbl.p5 .row{grid-template-columns:34px 1fr 38px 40px 40px;gap:4px}
   .tbl .wind{font-size:16px!important;gap:5px}.tbl .wind .u,.tbl .wind small{font-size:11px}
   .tbl .row.h>span{font-size:12px}}
-/* سوبر كاست: جدول بالعرض، كل ساعة عمود */
 .supseg{margin:8px 14px 2px}
-.supx{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-top:1px solid var(--line)}
-.supx table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
-.supx td{min-width:42px;height:38px;padding:0 3px;text-align:center;font-size:15px;color:#0B2A3F;border-inline-start:1px solid rgba(11,42,63,.07);white-space:nowrap}
-.supx th{font-weight:700;font-size:12.5px;color:var(--muted);white-space:nowrap}
-.supx tr>th:first-child{position:sticky;inset-inline-start:0;z-index:2;background:#fff;padding:0 14px 0 8px;text-align:start;box-shadow:0 0 6px rgba(11,42,63,.18)}
-html[dir=ltr] .supx tr>th:first-child{padding:0 8px 0 14px}
-.supx .dy th+th{height:34px;text-align:start;border-inline-start:2px solid #9DB4C2;color:var(--ink);font-size:14px}.supx .dy th span{position:sticky;inset-inline-start:84px;padding:0 10px}
-.supx .hr td{height:32px;font-size:12.5px;font-weight:700}.supx .w td{font-size:17px;font-weight:800}
-.supx td.d0{border-inline-start:2px solid #9DB4C2}.supx td.ps{opacity:.45}.supx .hr td.nw{background:var(--brand);color:#fff;border-radius:8px}
 </style>
 </head>
 <body>
@@ -1233,36 +1223,19 @@ function setArea(id){const f=AREAS.find(a=>a.id===id);if(!f||f===area)return;are
 /* بعد ما نمط المد يتحمّل من النت: نعيد الرسم عشان نسب الأيام البعيدة تتحسب بيه */
 function tideDraw(ok){if(ok===true&&!busyUI()){const be=$('#bars');if(be)barScroll=be.scrollLeft;render()}}
 /* ---------- سوبر كاست ----------
-   نفس بيانات الجو (متوسط النماذج) بس كل ساعة بدل كل 3 ساعات، لـ3 أيام من اليوم المختار، جدول بيتسحب بالعرض. مفيش تحميل زيادة. */
-let supOn=false,supKey='',supAt=null;try{supOn=localStorage.getItem('fishbook-super')==='1'}catch(e){}
+   نفس بيانات الجو (متوسط النماذج) بس ونفس شكل الجدول بالظبط، بس صف لكل ساعة بدل كل 3 ساعات. مفيش تحميل زيادة. */
+let supOn=false;try{supOn=localStorage.getItem('fishbook-super')==='1'}catch(e){}
 /* لحساب المالك بس لحد ما يفتحها للكل. الحساب مابيتحمّلش من غير نت، فبنفتكرها على الموبايل عشان تشتغل في البحر، وبتتمسح مع الخروج */
 let supMine=false;try{supMine=localStorage.getItem('fishbook-superok')==='1'}catch(e){}
 function supWho(){const v=!!(me&&me.is_admin);if(v===supMine)return;supMine=v;try{v?localStorage.setItem('fishbook-superok','1'):localStorage.removeItem('fishbook-superok')}catch(e){}}
-const SUP_DAYS=3,supShow=()=>supMine&&supOn,supSeg=()=>!supMine?'':`<div class="seg supseg" role="group" aria-label="شكل جدول الجو"><button data-act="super" data-v="0" aria-pressed="${!supOn}">كل 3 ساعات</button><button data-act="super" data-v="1" aria-pressed="${supOn}">سوبر كاست</button></div>`;
-function supHours(d){
-  const out=[];for(let i=0;i<SUP_DAYS;i++){const x=new Date(d);x.setDate(x.getDate()+i);const r=realWx[iso(x)];if(!r||!r.wind)continue;let first=true;
-    for(let h=0;h<24;h++){const n=k=>r[k]&&typeof r[k][h]==='number'?r[k][h]:null;if(n('wind')===null)continue;
-      const w=Math.round(n('wind')),g=n('gust');out.push({d:x,h,first,t:new Date(x.getFullYear(),x.getMonth(),x.getDate(),h).getTime(),w,g:g===null?null:Math.max(w,Math.round(g)),dir:n('dir'),v:n('wave'),c:n('temp'),p:n('pres')});first=false}}
-  return out}
-function superTable(d){
-  const H=supHours(d),now=Date.now();if(!H.length)return '<p class="muted" style="padding:10px 18px">مفيش بيانات جو لليوم ده.</p>';
-  const row=(n,f,c)=>`<tr class="${c||''}"><th scope="row">${n}</th>${H.map(x=>{const [t,bg,k]=f(x);return `<td class="${x.first?'d0':''}${x.t+36e5<=now?' ps':''}${k||''}"${bg?' style="background:'+bg+'"':''}>${t===null?'—':t}</td>`}).join('')}</tr>`;
-  const D=[];H.forEach(x=>{const l=D[D.length-1];if(l&&l.d===x.d)l.n++;else D.push({d:x.d,n:1})});
-  return `<div class="supx" id="supx" tabindex="0" role="region" aria-label="الجو كل ساعة"><table>
-    <tr class="dy"><th></th>${D.map(x=>`<th scope="colgroup" colspan="${x.n}"><span>${gDate(x.d)}</span></th>`).join('')}</tr>
-    ${row('الساعة',x=>[(x.h%12||12)+' '+(x.h<12?'ص':'م'),'',x.t<=now&&now<x.t+36e5?' nw':''],'hr')}
-    ${row('الاتجاه',x=>[x.dir===null?null:'<svg role="img" aria-label="'+dirName((x.dir+180)%360)+'" width="17" height="17" viewBox="0 0 24 24" fill="#0B2A3F" style="display:block;margin:auto;transform:rotate('+Math.round(x.dir+180)%360+'deg)"><path d="M12 2l6 18-6-4-6 4z"/></svg>',windColor(x.w)])}
-    ${row('الرياح (عقدة)',x=>[x.w,windColor(x.w)],'w')}
-    ${row('الهبّات',x=>[x.g,x.g===null?'':windColor(x.g)])}
-    ${row('الموج (متر)',x=>[x.v===null?null:x.v.toFixed(1)])}
-    ${row('الحرارة',x=>[x.c===null?null:Math.round(x.c)+'°',x.c===null?'':tempColor(Math.round(x.c))])}
-    ${row('الضغط',x=>[x.p===null?null:Math.round(x.p)])}</table></div>
-    <div class="muted" style="padding:10px 18px 4px;border-top:1px solid var(--line)">كل عمود ساعة. اسحب بالعرض تشوف ${D.length===1?'باقي اليوم':D.length+' أيام'}. الأرقام متوسط ${wxN} نماذج جو، والسهم رايح مع الريح.</div>`}
-/* بعد الرسم: نرجّع مكان السحب، أو نبدأ من الساعة دي */
-function supPos(){
-  const e=$('#supx');if(!e)return;const k=area.id+sel;if(supKey===k&&supAt!==null){e.scrollLeft=supAt;return}supKey=k;
-  const n=e.querySelector('td.nw'),l=e.querySelector('th');if(n){const a=n.getBoundingClientRect(),b=l.getBoundingClientRect();e.scrollLeft+=document.documentElement.dir==='ltr'?a.left-b.right-6:a.right-b.left+6}supAt=e.scrollLeft}
-document.addEventListener('scroll',e=>{if(e.target.id==='supx')supAt=e.target.scrollLeft},true);
+const supShow=()=>supMine&&supOn,supSeg=()=>!supMine?'':`<div class="seg supseg" role="group" aria-label="شكل جدول الجو"><button data-act="super" data-v="0" aria-pressed="${!supOn}">كل 3 ساعات</button><button data-act="super" data-v="1" aria-pressed="${supOn}">سوبر كاست</button></div>`;
+/* صفوف الجدول: ساعات اليوم كلها، أو الـ8 مواعيد العاديين. b = كام صف ورا بنقارن بيه الضغط (3 ساعات في الحالتين) */
+function wxRows(d,w){
+  const r=supShow()&&w.real?realWx[iso(d)]:null,base=SLOTS.map((t,i)=>({t,i,w:w.wind[i],g:w.gust?w.gust[i]:null,lo:w.lo&&w.hi?w.lo[i]:null,hi:w.lo&&w.hi?w.hi[i]:null,dir:w.dir[i],v:w.realWave?w.wave[i]:null,c:w.temp[i],p:w.pres?w.pres[i]:null,b:1}));
+  if(!r)return base;const o=[];
+  for(let h=0;h<24;h++){const n=k=>r[k]&&typeof r[k][h]==='number'?r[k][h]:null,R=k=>n(k)===null?null:Math.round(n(k));if(['wind','dir','temp','pres'].some(k=>n(k)===null))continue;
+    o.push({t:(h%12||12)+' '+(h<12?'ص':'م'),i:o.length,w:R('wind'),g:n('gust')===null?null:Math.max(R('gust'),R('wind')),lo:R('wlo'),hi:R('whi'),dir:(R('dir')+180)%360,v:n('wave'),c:R('temp'),p:R('pres'),b:3})}
+  return o.length?o:base}
 const areaPick=()=>`<div class="filter" style="padding:10px 18px 8px"><label for="areaSel">جو منطقة<select id="areaSel">${AREAS.map(a=>`<option value="${a.id}" ${a===area?'selected':''}>${a.name}</option>`).join('')}</select></label></div>`;
 /* النسخة المنشورة على claude.ai ممنوع فيها الاتصال بالنت، فبيتحط معاها جو محفوظ وقت النشر في window.FB_SNAPSHOT */
 function useSnap(){const s=window.FB_SNAPSHOT,x=s&&s.areas&&s.areas[area.id];if(!x||!x.wj||!x.wj.hourly)return false;applyLive(x.wj,x.mj);live='snap';liveAt=s.at;return true}
@@ -2336,12 +2309,12 @@ function home(){
   /* طول الشريط: 40 عقدة = عرض الصف كله */
   const wp=x=>Math.min(100,Math.round(x/40*100));
   const P5=labs()&&w.pres&&w.pres.length===SLOTS.length;
-  const rows=SLOTS.map((t,i)=>{const wv=w.wind[i],g=w.gust?w.gust[i]:null,c=windBar(wv),a=wp(wv),b=wp(g===null?wv:g);
-    return `<div class="row wx" style="--wc:${windColor(wv)}"><span class="tm">${t}</span>
-    <span class="wind"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#0B2A3F" style="flex:none;transform:rotate(${w.dir[i]}deg)"><path d="M12 2l6 18-6-4-6 4z"/></svg><span>${wv} <span class="u">عقدة · ${dirName(w.dir[i])}</span><small>${[w.lo&&w.hi[i]>w.lo[i]?'من '+w.lo[i]+' لـ'+w.hi[i]:'',g===null?'':'هبّات '+g].filter(Boolean).join(' · ')}</small></span></span>
-    <span>${w.realWave?w.wave[i].toFixed(1)+' م':'—'}</span>
-    ${P5?`<span class="pr">${w.pres[i]}<small aria-label="${i?(w.pres[i]-w.pres[i-1]>=1?'بيطلع':w.pres[i-1]-w.pres[i]>=1?'بينزل':'ثابت'):''}">${i?(w.pres[i]-w.pres[i-1]>=1?'↑':w.pres[i-1]-w.pres[i]>=1?'↓':'–'):''}</small></span>`:''}
-    <span class="temp" style="background:linear-gradient(to bottom,${tempColor(w.temp[i])},#fff 170%)">${w.temp[i]}°</span>
+  const rows=wxRows(d,w).map((x,i,X)=>{const wv=x.w,g=x.g,c=windBar(wv),a=wp(wv),b=wp(g===null?wv:g),dp=X[i-x.b]?x.p-X[i-x.b].p:null;
+    return `<div class="row wx" style="--wc:${windColor(wv)}"><span class="tm">${x.t}</span>
+    <span class="wind"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#0B2A3F" style="flex:none;transform:rotate(${x.dir}deg)"><path d="M12 2l6 18-6-4-6 4z"/></svg><span>${wv} <span class="u">عقدة · ${dirName(x.dir)}</span><small>${[x.lo!==null&&x.hi>x.lo?'من '+x.lo+' لـ'+x.hi:'',g===null?'':'هبّات '+g].filter(Boolean).join(' · ')}</small></span></span>
+    <span>${x.v===null?'—':x.v.toFixed(1)+' م'}</span>
+    ${P5?`<span class="pr">${x.p}<small aria-label="${dp===null?'':dp>=1?'بيطلع':dp<=-1?'بينزل':'ثابت'}">${dp===null?'':dp>=1?'↑':dp<=-1?'↓':'–'}</small></span>`:''}
+    <span class="temp" style="background:linear-gradient(to bottom,${tempColor(x.c)},#fff 170%)">${x.c}°</span>
     <i class="wbar" style="background:linear-gradient(to left,${c} ${a}%,${c}66 ${a}% ${b}%,transparent ${b}%)"></i></div>`}).join('');
   /* شريط أيام فوق جدول الجو: أيام التوقعات، ومعاها اليوم المختار لو بعدها */
   const sd=fdays.some(x=>iso(x)===sel)?fdays:fdays.concat([d]);
@@ -2371,7 +2344,7 @@ function home(){
     <div><h2>${sWord(s.val)}${hq('score')}</h2><div class="muted">${gDate(d)} · ${hText(d)}</div>
     <div style="margin-top:6px">${tideChips}${s.conf?(s.conf.bad?' <span class="chip warn">التوقعات مختلفة</span>':(s.conf.ok&&!isFarFc(d)?' <span class="chip okc">توقع مؤكد</span>':'')):''}</div>
     <div class="muted" style="margin-top:6px">أهدى رياح الساعة ${SLOTS[s.best]} · الضغط ${s.stable?'مستقر':'بيتغير'}</div>${s.conf&&s.conf.bad?`<div class="muted" style="margin-top:6px"><b>نماذج الجو مش متفقة:</b> رياح النهار من ${s.conf.lo} لـ${s.conf.hi} عقدة حسب النموذج. راجع الجو تاني قبل الرحلة.</div>`:''}${isFarFc(d)?`<div class="muted" style="margin-top:6px"><b>توقع بعيد (بعد ${NEAR_DAYS} أيام):</b> الرياح ممكن تتغير${w.realWave?'':'، والموج تقريبي من الرياح'}. راجعه تاني قبل الرحلة.</div>`:''}${fishLine(d)}</div></div>${breakdown(s)}${strip}
-  <div class="card tbl${P5?' p5':''}" style="margin-top:8px">${supSeg()}${areaPick()}${supShow()?superTable(d):`<div class="row h"><span>الوقت</span><span>الرياح${hq('knot')}</span><span>الموج${hq('wave')}</span>${P5?`<span>الضغط${hq('pres')}<small style="display:block;font-size:10px">مليبار</small></span>`:''}<span style="text-align:center">الحرارة</span></div>${rows}${P5?presNote(w):''}<div class="muted" style="padding:10px 18px 4px;border-top:1px solid var(--line)">${w.lo?'رقم الرياح متوسط '+w.nm+' نماذج جو، و"من كذا لكذا" أقل وأعلى نموذج. ':''}الشريط تحت كل ساعة بطول سرعة الرياح${w.gust?'، والجزء الفاتح منه الهبّات (أعلى سرعة لحظية)':''}.</div>`}</div>`}
+  <div class="card tbl${P5?' p5':''}" style="margin-top:8px">${supSeg()}${areaPick()}<div class="row h"><span>الوقت</span><span>الرياح${hq('knot')}</span><span>الموج${hq('wave')}</span>${P5?`<span>الضغط${hq('pres')}<small style="display:block;font-size:10px">مليبار</small></span>`:''}<span style="text-align:center">الحرارة</span></div>${rows}${P5?presNote(w):''}<div class="muted" style="padding:10px 18px 4px;border-top:1px solid var(--line)">${w.lo?'رقم الرياح متوسط '+w.nm+' نماذج جو، و"من كذا لكذا" أقل وأعلى نموذج. ':''}الشريط تحت كل ساعة بطول سرعة الرياح${w.gust?'، والجزء الفاتح منه الهبّات (أعلى سرعة لحظية)':''}.</div></div>`}
   ${labs()?bestCard(d):''}
   ${tideCard(d)}
   ${moonCard(d)}
@@ -5673,7 +5646,6 @@ function render(){syncAreas();slackLoad();
   /* شريط الأيام: نرجّع مكان السحب، ولو اليوم المختار مش باين نجيبه في النص */
   if(view==="home"){const se=$("#dstrip"),el=se&&se.querySelector("[aria-pressed=true]");if(se){if(stripScroll!==null)se.scrollLeft=stripScroll;
     if(el){const a=el.getBoundingClientRect(),b=se.getBoundingClientRect();if(a.left<b.left+4||a.right>b.right-4)se.scrollLeft+=a.left-b.left-(b.width-a.width)/2}}}
-  if(view==='home')supPos();
   /* لينك رحلة متشارك: نفضل نوصل للرحلة لحد ما الجو يخلص تحميل (الصفحة بتترسم تاني) */
   if(scrollToTrip&&view==='trips'){const el=document.querySelector('[data-trip="'+scrollToTrip+'"]'),m=$('#main');
     if(el)m.scrollTo({top:m.scrollTop+el.getBoundingClientRect().top-m.getBoundingClientRect().top-90,behavior:'instant'});
@@ -5706,7 +5678,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');if(!a){if(e.target.id==='ovl')closeSheet();return}
   const act=a.dataset.act;const be=$('#bars');if(be)barScroll=be.scrollLeft;const se=$("#dstrip");if(se)stripScroll=se.scrollLeft;
   if(act==='day'){sel=a.dataset.d;render()}
-  else if(act==='super'){supOn=a.dataset.v==='1';lsSet('fishbook-super',supOn?'1':'0');supKey='';supAt=null;const y=$('#main').scrollTop;render();$('#main').scrollTop=y}
+  else if(act==='super'){supOn=a.dataset.v==='1';lsSet('fishbook-super',supOn?'1':'0');const y=$('#main').scrollTop;render();$('#main').scrollTop=y}
   else if(act==='goto'){sel=a.dataset.d;ensureH(sel);reveal=true;go('home')}
   else if(act==='more'){H+=30;render()}
   else if(act==='alert'){alerts[sel]=true;render()}
