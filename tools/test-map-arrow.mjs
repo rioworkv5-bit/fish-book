@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';import {serve,open,suite,wait} from './s
 const out=process.argv[2],s=await serve(),b=await open(),{t,end}=suite(),ev=b.ev;
 const shot=async n=>{if(out){await wait(1500);await b.shot(out+'/'+n+'.png')}};
 const sail=(lat,lon,brg,kts=8,secs=40)=>ev(`__gps.sail({lat:${lat},lon:${lon},brg:${brg},kts:${kts},secs:${secs}}).then(()=>1)`);
-const st=()=>ev("(()=>{const e=document.querySelector('.medot'),q=document.getElementById('mSteer');return{h:e.classList.contains('h'),st:e.classList.contains('st'),rot:((meRot%360)+360)%360,line:!!meLn,t:q.hidden?'':q.innerText.trim(),c:q.className}})()");
+const st=()=>ev("(()=>{const e=document.querySelector('.medot'),q=document.getElementById('mSteer');return{h:e.classList.contains('h'),st:e.classList.contains('st'),rot:((meRot%360)+360)%360,line:getComputedStyle(e.querySelector('.bm')).display==='block',t:q.hidden?'':q.innerText.trim(),c:q.className}})()");
 await b.go(s.url);await ev("Promise.all([recReady,trkReady]).then(()=>1)");await ev("go('map')");await b.until("!!(map&&BM&&landIx)");
 const live=()=>ev("({rec:recOn(),mw:meWatch!==null,lw:liveW!==null,ws:__gps.watchers,wake:__wake.held,n:track.length,fol:meFollow})");
 const near=()=>ev("Math.hypot(map.getCenter().lat-mePos.lat,map.getCenter().lng-mePos.lon)<.002");
@@ -20,8 +20,9 @@ await t('وقّف اللايف: بيقف ومابيرجعش لوحده. والإ
   await ev("__gps.deny=true;document.getElementById('mbLoc').click();1");await wait(150);assert.match(await ev("document.getElementById('mapBar').innerText"),/إذن الموقع/);assert.ok(!(await live()).lw);await ev("__gps.deny=false;mapNote='';mapBar();1")});
 await t('وإنت ماشي: سهم بيلف مع المركب وخط قدامها، والسهم مابيلفش لفة كاملة عند الشمال',async()=>{
   await ev("trackToggle().then(()=>1)");await sail(27.30,33.90,90);let x=await st();assert.ok(x.h&&!x.st&&x.line);assert.equal(Math.round(x.rot),90);assert.equal(x.t,'');
-  const l=await ev("(()=>{const q=meLn.getLayers()[0].getLatLngs();return distBrg({lat:q[0].lat,lon:q[0].lng},{lat:q[1].lat,lon:q[1].lng}).br})()");assert.ok(Math.abs(l-90)<=1,l);
+  await ev("document.querySelector('.medot').style.transition='none';1");const l=await ev("(()=>{const e=document.querySelector('.medot'),a=e.querySelector('.bm').getBoundingClientRect(),m=map.getContainer().getBoundingClientRect(),q=map.latLngToContainerPoint([mePos.lat,mePos.lon]);return[a.left+a.width/2-m.left-q.x,a.top+a.height/2-m.top-q.y]})()");assert.ok(l[0]>25&&Math.abs(l[1])<3,'الشعاع ناحية الشرق '+l);
   await sail(27.30,33.905,350);const a=await ev("meRot");await sail(27.305,33.905,10);assert.ok(Math.abs(await ev("meRot")-a-20)<1)});
+await ev("window.ahead=(p,br,m)=>{const k=Math.PI/180;return[p.lat+m*Math.cos(br*k)/111320,p.lon+m*Math.sin(br*k)/(111320*Math.cos(p.lat*k))]};1");
 await t('نقطة متعلّمة: يمين وشمال وصح وعكس، من كل اتجاه للمركب',async()=>{
   for(const h of [0,90,180,270])for(const [off,re,c] of [[0,/^ماشي صح$/,'ok'],[40,/يمينك 40°/,''],[-40,/شمالك 40°/,''],[90,/يمينك 90°/,'bad'],[180,/عكس/,'bad']]){
     await sail(27.30,33.90,h,8,8);await ev(`(()=>{const q=ahead(mePos,${h+off},9000);mapSel={t:'pin',lat:q[0],lon:q[1]};mapBar();return 1})()`);const x=await st();assert.match(x.t,re,h+'/'+off+' '+x.t);assert.equal(x.c,c)}

@@ -2411,7 +2411,7 @@ window.I18N_EN={
 "عكس الاتجاه":"Wrong way",
 "لف وارجع":"turn around",
 "وصلت":"You have arrived",
-"والسهم الأزرق هو مركبك واتجاهها، وفوق هيتكتب تلف يمين ولا شمال":"and the blue arrow is your boat and its direction. The top of the map tells you to turn right or left",
+"والسهم الأحمر هو مركبك واتجاهها، وفوق هيتكتب تلف يمين ولا شمال":"and the red arrow is your boat and its direction. The top of the map tells you to turn right or left",
 "السهم الأزرق":"Blue arrow",
 "مركبك واتجاهها وهي ماشية، والخط اللي قدامه هو طريقها لو كمّلت كده":"your boat and its direction while moving. The line ahead is where it goes if you keep this course",
 "ولو فاتح مسار أو مختار نقطة، بيتكتب فوق تلف على يمينك ولا على شمالك":"With a route open or a spot selected, the top of the map says turn right or left",
@@ -2445,5 +2445,7 @@ window.I18N_EN={
 "اختار ملف GPX":"Choose GPX file",
 "أو انسخ الرسالة اللي وصلتك على واتساب كلها والصقها هنا":"Or copy the whole WhatsApp message you received and paste it here",
 "مفيش كلام منسوخ. لو اللي معاك ملف من نافيونكس أو جارمن، دوس «اختار ملف GPX» واختاره":"Nothing copied as text. If you have a file from Navionics or Garmin, tap “Choose GPX file” and pick it",
-"الملف مابيتلصقش هنا. دوس «اختار ملف GPX» واختاره":"A file cannot be pasted here. Tap “Choose GPX file” and pick it"
+"الملف مابيتلصقش هنا. دوس «اختار ملف GPX» واختاره":"A file cannot be pasted here. Tap “Choose GPX file” and pick it",
+"السهم الأحمر":"The red arrow",
+"مركبك واتجاهها، والشعاع اللي طالع منه ناحية ما هي ماشية. وهي واقفة السهم بيبقى أبيض بحدود حمرا":"your boat and its heading; the beam points the way it is moving. When stopped, the arrow turns white with a red outline"
 };

@@ -428,11 +428,15 @@ main[hidden]{display:none}
 .mx span{position:absolute;left:16px;top:-34px;white-space:nowrap;background:#0E2A44;color:#fff;font:800 14px var(--font);border-radius:10px;padding:2px 10px;box-shadow:0 2px 8px rgba(0,0,0,.4);font-variant-numeric:tabular-nums}
 .mx span:empty{display:none}
 .medot{position:relative;transform-origin:50% 50%}
-.medot svg{display:none;position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;filter:drop-shadow(0 2px 3px rgba(4,12,20,.55))}
+.medot svg{display:none;position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;filter:drop-shadow(0 2px 3px rgba(4,12,20,.55))}
 .medot.h{background:none!important;border-color:transparent!important;box-shadow:none!important;transition:transform .5s ease-out}
 .medot.h svg{display:block}
 .medot.st{filter:grayscale(1);opacity:.65}
 .medot.cp svg path{fill:#fff;stroke:#E53935}
+/* الشعاع: طالع من راس السهم في اتجاه الحركة، والمركب ماشية بس */
+.medot svg.bm{display:none;width:34px;height:52px;margin:-64px 0 0 -17px;filter:none;animation:meBeam 1.6s ease-in-out infinite}
+.medot.h.mv svg.bm{display:block}
+@keyframes meBeam{50%{opacity:.8}}
 #mSteer{position:absolute;top:54px;left:50%;transform:translateX(-50%);z-index:1001;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 150px);padding:6px 14px;border-radius:18px;background:#B45309;color:#fff;font:800 17px/1.25 var(--font);text-align:center;box-shadow:0 4px 14px rgba(4,12,20,.45);pointer-events:none}
 #mSteer[hidden]{display:none}#mSteer.ok{background:#1B7A43}#mSteer.bad{background:#A61B1B}
 #mSteer svg{flex:none;width:24px;height:24px}
@@ -3202,7 +3206,7 @@ function enStart(){
 }
 function enSync(){
   const want=lang==='en'&&labs();
-  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=19';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
+  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=20';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
   else if(!want&&enOn)location.reload();
 }
 /* نوع الحساب: في الفري التغيير مفتوح. في باقة مدفوعة، النوع اللي باقتك مش بتغطيه محتاج ترقية الأول */
@@ -4208,7 +4212,7 @@ function mapBar(){
     <div class="rowbtns"><button class="btn" data-act="trkstart">سجّل تراك</button><button class="btn ghost" data-act="marksave">احفظ النقطة</button></div><div class="rowbtns"><button class="btn ghost" data-act="liveoff">وقّف اللايف</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`;
   else if(mapSel&&mapSel.t==='trk'){const t=trks.find(x=>x.id===mapSel.id);
     h=t?`<strong>تراك: ${esc(t.name)}</strong><span class="muted">${gDate(new Date(t.at))} · ${fmtTrkNm(t.nm)} ميل بحري</span>
-    <span class="muted">الخط البنفسجي هو التراك: الأخضر بدايته والأحمر نهايته. ابدأ تسجيل تراك وامشي عليه، والسهم الأزرق هو مركبك واتجاهها، وفوق هيتكتب تلف يمين ولا شمال.</span>
+    <span class="muted">الخط البنفسجي هو التراك: الأخضر بدايته والأحمر نهايته. ابدأ تسجيل تراك وامشي عليه، والسهم الأحمر هو مركبك واتجاهها، وفوق هيتكتب تلف يمين ولا شمال.</span>
     <div class="rowbtns">${meWatch===null?'<button class="btn" data-act="trkstart">ابدأ التسجيل</button>':''}${t.kind==='route'?'<button class="btn ghost" data-act="trkrev">اعكس الاتجاه</button>':''}<button class="btn ghost" data-act="trkhide">اقفل التراك</button></div>`:''}
   else if(mapSel&&mapSel.t==='catch'){const c=logs.find(x=>x.id===mapSel.id);
     h=c?`<strong>صيدة: ${esc(c.species)} · ${c.kg} كجم</strong><span class="muted">${gDate(fromIso(c.date))}${c.time?' · الساعة '+esc(c.time):''}${c.bait?' · طُعم: '+esc(c.bait):''}</span><div class="pos">${posText(c.lat,c.lon)}</div>${depthLine(c)}${fromMe(c)}
@@ -4482,7 +4486,7 @@ async function showMap(){
   map.on("click",e=>{
     if(rt&&rt.edit){if(rt.pts.length<60){rt.pts.push([e.latlng.lat,e.latlng.lng]);rt.msg='';drawRoute()}mapBar();return}
     mapSel={t:"pin",lat:e.latlng.lat,lon:e.latlng.lng};mapPin(mapSel);mapBar();fetchDepth(mapSel)});
-  map.on('move',mapCross);map.on('dragstart',()=>{if(meFollow){meFollow=false;setLocBtn();steerUi()}});map.on('zoomend',meLine);map.on('zoomstart',()=>{mapZm=true});map.on('zoomend',()=>{mapZm=false});
+  map.on('move',mapCross);map.on('dragstart',()=>{if(meFollow){meFollow=false;setLocBtn();steerUi()}});map.on('zoomstart',()=>{mapZm=true});map.on('zoomend',()=>{mapZm=false});
   {const far=()=>{const c=map.getContainer().classList,z=map.getZoom();c.toggle('far',z<13);c.toggle('vfar',z<10.5)};map.on('zoomend',far);far()}
   setMapBase(mapBase);map.on('moveend',baseSync);drawMarks();mapBar();loadDetail();bmStart();
   setTimeout(()=>{map.invalidateSize();mapApplyGo();mapCross()},0);
@@ -4975,7 +4979,7 @@ function openMapHelp(){
     <li><b>ابعت واستقبل</b>: من «طرحاتي» تختار طرحات وتبعتها لصاحبك، أو تلصق اللي وصلك. والتراكات من «تراكاتي».</li>
     <li><b>زرار للبحر</b>: يحمّل الخريطة على الموبايل عشان تشتغل من غير نت. اعملها وإنت على البر.</li>
     <li><b>زرار مكاني</b>: يوريك مكانك لايف وبيتحرك معاك طول ما الخريطة مفتوحة، ويرجّعك ليه لو حرّكت الخريطة. و<b>زرار التراك</b> اللي تحته: تبدأ منه التسجيل أو توقفه، وتفتح تراك محفوظ أو تقفله. لونه أحمر طول ما بيسجّل.</li>
-    <li><b>السهم الأزرق</b>: مركبك واتجاهها وهي ماشية، والخط اللي قدامه هو طريقها لو كمّلت كده. لو لسه ماتحركتش بتبان نقطة زرقا. ولو فاتح مسار أو مختار نقطة، بيتكتب فوق تلف على يمينك ولا على شمالك.</li>
+    <li><b>السهم الأحمر</b>: مركبك واتجاهها، والشعاع اللي طالع منه ناحية ما هي ماشية. وهي واقفة السهم بيبقى أبيض بحدود حمرا. ولو فاتح مسار أو مختار نقطة، بيتكتب فوق تلف على يمينك ولا على شمالك.</li>
     <li><b>البوصلة</b> (على الشمال فوق): القرص بيلف مع المركب، والرقم هو اتجاهك بالدرجات. وإنت ماشي بتاخد الاتجاه من الـGPS، وإنت واقف من بوصلة الموبايل. دوس عليها مرة عشان تشغّل بوصلة الموبايل.</li>
     <li>الشريط اللي تحت بيتصغّر بالسهم، ويرجع لما تدوس عليه.</li>
     <li>الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.</li></ul>
@@ -5501,7 +5505,7 @@ function recStop(){
 let liveAsk=false,liveNo=false,liveSeen=false;
 const liveOnMap=()=>view==='map'&&document.visibilityState!=='hidden'&&!!navigator.geolocation;
 const liveWant=()=>liveOnMap()&&meWatch===null&&lsGet('fishbook-gpslive','')==='1';
-function meOff(){meSpd=null;meHead=null;gps.anc=null;mvOk=false;mvN=0;meTurn();meLine();steerUi()}
+function meOff(){meSpd=null;meHead=null;gps.anc=null;mvOk=false;mvN=0;meTurn();steerUi()}
 function liveStart(){
   if(meWatch!==null)return;if(liveW!==null)navigator.geolocation.clearWatch(liveW);gps.start=Date.now();
   liveW=navigator.geolocation.watchPosition(gpsFix,e=>{if(e.code===1){liveNo=true;liveStop();if(mapSel&&mapSel.t==='me')mapSel=null;mapNote='محتاجين إذن الموقع عشان نوريك مكانك على الخريطة. اسمح بيه من إعدادات الموبايل.';mapBar()}},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
@@ -5612,11 +5616,10 @@ function recUi(){
   if(st){el.className=st.cls;setTx(el.children[1],st.b);setTx(el.children[2],st.s);setTx($('#trnB'),st.b);setTx($('#trnS'),st.s)}
   if(el.hidden===!!st){el.hidden=!st;if(map&&view==='map')setTimeout(()=>map.invalidateSize(),0)}
   if(b){b.classList.toggle('rec',recOn());b.classList.toggle('idle',!!st&&!recOn());b.setAttribute('aria-pressed',recOn())}}
-/* ----- السهم: اتجاه حركة المركب من الـGPS، وخط قدامها، و«لف يمين / لف شمال» -----
+/* ----- السهم: اتجاه حركة المركب من الـGPS، وشعاع قدامها، و«لف يمين / لف شمال» -----
    الاتجاه ده اتجاه الحركة مش اتجاه المقدمة: لو المركب واقفة أو بطيئة الـGPS مابيعرفوش، فالسهم بيفضل على آخر اتجاه ومابنقولش يمين ولا شمال. ولو الإشارة ضاعت السهم بيبقى رمادي. */
 const meMoving=()=>gpsOn()&&mvOk&&meHead!==null&&Date.now()-gps.any<15e3;
-const ahead=(p,br,m)=>{const k=Math.PI/180;return[p.lat+m*Math.cos(br*k)/111320,p.lon+m*Math.sin(br*k)/(111320*Math.cos(p.lat*k))]};
-let meRot=0,meLn=null;
+let meRot=0;
 /* ----- البوصلة -----
    وإنت ماشي: اتجاه حركة المركب من الـGPS (ده اللي بيتوثق فيه). وإنت واقف: بوصلة الموبايل نفسه لو متاحة.
    بوصلة أندرويد مغناطيسية، والانحراف في البحر الأحمر المصري حوالي 5 درجات شرق. الآيفون بيدّي الاتجاه جاهز. */
@@ -5667,12 +5670,6 @@ function cmpUi(){
   const sm=h===null?(!cmpOn?'دوس تشغّلها':cmpT?'واقف':'من غير بوصلة'):d[Math.round(r/45)%8]+' · '+(mv?'المركب':'الموبايل');
   const k=el.children[2];if(k._t!==sm){k._t=sm;k.textContent=sm}
   const c=h===null?'off':mv?'gps':'ph';if(el.className!==c)el.className=c}
-function meLine(){
-  if(!map)return;if(!mePos||!meMoving()){if(meLn){meLn.remove();meLn=null}return}
-  /* طوله اللي المركب هتمشيه في 10 دقايق، ومايقلش عن 110 نقطة على الشاشة عشان يبان */
-  const px=156543*Math.cos(mePos.lat*Math.PI/180)/Math.pow(2,map.getZoom()),pts=[[mePos.lat,mePos.lon],ahead(mePos,meHead,Math.max(meSpd*.5144*600,110*px))];
-  if(!meLn)meLn=L.layerGroup([L.polyline(pts,{color:'#fff',weight:6,opacity:.8,interactive:false}),L.polyline(pts,{color:'#0B5FB0',weight:3,interactive:false})]).addTo(map);
-  else meLn.eachLayer(l=>l.setLatLngs(pts))}
 function trkNear(p,from,to,late){
   if(!mePos||!p||p.length<2)return null;const ky=111320,kx=ky*Math.cos(mePos.lat*Math.PI/180);let b=null;
   for(let i=from||1,e=Math.min(to||p.length-1,p.length-1);i<=e;i++){const ax=(p[i-1][1]-mePos.lon)*kx,ay=(p[i-1][0]-mePos.lat)*ky,dx=(p[i][1]-p[i-1][1])*kx,dy=(p[i][0]-p[i-1][0])*ky,l=dx*dx+dy*dy;
@@ -5711,12 +5708,12 @@ function steerUi(){
   const el=$('#mSteer');if(!el)return;const x=steer(),h=x?(x.a===null?'':'<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate('+Math.round(x.a)+'deg)"><path d="M12 2l7 9h-4.4v11H9.4V11H5z" fill="#fff"/></svg>')+'<span>'+x.t+'</span>':'';
   el.hidden=!x;if(x&&el._h!==h){el._h=h;el.innerHTML=h;el.className=x.c}
   const w=$('#mapWrap');if(w)w.classList.toggle('fol',meFollow&&gpsOn())}
-const ME_ICON=()=>L.divIcon({className:'',html:'<span class="medot"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M23 3L37 40 23 32 9 40z" fill="#E53935" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></span>',iconSize:[18,18],iconAnchor:[9,9]});
+const ME_ICON=()=>L.divIcon({className:'',html:'<span class="medot"><svg class="bm" viewBox="0 0 34 52" aria-hidden="true"><defs><linearGradient id="meBm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFD54A"/><stop offset=".5" stop-color="#FFD54A" stop-opacity=".65"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></linearGradient></defs><path d="M15 52L3 3Q17-3 31 3L19 52z" fill="url(#meBm)"/></svg><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M23 3L37 40 23 32 9 40z" fill="#E53935" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></span>',iconSize:[18,18],iconAnchor:[9,9]});
 /* cp: السهم واخد اتجاهه من بوصلة الموبايل (المركب واقفة)، فشكله مفرّغ عشان مايتقريش إنه اتجاه المركب */
 function meArrow(){const el=meMk&&meMk.getElement()&&meMk.getElement().querySelector('.medot'),h=curHead();if(el&&gpsOn()){el.classList.add('h');el.classList.toggle('cp',!meMoving());meRot+=(((h===null?0:h)-meRot)%360+540)%360-180;el.style.transform='rotate('+meRot.toFixed(1)+'deg)'}}
 function meTurn(){cmpUi();const el=meMk&&meMk.getElement()&&meMk.getElement().querySelector('.medot');if(!el)return;const on=gpsOn();
   el.classList.toggle('h',on);el.classList.toggle('st',!gpsOn()||gps.weak||Date.now()-gps.any>30e3);
-  if(on)meArrow();meLine();steerUi()}
+  el.classList.toggle('mv',on&&meMoving());if(on)meArrow();steerUi()}
 /* زرار "مكاني" بيشغّل مكانك لايف (من غير تسجيل)، وزرار التراك لوحده للتسجيل. */
 function locSync(){const b=$('#mbLoc'),on=labs();
   if(b){b.setAttribute('aria-label',on?'هات مكاني دلوقتي':'تابع موقعي على الخريطة');b.title=on?'مكاني':'تابع موقعي'}}
