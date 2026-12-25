@@ -398,11 +398,12 @@ main[hidden]{display:none}
 .mbar .rowbtns .btn{min-height:44px;padding:0 12px;font-size:14px}
 .mk{display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#E0553B;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .mk.pin{background:var(--brand)}
-/* من بعيد: كل طرحة نقطة صغيرة على مكانها بالظبط، عشان الخريطة تبان. من قريب بترجع علامة كاملة */
-#map.far .mk:not(.pin),#map.far .cstm{position:absolute;box-sizing:border-box;width:9px;height:9px;min-width:0;padding:0;border:1.5px solid #fff;border-radius:50%;transform:none;box-shadow:0 1px 2px rgba(0,0,0,.5)}
-#map.far .mk:not(.pin){left:6.5px;top:21.5px}
-#map.far .cstm{left:5px;top:19.5px}
-#map.far .cstm svg,#map.far .cstm::before,#map.far .cstm::after{display:none}
+/* الطرحات والنقط على الخريطة: من قريب سمكة صغيرة في دايرة، ومن بعيد نقطة. من غير سن، ونصها على المكان بالظبط. mkw مساحة الدوسة */
+.mkw{display:flex;align-items:center;justify-content:center;width:28px;height:28px}
+.mkw .cstm{width:18px;height:18px}.mkw .cstm::after{display:none}.mkw.o .cstm{--fc:#E0553B}
+#map.far .mkw .cstm{box-sizing:border-box;width:9px;height:9px;border-width:1px;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+#map.vfar .mkw .cstm{width:6px;height:6px;border-width:.75px;box-shadow:none}
+#map.far .mkw svg{display:none}
 .ak{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;background:rgba(14,42,68,.88);color:#fff;font:600 10.5px var(--font);border-radius:999px;padding:0 7px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .ak.on{background:var(--accent)}
 .cl{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;font:400 10.5px var(--font);color:#FFE066;text-rendering:geometricPrecision;text-shadow:.7px .7px 0 #03111c,-.7px .7px 0 #03111c,.7px -.7px 0 #03111c,-.7px -.7px 0 #03111c;-webkit-font-smoothing:antialiased}
@@ -4276,7 +4277,7 @@ function drawMarks(){
   if(!map)return;markLy.clearLayers();areaLy.clearLayers();
   AREAS.forEach(a=>L.marker([a.lat,a.slon||a.lon],{icon:L.divIcon({className:'',html:`<span class="ak${a===area?' on':''}">${a.name}</span>`,iconSize:[0,0]}),keyboard:false})
     .on('click',()=>{mapPin(null);mapSel={t:'area',id:a.id};mapBar()}).addTo(areaLy));
-  marks.forEach(m=>L.marker([m.lat,m.lon],{icon:isCast(m)?L.divIcon({className:'',html:fishPin(m.c),iconSize:[19,24],iconAnchor:[9.5,24]}):mkIcon('mk',22),title:m.name})
+  marks.forEach(m=>L.marker([m.lat,m.lon],{icon:L.divIcon({className:'',html:`<span class="mkw${isCast(m)?'':' o'}">${fishPin(isCast(m)?m.c:'')}</span>`,iconSize:[28,28],iconAnchor:[14,14]}),title:m.name})
     .on("click",()=>{mapPin(null);mapSel={t:"mark",id:m.id};mapBar();fetchDepth(m)}).addTo(markLy));
   /* الأماكن اللي الريس علّمها من خبرته (وضع التجربة) */
   if(bmOn())known.forEach(k=>L.marker([k.lat,k.lon],{icon:L.divIcon({className:'',html:BM.knownPinHtml(k.type),iconSize:[30,30],iconAnchor:[15,36]}),title:k.name})
@@ -4285,7 +4286,7 @@ function drawMarks(){
   logs.filter(c=>typeof c.lat==='number'&&typeof c.lon==='number').forEach(c=>L.marker([c.lat,c.lon],{icon:L.divIcon({className:'',html:CATCH_ICON,iconSize:[28,28],iconAnchor:[14,14]}),title:c.species+' '+c.kg+' كجم'})
     .on('click',()=>{mapPin(null);mapSel={t:'catch',id:c.id};mapBar();fetchDepth(c)}).addTo(markLy));
 }
-/* علامة الطرحة: سمكة في دايرة صغيرة بلون من تلاتة (m.c: r أحمر، g أخضر، ومن غيره أزرق)، وسنّها على المكان بالظبط */
+/* علامة الطرحة: سمكة في دايرة صغيرة بلون من تلاتة (m.c: r أحمر، g أخضر، ومن غيره أزرق)، ونصها على المكان بالظبط */
 const FISH_COL=[['','أزرق'],['r','أحمر'],['g','أخضر']],fishC=c=>c==='r'||c==='g'?c:'';
 const fishPin=c=>'<span class="cstm '+fishC(c)+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#fff"><path d="M1.5 12.2C4.6 8 8.8 6.5 12.3 6.7l2.4-2.2.9 3c1.5.8 2.7 1.8 3.7 3l3.4-3c-.7 3.1-.7 5.9 0 9l-3.4-3c-1 1.3-2.2 2.3-3.7 3l-.7 2.6-2.4-1.9C8.8 17.4 4.6 16.2 1.5 12.2z"/><circle cx="6.6" cy="11.2" r="1.15" fill="var(--fc)"/></svg></span>';
 const CATCH_FISH='<svg aria-hidden="true" viewBox="0 0 24 24" fill="#fff"><path d="M2 12c4-6 11-6 15 0-4 6-11 6-15 0zm15 0l5-4v8z"/></svg>';
@@ -4482,7 +4483,7 @@ async function showMap(){
     if(rt&&rt.edit){if(rt.pts.length<60){rt.pts.push([e.latlng.lat,e.latlng.lng]);rt.msg='';drawRoute()}mapBar();return}
     mapSel={t:"pin",lat:e.latlng.lat,lon:e.latlng.lng};mapPin(mapSel);mapBar();fetchDepth(mapSel)});
   map.on('move',mapCross);map.on('dragstart',()=>{if(meFollow){meFollow=false;setLocBtn();steerUi()}});map.on('zoomend',meLine);map.on('zoomstart',()=>{mapZm=true});map.on('zoomend',()=>{mapZm=false});
-  {const far=()=>map.getContainer().classList.toggle('far',map.getZoom()<12);map.on('zoomend',far);far()}
+  {const far=()=>{const c=map.getContainer().classList,z=map.getZoom();c.toggle('far',z<13);c.toggle('vfar',z<10.5)};map.on('zoomend',far);far()}
   setMapBase(mapBase);map.on('moveend',baseSync);drawMarks();mapBar();loadDetail();bmStart();
   setTimeout(()=>{map.invalidateSize();mapApplyGo();mapCross()},0);
 }
@@ -5145,7 +5146,7 @@ function incFit(){if(!inc||!map)return;mapSel={t:'in'};mapPin(null);incDraw();co
 function incDraw(){
   if(!map)return;if(!incLy)incLy=L.layerGroup().addTo(map);incLy.clearLayers();if(!inc)return;
   inc.tracks.forEach(t=>trkLines(t.p,{color:'#FFB547',weight:4.5,opacity:.95,interactive:false},incLy));
-  inc.marks.forEach(m=>{const k=L.circleMarker([m.lat,m.lon],{radius:9,color:'#fff',weight:2.5,fillColor:m.dup?'#8A99A3':'#FFB547',fillOpacity:1,interactive:false,pane:'markerPane'}).addTo(incLy);if(inc.marks.length<=12)k.bindTooltip('<span translate="no">'+esc(m.name)+'</span>',{permanent:true,direction:'top',offset:[0,-8]})})}
+  inc.marks.forEach(m=>{const k=L.circleMarker([m.lat,m.lon],{radius:inc.marks.length>40?4:9,color:'#fff',weight:inc.marks.length>40?1:2.5,fillColor:m.dup?'#8A99A3':'#FFB547',fillOpacity:1,interactive:false,pane:'markerPane'}).addTo(incLy);if(inc.marks.length<=12)k.bindTooltip('<span translate="no">'+esc(m.name)+'</span>',{permanent:true,direction:'top',offset:[0,-8]})})}
 const incNew=()=>({M:inc.marks.filter(m=>!m.dup),T:inc.tracks.filter(t=>!t.dup)});
 function incBar(){
   const n=incNew(),k=n.M.length+n.T.length,dup=inc.marks.length+inc.tracks.length-k;
