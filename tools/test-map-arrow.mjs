@@ -7,8 +7,8 @@ const st=()=>ev("(()=>{const e=document.querySelector('.medot'),q=document.getEl
 await b.go(s.url);await ev("Promise.all([recReady,trkReady]).then(()=>1)");await ev("go('map')");await b.until("!!(map&&BM&&landIx)");
 const live=()=>ev("({rec:recOn(),mw:meWatch!==null,lw:liveW!==null,ws:__gps.watchers,wake:__wake.held,n:track.length,fol:meFollow})");
 const near=()=>ev("Math.hypot(map.getCenter().lat-mePos.lat,map.getCenter().lng-mePos.lon)<.002");
-await t('زرار مكاني: لايف من غير تسجيل. نقطة وإنت لسه ماتحركتش، وسهم لما تمشي، ويفضل ظاهر لما تقف',async()=>{
-  await ev("__gps.at(27.30,33.90,{});document.getElementById('mbLoc').click();1");await b.until("mapSel&&mapSel.t==='me'&&!!document.querySelector('.medot')");let x=await st(),l=await live();assert.ok(!x.h&&!x.t);assert.ok(l.lw&&!l.rec&&!l.mw&&l.ws===1&&l.wake===1,JSON.stringify(l));await shot('53-live-card');
+await t('زرار مكاني: لايف من غير تسجيل. سهم مفرّغ وإنت لسه ماتحركتش، ومليان لما تمشي، ويفضل ظاهر لما تقف',async()=>{
+  await ev("__gps.at(27.30,33.90,{});document.getElementById('mbLoc').click();1");await b.until("mapSel&&mapSel.t==='me'&&!!document.querySelector('.medot')");let x=await st(),l=await live();assert.ok(x.h&&!x.t&&!x.line);assert.ok(await ev("document.querySelector('.medot').classList.contains('cp')"),'واقف: السهم مفرّغ');assert.ok(l.lw&&!l.rec&&!l.mw&&l.ws===1&&l.wake===1,JSON.stringify(l));await shot('53-live-card');
   await ev("mapSel=null;mapBar();1");await sail(27.30,33.90,45);x=await st();l=await live();assert.ok(x.h&&x.line&&!x.st&&!x.t,JSON.stringify(x));assert.ok(!l.rec&&l.n===0);assert.equal(Math.round(x.rot),45);await wait(600);assert.ok(await near());await shot('54-live-moving');
   await ev("for(let i=0;i<30;i++){__clk.add(4);__gps.at(mePos.lat,mePos.lon,{speed:0})}1");x=await st();assert.ok(x.h&&!x.st&&!x.line,'واقف '+JSON.stringify(x))});
 await t('حرّكت الخريطة: مايشدكش، والزرار يرجّعك. وخرجت من الخريطة: الـGPS يقف، ورجعت: يشتغل لوحده',async()=>{

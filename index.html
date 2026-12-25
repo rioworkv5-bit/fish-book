@@ -422,11 +422,11 @@ main[hidden]{display:none}
 .mx span{position:absolute;left:16px;top:-34px;white-space:nowrap;background:#0E2A44;color:#fff;font:800 14px var(--font);border-radius:10px;padding:2px 10px;box-shadow:0 2px 8px rgba(0,0,0,.4);font-variant-numeric:tabular-nums}
 .mx span:empty{display:none}
 .medot{position:relative;transform-origin:50% 50%}
-.medot svg{display:none;position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;filter:drop-shadow(0 2px 3px rgba(4,12,20,.55))}
+.medot svg{display:none;position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;filter:drop-shadow(0 2px 3px rgba(4,12,20,.55))}
 .medot.h{background:none!important;border-color:transparent!important;box-shadow:none!important;transition:transform .5s ease-out}
 .medot.h svg{display:block}
 .medot.st{filter:grayscale(1);opacity:.65}
-.medot.cp svg path{fill:#fff;stroke:#1E88E5}
+.medot.cp svg path{fill:#fff;stroke:#E53935}
 #mSteer{position:absolute;top:54px;left:50%;transform:translateX(-50%);z-index:1001;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 150px);padding:6px 14px;border-radius:18px;background:#B45309;color:#fff;font:800 17px/1.25 var(--font);text-align:center;box-shadow:0 4px 14px rgba(4,12,20,.45);pointer-events:none}
 #mSteer[hidden]{display:none}#mSteer.ok{background:#1B7A43}#mSteer.bad{background:#A61B1B}
 #mSteer svg{flex:none;width:24px;height:24px}
@@ -838,6 +838,7 @@ html[dir=ltr] .tbl .row.h>span{font-size:10.4px;letter-spacing:-.1px}html[dir=lt
 .nal{background:var(--soft,#E8F6FA);border-radius:12px;padding:9px 12px;font-weight:700}.nal.bad{background:#FFF0D6;color:#7A4200}.nage{font-size:13px}.nage.old{color:#9A2B1E;font-weight:800}
 .card.seainfo{margin-top:12px;padding:6px 18px}.si{display:flex;gap:12px;padding:7px 0}.si+.si{border-top:1px solid var(--line)}.si>span:first-child{flex:0 0 74px}
 .trow.mdk{flex-wrap:wrap}
+#app.m2 #dayBar,#dayBar[hidden]{display:none!important}
 #dayBar{position:fixed;z-index:9;display:flex;justify-content:center;align-items:center;gap:7px;min-height:42px;padding:4px 10px;border:0;border-bottom:1px solid var(--line);background:#fff;color:var(--ink);font:800 14.5px var(--font);box-shadow:0 4px 12px rgba(14,42,68,.12);white-space:nowrap;cursor:pointer}#dayBar[hidden]{display:none}#dayBar .pill{min-height:0;padding-block:2px}
 </style>
 </head>
@@ -1368,7 +1369,7 @@ function moonDarkRow(d){const x=moonDark(d);if(!x)return '';
   return `<div class="trow mdk"><span>ساعات من غير قمر</span><span>${t}</span></div>`}
 /* ---------- اليوم والمنطقة ثابتين فوق وإنت نازل ---------- */
 function dayBar(){
-  let b=$('#dayBar');const m=$('#main'),c=view==='home'&&!tourOn?m.querySelector('.card.sum'):null,mr=m.getBoundingClientRect();
+  let b=$('#dayBar');const m=$('#main'),c=view==='home'&&!m.hidden&&!tourOn?m.querySelector('.card.sum'):null,mr=m.getBoundingClientRect();
   if(!c||c.getBoundingClientRect().bottom>mr.top+8){if(b)b.hidden=true;return}
   if(!b){b=document.createElement('button');b.id='dayBar';b.type='button';b.addEventListener('click',()=>{const e=$('#main .card.sum');if(e)e.scrollIntoView({block:'start',behavior:redMo()?'auto':'smooth'})});document.getElementById('app').appendChild(b)}
   const d=fromIso(sel),s=score(d);
@@ -5507,7 +5508,7 @@ function liveSync(){
   /* أول ما الخريطة تفتح: مكانك يظهر لوحده، من غير ما تدوس حاجة. بيقف بس لو الصياد نفسه وقّفه */
   if(w==='0'||!navigator.geolocation)return;
   /* أول مرة في الفتحة دي: الخريطة تروح لمكانك، إلا لو فاتحها على حاجة معينة */
-  if(!liveSeen){liveSeen=true;if(!mapSel&&!mapGo&&!inc&&!rt&&!trkOn)meFollow=true}
+  if(!liveSeen){liveSeen=true;if(!mapGo&&!inc)meFollow=true}
   liveStart()}
 async function trackToggle(){
   if(!navigator.geolocation){seaSay('الجهاز ده مش بيدّي الموقع.',{bad:1});return}
@@ -5641,6 +5642,9 @@ async function cmpStart(ask,quiet){
   if(typeof D.requestPermission==='function'){if(!ask)return false;let r='denied';try{r=await D.requestPermission()}catch(e){}
     if(r!=='granted'){if(!quiet)seaSay('بوصلة الموبايل محتاجة إذن «الحركة والاتجاه». وإنت ماشي الاتجاه هييجي من الـGPS من غيرها.',{ms:12000});return false}}
   cmpOn=true;lsSet('fishbook-cmp','1');cmpSync();return true}
+let cmpAsked=false;
+document.addEventListener('click',e=>{if(cmpAsked||cmpOn||view!=='map'||!e.target.closest||!e.target.closest('#mapWrap')||e.target.closest('#mCmp'))return;
+  const D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=='function')return;cmpAsked=true;cmpStart(true,true)},true);
 function cmpTap(){
   if(!cmpOn){cmpStart(true).then(ok=>{if(ok)seaSay('البوصلة اشتغلت. وإنت واقف بتاخد اتجاه الموبايل، فخلّي راسه ناحية مقدمة المركب.',{ms:9000})});return}
   seaSay(cmpT?'وإنت ماشي البوصلة بتاخد اتجاه المركب من الـGPS. وإنت واقف بتاخد اتجاه الموبايل نفسه، والمعدن والموتور بيلخبطوه.':'الموبايل ده مابيبعتش اتجاه بوصلة. الاتجاه هييجي من الـGPS أول ما المركب تتحرك.',{ms:12000})}
@@ -5700,10 +5704,10 @@ function steerUi(){
   const el=$('#mSteer');if(!el)return;const x=steer(),h=x?(x.a===null?'':'<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate('+Math.round(x.a)+'deg)"><path d="M12 2l7 9h-4.4v11H9.4V11H5z" fill="#fff"/></svg>')+'<span>'+x.t+'</span>':'';
   el.hidden=!x;if(x&&el._h!==h){el._h=h;el.innerHTML=h;el.className=x.c}
   const w=$('#mapWrap');if(w)w.classList.toggle('fol',meFollow&&gpsOn())}
-const ME_ICON=()=>L.divIcon({className:'',html:'<span class="medot"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M23 3L37 40 23 32 9 40z" fill="#1E88E5" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></span>',iconSize:[18,18],iconAnchor:[9,9]});
+const ME_ICON=()=>L.divIcon({className:'',html:'<span class="medot"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M23 3L37 40 23 32 9 40z" fill="#E53935" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></span>',iconSize:[18,18],iconAnchor:[9,9]});
 /* cp: السهم واخد اتجاهه من بوصلة الموبايل (المركب واقفة)، فشكله مفرّغ عشان مايتقريش إنه اتجاه المركب */
-function meArrow(){const el=meMk&&meMk.getElement()&&meMk.getElement().querySelector('.medot'),h=curHead();if(el&&h!==null&&gpsOn()){el.classList.add('h');el.classList.toggle('cp',!meMoving()&&cmpFresh());meRot+=((h-meRot)%360+540)%360-180;el.style.transform='rotate('+meRot.toFixed(1)+'deg)'}}
-function meTurn(){cmpUi();const el=meMk&&meMk.getElement()&&meMk.getElement().querySelector('.medot');if(!el)return;const hd=curHead(),on=hd!==null&&gpsOn();
+function meArrow(){const el=meMk&&meMk.getElement()&&meMk.getElement().querySelector('.medot'),h=curHead();if(el&&gpsOn()){el.classList.add('h');el.classList.toggle('cp',!meMoving());meRot+=(((h===null?0:h)-meRot)%360+540)%360-180;el.style.transform='rotate('+meRot.toFixed(1)+'deg)'}}
+function meTurn(){cmpUi();const el=meMk&&meMk.getElement()&&meMk.getElement().querySelector('.medot');if(!el)return;const on=gpsOn();
   el.classList.toggle('h',on);el.classList.toggle('st',!gpsOn()||gps.weak||Date.now()-gps.any>30e3);
   if(on)meArrow();meLine();steerUi()}
 /* زرار "مكاني" بيشغّل مكانك لايف (من غير تسجيل)، وزرار التراك لوحده للتسجيل. */
@@ -5932,7 +5936,7 @@ function render(){syncAreas();slackLoad();
   if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1')setTimeout(()=>{if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1'&&$('#ovl').hidden)startTour()},900);
   {const pk=plansLab()?testPlan:'free';if(document.documentElement.dataset.plan!==pk)document.documentElement.dataset.plan=pk;const hp=$('#hPlan');if(hp)hp.hidden=pk!=='max'}
   $('#hAcct').innerHTML=acctChip();const nc=$('#navCom');if(nc)nc.textContent=COM();enSync();
-  const isMap=view==='map';$('#main').hidden=isMap;$('#mapWrap').hidden=!isMap;if(!isMap&&mfs)mapFs(false);$('#app').classList.toggle('m2',isMap&&labs());liveSync();if(isMap&&!cmpOn)cmpStart(false);cmpSync();
+  const isMap=view==='map';$('#main').hidden=isMap;if(isMap){const d=$('#dayBar');if(d)d.hidden=true}$('#mapWrap').hidden=!isMap;if(!isMap&&mfs)mapFs(false);$('#app').classList.toggle('m2',isMap&&labs());liveSync();if(isMap&&!cmpOn)cmpStart(false);cmpSync();
   recUi();
   if(isMap){$('#main').innerHTML='';document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});showMap();return}
   if(view==='plans'&&!plansLab())view='home';
@@ -6415,6 +6419,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v74</div>
+<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v75</div>
 </body>
 </html>

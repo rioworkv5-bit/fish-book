@@ -4,7 +4,7 @@
 //   MAPC : ملفات الخريطة (data/). مابيتمسحش مع تحديث التطبيق، عشان اللي حمّل الخريطة للبحر مايلاقيهاش ضاعت.
 //          كل ملف متحفظ ومعاه بصمته (x-h)، وبيتجاب من جديد بس لو القايمة (data/map-files.json) بتقول إنه اتغيّر.
 // بيانات الجو (Open-Meteo) مش بتتحفظ هنا، التطبيق بيحفظها بنفسه في localStorage.
-const CACHE = 'fishbook-v74';
+const CACHE = 'fishbook-v75';
 const MAPC = 'fishbook-map-1'; // نفس الاسم في index.html
 const LIST = 'data/map-files.json';
 const FILES = ['./', './index.html', './yasser-faq.js', './prices.js', './fish-guide.js', './boat-map.js', './boat-data.js', './boat-rules.js', './i18n-en.js', './' + LIST, './manifest.webmanifest', './icons/icon-192.png', './icons/badge-96.png', './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css', './vendor/leaflet/images/layers.png', './vendor/leaflet/images/layers-2x.png', './vendor/leaflet/images/marker-icon.png', './vendor/leaflet/images/marker-icon-2x.png', './vendor/leaflet/images/marker-shadow.png'];
