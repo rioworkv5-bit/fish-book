@@ -2440,5 +2440,10 @@ window.I18N_EN={
 "اعكس الاتجاه":"Reverse direction",
 "اتعكس. هتمشي المسار من الطرف التاني":"Reversed. You will follow the route from the other end",
 "من غير بوصلة":"no compass",
-"الموبايل ده مابيبعتش اتجاه بوصلة. الاتجاه هييجي من الـGPS أول ما المركب تتحرك":"This phone sends no compass heading. The heading comes from GPS once the boat moves"
+"الموبايل ده مابيبعتش اتجاه بوصلة. الاتجاه هييجي من الـGPS أول ما المركب تتحرك":"This phone sends no compass heading. The heading comes from GPS once the boat moves",
+"من نافيونكس أو جارمن: دوس «اختار ملف» واختار ملف الـGPX اللي حفظته. الملف مابيتلصقش، بيتختار":"From Navionics or Garmin: tap “Choose file” and pick the GPX file you saved. A file cannot be pasted, it has to be chosen",
+"اختار ملف GPX":"Choose GPX file",
+"أو انسخ الرسالة اللي وصلتك على واتساب كلها والصقها هنا":"Or copy the whole WhatsApp message you received and paste it here",
+"مفيش كلام منسوخ. لو اللي معاك ملف من نافيونكس أو جارمن، دوس «اختار ملف GPX» واختاره":"Nothing copied as text. If you have a file from Navionics or Garmin, tap “Choose GPX file” and pick it",
+"الملف مابيتلصقش هنا. دوس «اختار ملف GPX» واختاره":"A file cannot be pasted here. Tap “Choose GPX file” and pick it"
 };

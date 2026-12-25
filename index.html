@@ -3195,7 +3195,7 @@ function enStart(){
 }
 function enSync(){
   const want=lang==='en'&&labs();
-  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=18';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
+  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=19';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
   else if(!want&&enOn)location.reload();
 }
 /* نوع الحساب: في الفري التغيير مفتوح. في باقة مدفوعة، النوع اللي باقتك مش بتغطيه محتاج ترقية الأول */
@@ -5113,9 +5113,11 @@ function sndSave(g,n){const u=URL.createObjectURL(new Blob([g],{type:'applicatio
 /* ---- الاستقبال: معاينة على الخريطة، وبعدين حفظ ---- */
 let inc=null,incLy=null;
 function openRecv(){
-  $('#sheet').innerHTML=`<h2>استقبل طرحات أو تراكات</h2><span class="muted">انسخ الرسالة اللي وصلتك على واتساب كلها، والصقها هنا. أو اختار ملف GPX.</span>
+  $('#sheet').innerHTML=`<h2>استقبل طرحات أو تراكات</h2><span class="muted">من نافيونكس أو جارمن: دوس «اختار ملف» واختار ملف الـGPX اللي حفظته. الملف مابيتلصقش، بيتختار.</span>
+  <div class="rowbtns"><button class="btn" type="button" data-act="inpick">اختار ملف GPX</button></div>
+  <span class="muted">أو انسخ الرسالة اللي وصلتك على واتساب كلها والصقها هنا:</span>
   <form id="inForm" novalidate><label for="inQ">الرسالة أو اللينك<textarea id="inQ" rows="3" dir="auto" autocomplete="off" spellcheck="false" translate="no"></textarea></label><div class="err" id="inErr" role="alert"></div>
-  <div class="rowbtns wrap"><button class="btn" type="submit">افتح</button>${navigator.clipboard&&navigator.clipboard.readText?'<button class="btn ghost" type="button" data-act="inpaste">الصق</button>':''}<button class="btn ghost" type="button" data-act="inpick">اختار ملف</button><button class="btn ghost" type="button" data-act="close">إلغاء</button></div></form>
+  <div class="rowbtns wrap"><button class="btn" type="submit">افتح</button>${navigator.clipboard&&navigator.clipboard.readText?'<button class="btn ghost" type="button" data-act="inpaste">الصق</button>':''}<button class="btn ghost" type="button" data-act="close">إلغاء</button></div></form>
   <input type="file" id="inFile" hidden aria-label="ملف GPX"><span class="muted">هتشوفهم على الخريطة الأول، ومفيش حاجة بتتحفظ غير لما تدوس حفظ.</span>`;
   $('#ovl').hidden=false}
 async function inOpen(s){
@@ -5158,6 +5160,9 @@ function incEnd(){inc=null;incDraw();if(mapSel&&mapSel.t==='in')mapSel=null;mapB
 /* لينك اتفتح: #in=... بيتشال من العنوان على طول عشان مايفضلش في السجل */
 function inHash(){
   const h=location.hash||'';if(!/^#in=/.test(h))return false;history.replaceState(null,'',location.pathname+location.search+'#map');inOpen(h);return true}
+/* لصق ملف (مش كلام) جوه خانة الاستقبال: نفتحه زي «اختار ملف» */
+document.addEventListener('paste',e=>{if(!e.target||e.target.id!=='inQ')return;const c=e.clipboardData,f=c&&c.files&&c.files[0];
+  if(f){e.preventDefault();inFileRead(f)}else if(c&&!(c.getData('text')||'').trim()){const x=$('#inErr');if(x)x.textContent='الملف مابيتلصقش هنا. دوس «اختار ملف GPX» واختاره.'}});
 document.addEventListener('change',e=>{if(e.target.id==='inFile'){inFileRead(e.target.files&&e.target.files[0]);e.target.value=''}else if(cstSel&&e.target.dataset&&e.target.dataset.cst){const id=Number(e.target.value);if(e.target.checked)cstSel.add(id);else cstSel.delete(id);cstBtn()}});
 const cstBtn=()=>{const b=$('#cstGo');if(b){b.disabled=!cstSel.size;b.textContent='ابعت المختار ('+cstSel.size+')'}};
 function gotoPos(p){
@@ -5485,7 +5490,7 @@ function recStop(){
   liveSync();if(!gpsOn())meOff()}
 /* ----- مكانك لايف: شغال طول ما الخريطة مفتوحة قدامك، من غير تسجيل -----
    fishbook-gpslive: '1' شغّله، '0' وقّفه، ومن غيرها بيشتغل لوحده لو إذن الموقع متاح من قبل كده */
-let liveAsk=false,liveNo=false;
+let liveAsk=false,liveNo=false,liveSeen=false;
 const liveOnMap=()=>view==='map'&&document.visibilityState!=='hidden'&&!!navigator.geolocation;
 const liveWant=()=>liveOnMap()&&meWatch===null&&lsGet('fishbook-gpslive','')==='1';
 function meOff(){meSpd=null;meHead=null;gps.anc=null;mvOk=false;mvN=0;meTurn();meLine();steerUi()}
@@ -5499,9 +5504,11 @@ function liveStop(){
 function liveSync(){
   if(meWatch!==null)return;if(!liveOnMap()){if(liveW!==null){const f=meFollow;liveStop();meFollow=f}return}
   if(liveW!==null||liveNo)return;const w=lsGet('fishbook-gpslive','');
-  if(w==='1'){liveStart();return}
-  if(w===''&&!liveAsk&&navigator.permissions&&navigator.permissions.query){liveAsk=true;
-    navigator.permissions.query({name:'geolocation'}).then(p=>{liveAsk=false;if(p.state==='granted'&&liveOnMap()&&!gpsOn())liveStart()}).catch(()=>{liveAsk=false})}}
+  /* أول ما الخريطة تفتح: مكانك يظهر لوحده، من غير ما تدوس حاجة. بيقف بس لو الصياد نفسه وقّفه */
+  if(w==='0'||!navigator.geolocation)return;
+  /* أول مرة في الفتحة دي: الخريطة تروح لمكانك، إلا لو فاتحها على حاجة معينة */
+  if(!liveSeen){liveSeen=true;if(!mapSel&&!mapGo&&!inc&&!rt&&!trkOn)meFollow=true}
+  liveStart()}
 async function trackToggle(){
   if(!navigator.geolocation){seaSay('الجهاز ده مش بيدّي الموقع.',{bad:1});return}
   if(!canSea('track')){lockSheet('track','سجّل رحلتك','خط سيرك في البحر بيتسجل ويتحفظ وترجعله تاني.');return}
@@ -6065,7 +6072,7 @@ document.addEventListener('click',e=>{
   else if(act==='sndcopy')sndCopy();
   else if(act==='sndfile')sndFile();
   else if(act==='recv')openRecv();
-  else if(act==='inpaste')navigator.clipboard.readText().then(t=>{const q=$('#inQ');if(q)q.value=t||''}).catch(()=>{const e=$('#inErr');if(e)e.textContent='الموبايل مسمحش باللصق. دوس جوه الخانة واختار «لصق».'});
+  else if(act==='inpaste')navigator.clipboard.readText().then(t=>{const q=$('#inQ');if(q)q.value=t||'';if(!(t||'').trim()){const e=$('#inErr');if(e)e.textContent='مفيش كلام منسوخ. لو اللي معاك ملف من نافيونكس أو جارمن، دوس «اختار ملف GPX» واختاره.'}}).catch(()=>{const e=$('#inErr');if(e)e.textContent='الموبايل مسمحش باللصق. دوس جوه الخانة واختار «لصق».'});
   else if(act==='inpick'){const f=$('#inFile');if(f)f.click()}
   else if(act==='insave'){if(inc){const n=incNew();incSave(n.M,n.T)}}
   else if(act==='insel')openIncSel();
@@ -6408,6 +6415,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v73</div>
+<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v74</div>
 </body>
 </html>
