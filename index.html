@@ -422,8 +422,31 @@ main[hidden]{display:none}
 .mx span{position:absolute;left:16px;top:-34px;white-space:nowrap;background:#0E2A44;color:#fff;font:800 14px var(--font);border-radius:10px;padding:2px 10px;box-shadow:0 2px 8px rgba(0,0,0,.4);font-variant-numeric:tabular-nums}
 .mx span:empty{display:none}
 .medot{position:relative;transform-origin:50% 50%}
-.medot i{display:none;position:absolute;left:50%;top:-15px;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom:11px solid #1E88E5;filter:drop-shadow(0 0 1px #fff)}
-.medot.h i{display:block}
+.medot svg{display:none;position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;filter:drop-shadow(0 2px 3px rgba(4,12,20,.55))}
+.medot.h{background:none!important;border-color:transparent!important;box-shadow:none!important;transition:transform .5s ease-out}
+.medot.h svg{display:block}
+.medot.st{filter:grayscale(1);opacity:.65}
+.medot.cp svg path{fill:#fff;stroke:#1E88E5}
+#mSteer{position:absolute;top:54px;left:50%;transform:translateX(-50%);z-index:1001;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 150px);padding:6px 14px;border-radius:18px;background:#B45309;color:#fff;font:800 17px/1.25 var(--font);text-align:center;box-shadow:0 4px 14px rgba(4,12,20,.45);pointer-events:none}
+#mSteer[hidden]{display:none}#mSteer.ok{background:#1B7A43}#mSteer.bad{background:#A61B1B}
+#mSteer svg{flex:none;width:24px;height:24px}
+#mapWrap.tp #mSteer{top:128px}#app:has(#recBar.warn) #mSteer,#app:has(#recBar.bad) #mSteer{top:96px}#app:has(#recBar.warn) #mapWrap.tp #mSteer,#app:has(#recBar.bad) #mapWrap.tp #mSteer{top:170px}
+#mapWrap.fol .mx i{opacity:0}
+/* البوصلة: القرص بيلف والعلامة اللي فوق ثابتة، زي بوصلة المركب */
+#mCmp{position:absolute;left:12px;top:118px;z-index:1000;width:78px;padding:4px 0 5px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:rgba(12,23,34,.62);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 8px 24px rgba(4,12,20,.35);color:#fff;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font:700 13px/1.2 var(--font)}
+#mapWrap.tp #mCmp{top:190px}
+#mCmp[hidden]{display:none}
+#mCmp::before{content:'';width:0;height:0;border:6px solid transparent;border-bottom:0;border-top:8px solid #FFB020;margin-bottom:-3px;position:relative;z-index:1}
+#mCmp .cface{position:relative;display:block;width:62px;height:62px}
+#mCmp svg.dl{width:62px;height:62px;display:block;transform:rotate(var(--r,0deg));transition:transform .25s linear}
+#mCmp svg.dl line{stroke:rgba(255,255,255,.55);stroke-width:1.2}
+/* الحروف بتلف عكس القرص فبتفضل معدولة */
+#mCmp svg.dl text{fill:#fff;font:800 12px var(--font);text-anchor:middle;transform-box:fill-box;transform-origin:center;transform:rotate(calc(-1*var(--r,0deg)));transition:transform .25s linear}
+#mCmp svg.dl text.n{fill:#FF6B5E}
+#mCmp svg.bt{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px}
+#mCmp b{font:800 16px/1.15 var(--font);font-variant-numeric:tabular-nums;direction:ltr}
+#mCmp small{font:700 12px/1.2 var(--font);opacity:.9}
+#mCmp.off svg.dl{opacity:.55}
 #mbTrk{position:absolute;bottom:0;right:54px}
 .sgt{display:inline-block;white-space:nowrap;font-size:11px;background:#0B2A3F;color:#fff;border-radius:8px;padding:1px 6px;transform:translate(-50%,-50%);opacity:.92}
 .sightgrid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -841,6 +864,8 @@ html[dir=ltr] .tbl .row.h>span{font-size:10.4px;letter-spacing:-.1px}html[dir=lt
   </div>
   <div class="mx" aria-hidden="true"><i></i><em id="mapXn"></em><span id="mapXd"></span><b id="mapXf"></b></div>
   <div id="mTop" hidden aria-live="off"></div>
+  <div id="mSteer" hidden></div>
+  <button id="mCmp" class="off" type="button" data-act="cmptap" aria-label="البوصلة: اتجاه المركب" hidden><span class="cface" aria-hidden="true"><svg class="dl" viewBox="0 0 64 64" translate="no"></svg><svg class="bt" viewBox="0 0 46 46"><path d="M23 3L37 40 23 32 9 40z" fill="#1E88E5" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></span><b translate="no">--</b><small></small></button>
   <div id="mLeg" hidden></div>
   <button class="mxb" id="mxW" data-act="mxwx" aria-label="الجو عند نص الخريطة" title="الجو هنا"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="3"/><path d="M8 3v1M3 9h1M4.5 5.5l.7.7M11.5 5.5l-.7.7"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A3 3 0 0 0 8 20z" fill="#fff"/></svg></button>
   <button class="mxb" id="mxI" data-act="mxinfo" aria-label="معلومات عن نص الخريطة" title="إيه هنا؟">؟</button>
@@ -3170,7 +3195,7 @@ function enStart(){
 }
 function enSync(){
   const want=lang==='en'&&labs();
-  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=15';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
+  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=18';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
   else if(!want&&enOn)location.reload();
 }
 /* نوع الحساب: في الفري التغيير مفتوح. في باقة مدفوعة، النوع اللي باقتك مش بتغطيه محتاج ترقية الأول */
@@ -4163,18 +4188,21 @@ const mkIcon=(cls,size)=>L.divIcon({className:'',html:`<span class="${cls}"></sp
 function mapBar(){
   const el=$('#mapBar');if(!el)return;let h;
   
-  const put=x=>{if(el._h!==x){el._h=x;el.innerHTML=x}}; /* مانعيدش الرسم لو مفيش حاجة اتغيرت: الدوسة بتضيع لو الزرار اتبدّل تحت الصباع */
+  if(!el._hk){el._hk=1;const up=()=>setTimeout(()=>{el._dn=false;if(el._pd){el._pd=false;mapBar()}},80);
+    el.addEventListener('pointerdown',()=>{el._dn=true});['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,up))}
+  /* صباع الصياد على الكارت: نستنى لما يرفعه وبعدين نرسم، عشان الدوسة ماتضيعش */
+  const put=x=>{if(el._h===x)return;if(el._dn){el._pd=true;return}el._h=x;el.innerHTML=x}; /* مانعيدش الرسم لو مفيش حاجة اتغيرت: الدوسة بتضيع لو الزرار اتبدّل تحت الصباع */
   if(rt&&!mapSel){el.classList.remove('min','dock');put(routeBar());return}
   locSync();sightSync();
   if(mapSel&&mapSel.t==='in'&&inc)h=incBar();
   else if(mapSel&&mapSel.t==='ar'&&ar)h=arBar();
   else if(mapSel&&mapSel.t==='me')h=`<strong>مكانك دلوقتي</strong><div class="pos">${posText(mapSel.lat,mapSel.lon)}</div>
-    <span class="muted">دقة الموبايل: حوالي ${mapSel.acc} متر${mapSel.acc>50?'. ضعيفة، استنى شوية في مكان مفتوح ودوس على الزرار تاني.':''} · الموقع ده مرة واحدة، مش تتبع.</span>${depthLine(mapSel)}
-    <div class="rowbtns"><button class="btn" data-act="trkstart">سجّل تراك</button><button class="btn ghost" data-act="marksave">احفظ النقطة</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`;
+    <span class="muted">دقة الموبايل: حوالي ${mapSel.acc} متر${mapSel.acc>50?'. ضعيفة، استنى شوية في مكان مفتوح ودوس على الزرار تاني.':''} · لايف وبيتحرك معاك، من غير تسجيل.</span>${depthLine(mapSel)}
+    <div class="rowbtns"><button class="btn" data-act="trkstart">سجّل تراك</button><button class="btn ghost" data-act="marksave">احفظ النقطة</button></div><div class="rowbtns"><button class="btn ghost" data-act="liveoff">وقّف اللايف</button><button class="btn ghost" data-act="mapclear">قفل</button></div>`;
   else if(mapSel&&mapSel.t==='trk'){const t=trks.find(x=>x.id===mapSel.id);
     h=t?`<strong>تراك: ${esc(t.name)}</strong><span class="muted">${gDate(new Date(t.at))} · ${fmtTrkNm(t.nm)} ميل بحري</span>
-    <span class="muted">الخط البنفسجي هو التراك: الأخضر بدايته والأحمر نهايته. ابدأ تسجيل تراك وامشي عليه، والنقطة الزرقا هتوريك انت فين منه.</span>
-    <div class="rowbtns">${meWatch===null?'<button class="btn" data-act="trkstart">ابدأ التسجيل</button>':''}<button class="btn ghost" data-act="trkhide">اقفل التراك</button></div>`:''}
+    <span class="muted">الخط البنفسجي هو التراك: الأخضر بدايته والأحمر نهايته. ابدأ تسجيل تراك وامشي عليه، والسهم الأزرق هو مركبك واتجاهها، وفوق هيتكتب تلف يمين ولا شمال.</span>
+    <div class="rowbtns">${meWatch===null?'<button class="btn" data-act="trkstart">ابدأ التسجيل</button>':''}${t.kind==='route'?'<button class="btn ghost" data-act="trkrev">اعكس الاتجاه</button>':''}<button class="btn ghost" data-act="trkhide">اقفل التراك</button></div>`:''}
   else if(mapSel&&mapSel.t==='catch'){const c=logs.find(x=>x.id===mapSel.id);
     h=c?`<strong>صيدة: ${esc(c.species)} · ${c.kg} كجم</strong><span class="muted">${gDate(fromIso(c.date))}${c.time?' · الساعة '+esc(c.time):''}${c.bait?' · طُعم: '+esc(c.bait):''}</span><div class="pos">${posText(c.lat,c.lon)}</div>${depthLine(c)}${fromMe(c)}
     <div class="rowbtns"><button class="btn ghost" data-act="mapclear">قفل</button></div>`:''}
@@ -4353,7 +4381,9 @@ async function loadDetail(){
       pts:FISH_SPOTS.map(f=>({t:"fish",n:f.n,lat:f.lat,lon:f.lon})).concat(r.reefs.filter(x=>x.n).map(x=>({t:'reef',n:x.n,lat:x.c[1]/r.q,lon:x.c[0]/r.q})).concat(r.pts.map(p=>({t:p.t,n:p.n||'',a:p.a||'',lat:p.y/r.q,lon:p.x/r.q}))))};
     lblLy=L.layerGroup().addTo(map);
     map.attributionControl.addAttribution('أعماق وخطوط: GMRT · شعاب وأسماء: © OpenStreetMap, GeoNames · منصات: Contains modified Copernicus Sentinel-1 data 2026');
-    map.on('moveend',mapDetail);reefExtra();mapDetail();
+    map.on('moveend',()=>{const k=detAt,c=map.getCenter(),z=map.getSize();
+      /* تحريكة صغيرة (زي متابعة المركب): العلامات والأسامي زي ما هي */
+      if(k&&k.z===map.getZoom()&&k.w===z.x&&k.h===z.y&&map.latLngToContainerPoint(k.c).distanceTo(map.latLngToContainerPoint(c))<40)return;mapDetail()});reefExtra();mapDetail();
   }catch(e){detLoad=false}
 }
 /* الخطوط الجاهزة (contours.json): احتياطي بس، لو كود الألوان (boat-map.js) أو شبكة العمق متحملوش */
@@ -4376,9 +4406,10 @@ function reefExtra(){
 /* الشعاب اللي على الخريطة دلوقتي: الأطلس والناقص منه، أو OpenStreetMap لوحدها لحد ما الأطلس يتحمل */
 const reefLys=()=>bmOn()&&atReef?(osmReef?[atReef,osmReef]:[atReef]):det?[det.reef]:[];
 /* بيتنادى مع كل تحريك: يظهر المستويات المناسبة للتكبير ويرسم الأرقام والأسماء اللي جوه الشاشة بس */
+let detAt=null;
 function mapDetail(){
   $('#mbDet').setAttribute('aria-pressed',detOn);
-  if(!map)return;bmSync();if(!det)return;const z=map.getZoom(),b=map.getBounds(),sat=mapBase==='sat'||(bmOn()&&shadeOn&&!!shadeLy),reefRed=bmOn()&&shadeOn&&mapBase!=='sat';
+  if(!map)return;{const z=map.getSize();detAt={z:map.getZoom(),c:map.getCenter(),w:z.x,h:z.y}}bmSync();if(!det)return;const z=map.getZoom(),b=map.getBounds(),sat=mapBase==='sat'||(bmOn()&&shadeOn&&!!shadeLy),reefRed=bmOn()&&shadeOn&&mapBase!=='sat';
   for(const k in det.lv){const ly=det.lv[k].ly,on=detOn&&!(bmOn()&&(!slOn||z>=11))&&(z>=10||(z>=8&&CMID.includes(+k))||CMAIN.includes(+k));
     if(on){ly.setStyle({color:sat?'#EAF7FF':'#1F5F8B'});if(!map.hasLayer(ly))ly.addTo(map)}else map.removeLayer(ly)}
   /* الشعاب: حد واضح لوحده (غير خطوط العمق) ومليان خفيف، من غير ما نخمّن ليها عمق */
@@ -4444,7 +4475,7 @@ async function showMap(){
   map.on("click",e=>{
     if(rt&&rt.edit){if(rt.pts.length<60){rt.pts.push([e.latlng.lat,e.latlng.lng]);rt.msg='';drawRoute()}mapBar();return}
     mapSel={t:"pin",lat:e.latlng.lat,lon:e.latlng.lng};mapPin(mapSel);mapBar();fetchDepth(mapSel)});
-  map.on('move',mapCross);map.on('dragstart',()=>{if(meFollow){meFollow=false;setLocBtn()}});
+  map.on('move',mapCross);map.on('dragstart',()=>{if(meFollow){meFollow=false;setLocBtn();steerUi()}});map.on('zoomend',meLine);map.on('zoomstart',()=>{mapZm=true});map.on('zoomend',()=>{mapZm=false});
   setMapBase(mapBase);map.on('moveend',baseSync);drawMarks();mapBar();loadDetail();bmStart();
   setTimeout(()=>{map.invalidateSize();mapApplyGo();mapCross()},0);
 }
@@ -4516,7 +4547,7 @@ function crossFish(d){
   const hereNames=[...new Set([...(sights||[]),...(pubSights||[])].filter(s=>Math.abs(s.lat-rp.lat)<0.01&&Math.abs(s.lon-rp.lng)<0.01).map(s=>s.fish))];
   const tt=t+(hereNames.length?' · مسجّل هنا: '+hereNames.join('، '):'');
   crossFishMemo={k,t:tt};return tt}
-function crossSet(t,d){const el=$('#mapXd');if(el)el.textContent=t;const f=$('#mapXf');if(f)f.textContent=typeof d==='number'?crossFish(d):''}
+function crossSet(t,d){setTx($('#mapXd'),t);setTx($('#mapXf'),typeof d==='number'?crossFish(d):'')}
 /* اسم المكان اللي علامة النص واقفة عليه: ريك أو بريمة أو طرحة أو نقطة محفوظة أو موقع معروف.
    أقرب واحد في حدود 26 نقطة على الشاشة، ومن الطبقات الظاهرة بس */
 function crossName(){
@@ -4536,6 +4567,7 @@ function mapCross(){
   if(bmOn()&&landIx){if(landIx.onLand(c.lat,c.lng)){crossSeq++;crossSet('بر');return}const b=bestDepth(c.lat,c.lng);if(b&&b.d!==null&&(b.src!=='world'||b.d>=.5)){crossSeq++;crossSet(b.d<.5?(enOn?'< 1 m':'أقل من متر'):crossText(b.d,b.ap),b.d);return}if(d!==null&&d<0.5){crossSeq++;crossSet('جنب البر',0);return}}
   if(d!==null){crossSeq++;crossSet(crossText(d,true),d);return}
   /* بره الشبكة: نستنى الخريطة تقف وبعدين نسأل النت */
+  if(navigator.onLine===false){crossSeq++;crossSet('—');return}
   crossSet('…');const seq=++crossSeq;
   crossT=setTimeout(async()=>{
     try{const j=await getJson('https://www.gmrt.org/services/PointServer?longitude='+c.lng.toFixed(4)+'&latitude='+c.lat.toFixed(4)+'&format=json'),n=parseFloat(j&&j.elevation);
@@ -4934,7 +4966,9 @@ function openMapHelp(){
     <li><b>زرار الطرحة</b> (الدبوس اللي على اليمين): يحفظ طرحة في مكانك أو في مكان العلامة اللي في النص، ومعاها الوقت والعمق.</li>
     <li><b>ابعت واستقبل</b>: من «طرحاتي» تختار طرحات وتبعتها لصاحبك، أو تلصق اللي وصلك. والتراكات من «تراكاتي».</li>
     <li><b>زرار للبحر</b>: يحمّل الخريطة على الموبايل عشان تشتغل من غير نت. اعملها وإنت على البر.</li>
-    <li><b>زرار مكاني</b>: يجيب مكانك مرة واحدة. و<b>زرار التراك</b> اللي تحته: تبدأ منه التسجيل أو توقفه، وتفتح تراك محفوظ أو تقفله. لونه أحمر طول ما بيسجّل.</li>
+    <li><b>زرار مكاني</b>: يوريك مكانك لايف وبيتحرك معاك طول ما الخريطة مفتوحة، ويرجّعك ليه لو حرّكت الخريطة. و<b>زرار التراك</b> اللي تحته: تبدأ منه التسجيل أو توقفه، وتفتح تراك محفوظ أو تقفله. لونه أحمر طول ما بيسجّل.</li>
+    <li><b>السهم الأزرق</b>: مركبك واتجاهها وهي ماشية، والخط اللي قدامه هو طريقها لو كمّلت كده. لو لسه ماتحركتش بتبان نقطة زرقا. ولو فاتح مسار أو مختار نقطة، بيتكتب فوق تلف على يمينك ولا على شمالك.</li>
+    <li><b>البوصلة</b> (على الشمال فوق): القرص بيلف مع المركب، والرقم هو اتجاهك بالدرجات. وإنت ماشي بتاخد الاتجاه من الـGPS، وإنت واقف من بوصلة الموبايل. دوس عليها مرة عشان تشغّل بوصلة الموبايل.</li>
     <li>الشريط اللي تحت بيتصغّر بالسهم، ويرجع لما تدوس عليه.</li>
     <li>الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.</li></ul>
   ${exMarks()}<div>${explainBtn('map')}</div><div class="rowbtns"><button class="btn" data-act="close">تمام</button></div>`;
@@ -5285,14 +5319,17 @@ function bmSync(){
   if(boatLy){if(show&&map.getZoom()>=13){if(!map.hasLayer(boatLy))boatLy.addTo(map)}else map.removeLayer(boatLy)}
   if(mapLy.sea&&map.hasLayer(mapLy.sea))mapLy.sea.setZIndex(10)}
 /* الشريط اللي فوق: المسافة للهدف، والسرعة، ووقت الوصول */
-function bmTop(){
-  const el=$('#mTop');if(!el||!bmOn())return;
+function mapTarget(){
   let tg=null;if(mapSel){if(typeof mapSel.lat==='number'&&mapSel.t!=='me')tg=mapSel;else if(mapSel.t==='mark')tg=marks.find(x=>x.id===mapSel.id);else if(mapSel.t==='catch')tg=logs.find(x=>x.id===mapSel.id);
     else if(mapSel.t==='known')tg=known.find(x=>x.id===mapSel.id);else if(mapSel.t==='area'){const a=AREAS.find(x=>x.id===mapSel.id);if(a)tg={lat:a.lat,lon:a.slon||a.lon}}}
-  const nv=BM.navInfo(mePos,tg&&typeof tg.lat==='number'?tg:null,meWatch!==null?meSpd:null,Date.now());
-  /* الشريط ده بيظهر بس لما يكون فيه هدف، عشان مياخدش من الخريطة على الفاضي */
-  el.hidden=!tg; /* السرعة وقت التسجيل مكتوبة في شريط التسجيل */const wr=$('#mapWrap');if(wr)wr.classList.toggle('tp',!el.hidden);
-  el.innerHTML=`<div><span>${tg?'للهدف':'اختار هدف'}</span><b>${BM.fmtNm(nv.nm)}<small>ميل</small></b></div><div><span>السرعة</span><b>${nv.kts==null?'--':nv.kts.toFixed(1)}<small>عقدة</small></b></div><div><span>توصل الساعة</span><b>${BM.fmtClock(nv.eta)}</b></div>`}
+  return tg&&typeof tg.lat==='number'?tg:null}
+function bmTop(){
+  const el=$('#mTop');if(!el||!bmOn())return;const tg=mapTarget(),N=gpsOn()?navNow():null,rte=!!(N&&N.route),kts=gpsOn()?meSpd:null;
+  const nv=rte?{nm:N.nm,kts:typeof kts==='number'?kts:null,eta:kts>=.5&&N.nm/kts<=24?Date.now()+N.nm/kts*3600e3:null}:BM.navInfo(mePos,tg,kts,Date.now());
+  /* الشريط ده بيظهر بس لما يكون فيه هدف أو مسار، عشان مياخدش من الخريطة على الفاضي */
+  el.hidden=!(tg||rte);const wr=$('#mapWrap');if(wr)wr.classList.toggle('tp',!el.hidden);steerUi();
+  const h=`<div><span>${rte?'لآخر المسار':tg?'للهدف':'اختار هدف'}</span><b>${BM.fmtNm(nv.nm)}<small>ميل</small></b></div><div><span>السرعة</span><b>${nv.kts==null?'--':nv.kts.toFixed(1)}<small>عقدة</small></b></div><div><span>توصل الساعة</span><b>${BM.fmtClock(nv.eta)}</b></div>`;
+  if(el._h!==h){el._h=h;el.innerHTML=h}}
 /* أقرب مكان ليه اسم: من الشعاب والأماكن اللي في الخريطة، وأماكنك اللي علّمتها */
 function bmNear(p){
   if(!det)return '';const list=det.pts.filter(x=>x.n).concat(known.map(k=>({n:k.name,lat:k.lat,lon:k.lon})),marks.map(m=>({n:m.name,lat:m.lat,lon:m.lon})));
@@ -5363,6 +5400,8 @@ const canSea=f=>can(f)||isAdmin()||meWatch!==null;
    كل نقطة بتتكتب فورًا في مكانين: localStorage (الحتة الأخيرة) وIndexedDB (كله)، فلو التطبيق اتقفل في أي لحظة بيرجع يكمّل منهم.
    مفيش حد لعدد النقط، والتسجيل مابيقفش غير لو الصياد وقّفه أو سحب إذن الموقع. */
 const RCH=200,H1=3600e3,GAP_WHY={1:'الشاشة اتقفلت أو فتحت تطبيق تاني',2:'إشارة الـGPS ضاعت',3:'التطبيق اتقفل',4:'إنت وقّفت التسجيل'};
+/* meWatch: GPS التسجيل. liveW: مكانك لايف على الخريطة من غير تسجيل. واحد بس فيهم بيشتغل في المرة */
+let liveW=null;const gpsOn=()=>meWatch!==null||liveW!==null;
 let meWatch=null,meFollow=false,meHead=null,meSpd=null,wake=null,wakeBad=false;
 let track=[],rec=null,recAsk=false,recOther=false,recLock=null,trackLy=null,trackSeg=null;
 let recLsOk=true,recDbOk=true,recDbBusy=false,recDirty=new Set(),recRetry=0;
@@ -5433,6 +5472,7 @@ let recIn=false,recReady=(async()=>{await new Promise(r=>setTimeout(r,0));
   try{await recLoad()}catch(e){console.error(e)}recIn=true;recUi();if(view==='map')mapBar()})();
 /* ----- الـGPS ----- */
 function gpsStart(){
+  if(liveW!==null){navigator.geolocation.clearWatch(liveW);liveW=null}
   if(meWatch!==null)navigator.geolocation.clearWatch(meWatch);gps.start=Date.now();
   meWatch=navigator.geolocation.watchPosition(gpsFix,gpsErr,{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
 function recGo(){
@@ -5441,7 +5481,27 @@ function recGo(){
 function recStop(){
   if(meWatch!==null){navigator.geolocation.clearWatch(meWatch);meWatch=null}meFollow=false;setLocBtn();
   if(rec){rec.on=false;recMeta();if(track.length){recDirty.add(Math.floor((track.length-1)/RCH));recFlush()}}
-  if(wake){wake.release().catch(()=>{});wake=null}meSpd=null;recUi()}
+  if(wake){wake.release().catch(()=>{});wake=null}recUi();
+  liveSync();if(!gpsOn())meOff()}
+/* ----- مكانك لايف: شغال طول ما الخريطة مفتوحة قدامك، من غير تسجيل -----
+   fishbook-gpslive: '1' شغّله، '0' وقّفه، ومن غيرها بيشتغل لوحده لو إذن الموقع متاح من قبل كده */
+let liveAsk=false,liveNo=false;
+const liveOnMap=()=>view==='map'&&document.visibilityState!=='hidden'&&!!navigator.geolocation;
+const liveWant=()=>liveOnMap()&&meWatch===null&&lsGet('fishbook-gpslive','')==='1';
+function meOff(){meSpd=null;meHead=null;gps.anc=null;mvOk=false;mvN=0;meTurn();meLine();steerUi()}
+function liveStart(){
+  if(meWatch!==null)return;if(liveW!==null)navigator.geolocation.clearWatch(liveW);gps.start=Date.now();
+  liveW=navigator.geolocation.watchPosition(gpsFix,e=>{if(e.code===1){liveNo=true;liveStop();if(mapSel&&mapSel.t==='me')mapSel=null;mapNote='محتاجين إذن الموقع عشان نوريك مكانك على الخريطة. اسمح بيه من إعدادات الموبايل.';mapBar()}},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  keepAwake();setLocBtn()}
+function liveStop(){
+  if(liveW!==null){navigator.geolocation.clearWatch(liveW);liveW=null}if(meWatch!==null)return;
+  if(wake){wake.release().catch(()=>{});wake=null}meFollow=false;setLocBtn();meOff()}
+function liveSync(){
+  if(meWatch!==null)return;if(!liveOnMap()){if(liveW!==null){const f=meFollow;liveStop();meFollow=f}return}
+  if(liveW!==null||liveNo)return;const w=lsGet('fishbook-gpslive','');
+  if(w==='1'){liveStart();return}
+  if(w===''&&!liveAsk&&navigator.permissions&&navigator.permissions.query){liveAsk=true;
+    navigator.permissions.query({name:'geolocation'}).then(p=>{liveAsk=false;if(p.state==='granted'&&liveOnMap()&&!gpsOn())liveStart()}).catch(()=>{liveAsk=false})}}
 async function trackToggle(){
   if(!navigator.geolocation){seaSay('الجهاز ده مش بيدّي الموقع.',{bad:1});return}
   if(!canSea('track')){lockSheet('track','سجّل رحلتك','خط سيرك في البحر بيتسجل ويتحفظ وترجعله تاني.');return}
@@ -5459,12 +5519,27 @@ function gpsErr(e){
 function gpsFix(p){
   const now=Date.now(),ts=p.timestamp,c=p.coords;if(ts&&ts<now-30e3&&ts>now-864e5)return; /* قراية قديمة متخزنة */
   if(!isFinite(c.latitude)||!isFinite(c.longitude))return;
-  const first=!gps.any||!mePos;gps.any=now;mePos=posFrom(p);mePos.acc=c.accuracy;recAdd(c,now);
-  if(map){meDot();if(meFollow)map.setView([mePos.lat,mePos.lon],first?Math.max(map.getZoom(),13):map.getZoom(),{animate:!first})}
+  const first=!gps.any||!mePos;gps.any=now;liveNo=false;mePos=posFrom(p);mePos.acc=c.accuracy;recAdd(c,now);meMove(c,now);
+  if(mapSel&&mapSel.t==='me'){mapSel.lat=mePos.lat;mapSel.lon=mePos.lon;mapSel.acc=Math.max(1,Math.round(c.accuracy||0));if(!gps.dep||mTo(gps.dep,mePos)>100){gps.dep={lat:mePos.lat,lon:mePos.lon};fetchDepth(mapSel)}}
+  mvUpd();
+  if(map){meDot();
+    /* المتابعة: مانحركش الخريطة وهي بتتكبّر بصباعين، ولا لو المركب لسه في النص */
+    if(meFollow&&!mapZm&&(first||map.latLngToContainerPoint([mePos.lat,mePos.lon]).distanceTo(map.getSize().divideBy(2))>3))map.setView([mePos.lat,mePos.lon],first?Math.max(map.getZoom(),13):map.getZoom(),{animate:!first})}
   recUi();if(view==='map'&&!(document.activeElement&&document.activeElement.id==='rtNote'))mapBar()}
+/* موبايلات مابتبعتش سرعة أو اتجاه: بنحسبهم من آخر مكان اتحركنا منه */
+/* الاتجاه بيتنعّم على السرعة الواطية (الـGPS بيترعش)، وعلى السرعة العالية بياخده زي ما هو */
+let mapZm=false,mvOk=false,mvN=0;
+function setHead(h){const a=Math.max(.3,Math.min(1,(meSpd||0)/8));meHead=meHead===null||!mvOk?h:(meHead+(((h-meHead)%360+540)%360-180)*a+360)%360}
+/* ماشي ولا واقف: يبقى ماشي بعد 3 قرايات ورا بعض فوق عقدة ونص، وواقف أول ما ينزل عن 0.8. والقراية الضعيفة مابتتحسبش */
+function mvUpd(){const v=meSpd;if(v===null||gps.weak){mvN=0;mvOk=false;return}if(v>=1.5){if(++mvN>=3)mvOk=true}else{mvN=0;if(v<.8)mvOk=false}}
+function meMove(c,now){
+  const hs=typeof c.speed==='number'&&c.speed>=0,hh=typeof c.heading==='number'&&c.heading>=0;if((hs&&hh)||c.accuracy>80)return;
+  const a=gps.anc;if(!a||now-a.t>20e3){if(a&&!hs)meSpd=0;gps.anc={lat:mePos.lat,lon:mePos.lon,t:now};return}
+  const x=distBrg(a,mePos),m=x.nm*1852;if(m<Math.max(15,c.accuracy)||now-a.t<1000)return;
+  if(!hs)meSpd=m/((now-a.t)/1e3)*1.94384;if(!hh)setHead(x.br);gps.anc={lat:mePos.lat,lon:mePos.lon,t:now}}
 function recAdd(c,now){
   if(typeof c.speed==='number'&&c.speed>=0)meSpd=c.speed*1.94384;
-  if(typeof c.heading==='number'&&!isNaN(c.heading)&&c.speed>0.5)meHead=Math.round(c.heading);
+  if(typeof c.heading==='number'&&c.heading>=0&&c.speed>0.5)setHead(c.heading);
   gps.weak=c.accuracy>80;if(!recOn()||gps.weak)return;
   const p=[Math.round(c.latitude*1e5)/1e5,Math.round(c.longitude*1e5)/1e5,Math.round(now/1e3)],l=track[track.length-1],dt=l?now-rec.beat:0,d=l?mBetween(l,p):0;let jump=false;
   /* نطة مستحيلة (أسرع من 80 عقدة): مانصدقهاش غير لو القراية اللي بعدها في نفس الحتة */
@@ -5477,17 +5552,18 @@ function recAdd(c,now){
   delete rec.pend;const old=rec.beat;rec.beat=now;
   /* أقل من 15 متر، أو أقل من غلط الـGPS نفسه: المركب واقفة، والمسافة ماتزيدش من رعشة القراية */
   if(l&&d<Math.max(15,c.accuracy*(c.speed>1?.7:2))){if(Math.floor(old/5e3)!==Math.floor(now/5e3))recMeta();return}
-  if(l){if(!(c.speed>0.5&&typeof c.heading==='number'&&!isNaN(c.heading)))meHead=distBrg({lat:l[0],lon:l[1]},{lat:p[0],lon:p[1]}).br;rec.nm+=d/1852}
+  if(l){if(!(c.speed>0.5&&typeof c.heading==='number'&&c.heading>=0))setHead(distBrg({lat:l[0],lon:l[1]},{lat:p[0],lon:p[1]}).br);rec.nm+=d/1852}
   track.push(p);trackPt(p,l);recSave();if(track.length%5===0)outingTouch()}
 /* كل 5 ثواني: لو الـGPS سكت 45 ثانية نشغّله من جديد. ولو العداد نفسه كان واقف يبقى الشاشة كانت مقفولة */
 setInterval(()=>{const now=Date.now();if(now-gps.tick>30e3)gps.away=now;gps.tick=now;
-  if(meWatch===null){if(rec)recUi();return}
-  if(now-gps.any>45e3&&now-gps.start>45e3)gpsStart();
+  if(!gpsOn()){if(rec)recUi();return}
+  if(now-gps.any>45e3&&now-gps.start>45e3){if(meWatch!==null)gpsStart();else liveStart()}
+  if(now-gps.any>15e3)meTurn(); /* الإشارة ضاعت: السهم يبقى رمادي والخط يختفي */
   if(!wake&&document.visibilityState==='visible')keepAwake();recUi()},5000);
-document.addEventListener('visibilitychange',()=>{if(!recOn())return;gps.away=Date.now();if(document.visibilityState==='hidden'){recMeta();return}
+document.addEventListener('visibilitychange',()=>{cmpSync();if(!recOn()){liveSync();return}gps.away=Date.now();if(document.visibilityState==='hidden'){recMeta();return}
   keepAwake();if(Date.now()-gps.any>8e3)gpsStart();recUi()});
 window.addEventListener('pagehide',()=>{if(rec)recMeta()});
-function keepAwake(){try{if(!navigator.wakeLock){wakeBad=true;return}if(!wake)navigator.wakeLock.request('screen').then(w=>{if(meWatch===null||wake){w.release().catch(()=>{});return}wake=w;wakeBad=false;w.addEventListener('release',()=>{if(wake===w)wake=null})}).catch(()=>{wakeBad=true})}catch(e){wakeBad=true}}
+function keepAwake(){try{if(!navigator.wakeLock){wakeBad=true;return}if(!wake)navigator.wakeLock.request('screen').then(w=>{if(!gpsOn()||wake){w.release().catch(()=>{});return}wake=w;wakeBad=false;w.addEventListener('release',()=>{if(wake===w)wake=null})}).catch(()=>{wakeBad=true})}catch(e){wakeBad=true}}
 /* ----- الرسم: الأزرق اللي اتسجل، والمتقطع اللي التسجيل كان واقف فيه ----- */
 const LL=p=>[p[0],p[1]],LN={color:'#1E88E5',weight:3.5,opacity:.95,interactive:false},LGAP={color:'#E8EEF2',weight:2.5,opacity:.85,dashArray:'2 9',interactive:false};
 function trkLines(p,st,to){
@@ -5521,22 +5597,128 @@ function recUi(){
   if(st){el.className=st.cls;setTx(el.children[1],st.b);setTx(el.children[2],st.s);setTx($('#trnB'),st.b);setTx($('#trnS'),st.s)}
   if(el.hidden===!!st){el.hidden=!st;if(map&&view==='map')setTimeout(()=>map.invalidateSize(),0)}
   if(b){b.classList.toggle('rec',recOn());b.classList.toggle('idle',!!st&&!recOn());b.setAttribute('aria-pressed',recOn())}}
-const ME_ICON=()=>L.divIcon({className:'',html:'<span class="medot"><i></i></span>',iconSize:[18,18],iconAnchor:[9,9]});
-function meTurn(){const el=meMk&&meMk.getElement()&&meMk.getElement().querySelector('.medot');if(!el)return;el.classList.toggle('h',meHead!==null);if(meHead!==null)el.style.transform='rotate('+meHead+'deg)'}
-/* زرار "مكاني" بياخد قراية واحدة بس (من غير تتبع ولا تسجيل)، وزرار التراك لوحده للتسجيل. */
+/* ----- السهم: اتجاه حركة المركب من الـGPS، وخط قدامها، و«لف يمين / لف شمال» -----
+   الاتجاه ده اتجاه الحركة مش اتجاه المقدمة: لو المركب واقفة أو بطيئة الـGPS مابيعرفوش، فالسهم بيفضل على آخر اتجاه ومابنقولش يمين ولا شمال. ولو الإشارة ضاعت السهم بيبقى رمادي. */
+const meMoving=()=>gpsOn()&&mvOk&&meHead!==null&&Date.now()-gps.any<15e3;
+const ahead=(p,br,m)=>{const k=Math.PI/180;return[p.lat+m*Math.cos(br*k)/111320,p.lon+m*Math.sin(br*k)/(111320*Math.cos(p.lat*k))]};
+let meRot=0,meLn=null;
+/* ----- البوصلة -----
+   وإنت ماشي: اتجاه حركة المركب من الـGPS (ده اللي بيتوثق فيه). وإنت واقف: بوصلة الموبايل نفسه لو متاحة.
+   بوصلة أندرويد مغناطيسية، والانحراف في البحر الأحمر المصري حوالي 5 درجات شرق. الآيفون بيدّي الاتجاه جاهز. */
+const CMP_DECL=5;let cmpOn=false,cmpLs=false,cmpH=null,cmpT=0,cmpRot=0,cmpRaf=0,cmpAt=0;
+const cmpFresh=()=>cmpOn&&cmpH!==null&&Date.now()-cmpT<3000;
+const curHead=()=>meMoving()?meHead:cmpFresh()?cmpH:meHead;
+function cmpEv(e){
+  const pn=performance.now();if(pn-cmpAt<90)return; /* 10 مرات في الثانية كفاية */
+  let h=null;const k=Math.PI/180;
+  if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0&&!(e.webkitCompassAccuracy<0))h=e.webkitCompassHeading;
+  else if(e.absolute&&typeof e.alpha==='number'&&!isNaN(e.alpha)){const be=e.beta||0,ga=e.gamma||0;
+    /* الموبايل نايم: اتجاه راسه. واقف في حامل: اتجاه ضهره (معادلة مواصفة W3C) */
+    if(Math.abs(be)<50&&Math.abs(ga)<50)h=360-e.alpha;
+    else{const cX=Math.cos(be*k),cY=Math.cos(ga*k),cZ=Math.cos(e.alpha*k),sX=Math.sin(be*k),sY=Math.sin(ga*k),sZ=Math.sin(e.alpha*k),vx=-cZ*sY-sZ*sX*cY,vy=-sZ*sY+cZ*sX*cY;h=Math.atan2(vx,vy)/k}}
+  if(h===null||isNaN(h))return;cmpAt=pn;
+  const so=screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:+window.orientation||0;
+  h=(h+CMP_DECL+so+720)%360;
+  /* تنعيم: بوصلة الموبايل بتترعش */
+  cmpH=cmpH===null||Date.now()-cmpT>3000?h:(cmpH+(((h-cmpH)%360+540)%360-180)*.3+360)%360;cmpT=Date.now();
+  if(!cmpRaf)cmpRaf=requestAnimationFrame(()=>{cmpRaf=0;cmpUi();if(!meMoving())meArrow()})}
+function cmpSync(){
+  const el=$('#mCmp');if(el)el.hidden=!(view==='map'&&labs());
+  const want=cmpOn&&view==='map'&&document.visibilityState!=='hidden';
+  if(want!==cmpLs){cmpLs=want;['deviceorientationabsolute','deviceorientation'].forEach(k=>window[want?'addEventListener':'removeEventListener'](k,cmpEv,true))}
+  cmpUi()}
+/* ask: الدوسة جاية من الصياد نفسه (الآيفون مابيدّيش البوصلة غير بإذن ومن دوسة). quiet: من غير رسايل */
+async function cmpStart(ask,quiet){
+  const D=window.DeviceOrientationEvent;if(cmpOn)return true;
+  if(!D){if(ask&&!quiet)seaSay('الموبايل ده مافيهوش بوصلة. وإنت ماشي الاتجاه هييجي من الـGPS.');return false}
+  if(typeof D.requestPermission==='function'){if(!ask)return false;let r='denied';try{r=await D.requestPermission()}catch(e){}
+    if(r!=='granted'){if(!quiet)seaSay('بوصلة الموبايل محتاجة إذن «الحركة والاتجاه». وإنت ماشي الاتجاه هييجي من الـGPS من غيرها.',{ms:12000});return false}}
+  cmpOn=true;lsSet('fishbook-cmp','1');cmpSync();return true}
+function cmpTap(){
+  if(!cmpOn){cmpStart(true).then(ok=>{if(ok)seaSay('البوصلة اشتغلت. وإنت واقف بتاخد اتجاه الموبايل، فخلّي راسه ناحية مقدمة المركب.',{ms:9000})});return}
+  seaSay(cmpT?'وإنت ماشي البوصلة بتاخد اتجاه المركب من الـGPS. وإنت واقف بتاخد اتجاه الموبايل نفسه، والمعدن والموتور بيلخبطوه.':'الموبايل ده مابيبعتش اتجاه بوصلة. الاتجاه هييجي من الـGPS أول ما المركب تتحرك.',{ms:12000})}
+function cmpUi(){
+  const el=$('#mCmp');if(!el||el.hidden)return;const sv=el.querySelector('svg.dl');
+  if(sv._en!==enOn){sv._en=enOn;const L=enOn?['N','E','S','W']:['ش','ق','ج','غ'];let t='<circle cx="32" cy="32" r="30.5" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.35)"/><path d="M32 1.5l4 7h-8z" fill="#FF6B5E"/>';
+    for(let a=15;a<360;a+=15)t+='<line x1="32" y1="3" x2="32" y2="'+(a%90?a%45?6:8:9)+'" transform="rotate('+a+' 32 32)"/>';
+    L.forEach((c,i)=>{const a=i*Math.PI/2;t+='<text'+(i?'':' class="n"')+' x="'+(32+17.5*Math.sin(a)).toFixed(1)+'" y="'+(36.2-17.5*Math.cos(a)).toFixed(1)+'">'+c+'</text>'});sv.innerHTML=t}
+  const mv=meMoving(),ph=!mv&&cmpFresh(),h=mv?meHead:ph?cmpH:null;
+  cmpRot+=(((h===null?0:-h)-cmpRot)%360+540)%360-180;const tr=cmpRot.toFixed(1)+'deg';if(sv._r!==tr){sv._r=tr;sv.style.setProperty('--r',tr)}
+  const d=['ش','ش.ق','ق','ج.ق','ج','ج.غ','غ','ش.غ'],r=h===null?0:Math.round(h)%360;
+  setTx(el.children[1],h===null?'--':r+'°');
+  const sm=h===null?(!cmpOn?'دوس تشغّلها':cmpT?'واقف':'من غير بوصلة'):d[Math.round(r/45)%8]+' · '+(mv?'المركب':'الموبايل');
+  const k=el.children[2];if(k._t!==sm){k._t=sm;k.textContent=sm}
+  const c=h===null?'off':mv?'gps':'ph';if(el.className!==c)el.className=c}
+function meLine(){
+  if(!map)return;if(!mePos||!meMoving()){if(meLn){meLn.remove();meLn=null}return}
+  /* طوله اللي المركب هتمشيه في 10 دقايق، ومايقلش عن 110 نقطة على الشاشة عشان يبان */
+  const px=156543*Math.cos(mePos.lat*Math.PI/180)/Math.pow(2,map.getZoom()),pts=[[mePos.lat,mePos.lon],ahead(mePos,meHead,Math.max(meSpd*.5144*600,110*px))];
+  if(!meLn)meLn=L.layerGroup([L.polyline(pts,{color:'#fff',weight:6,opacity:.8,interactive:false}),L.polyline(pts,{color:'#0B5FB0',weight:3,interactive:false})]).addTo(map);
+  else meLn.eachLayer(l=>l.setLatLngs(pts))}
+function trkNear(p,from,to,late){
+  if(!mePos||!p||p.length<2)return null;const ky=111320,kx=ky*Math.cos(mePos.lat*Math.PI/180);let b=null;
+  for(let i=from||1,e=Math.min(to||p.length-1,p.length-1);i<=e;i++){const ax=(p[i-1][1]-mePos.lon)*kx,ay=(p[i-1][0]-mePos.lat)*ky,dx=(p[i][1]-p[i-1][1])*kx,dy=(p[i][0]-p[i-1][0])*ky,l=dx*dx+dy*dy;
+    const u=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,m=Math.hypot(ax+u*dx,ay+u*dy);if(!b||(late?m<=b.m+1:m<b.m))b={m,i,q:{lat:p[i-1][0]+u*(p[i][0]-p[i-1][0]),lon:p[i-1][1]+u*(p[i][1]-p[i-1][1])}}}
+  return b}
+const mTo=(a,b)=>distBrg(a,b).nm*1852;
+/* المسار المفتوح اللي ماشيين عليه. P نقطه بالاتجاه اللي هنمشيه (بنبدأ من الطرف الأقرب لينا، فمسار الرجوع بيتعكس لوحده)،
+   L المسافة من أوله لكل نقطة، i الحتة اللي إحنا عليها: بندوّر قدامها بس، عشان المسار اللي رايح جاي على نفس الخط مايتلخبطش. */
+let nav=null,navFlip=false;
+function navMake(id,P){const L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+mBetween(P[k-1],P[k]));nav={id,P,L,i:0,done:false}}
+function navRoute(){
+  const t=trks.find(x=>x.id===trkOn);if(!t||t.kind!=='route'||!t.p||t.p.length<2){nav=null;return null}if(!mePos)return null;
+  if(!nav||nav.id!==t.id){const P=t.p,V=q=>({lat:q[0],lon:q[1]});let rev=mTo(mePos,V(P[P.length-1]))<mTo(mePos,V(P[0]));if(navFlip)rev=!rev;navFlip=false;navMake(t.id,rev?P.slice().reverse():P)}
+  return nav}
+/* الهدف دلوقتي: المسار المفتوح، وإلا النقطة المختارة. {aim النقطة اللي نتجه لها، nm الباقي بالميل، done وصلنا، route} */
+function navNow(){
+  if(!mePos)return null;const n=navRoute();
+  if(!n){const g=mapTarget();if(!g)return null;const m=mTo(mePos,g);return{aim:{lat:g.lat,lon:g.lon},nm:m/1852,done:m<80}}
+  const P=n.P,e=P.length-1,V=k=>({lat:P[k][0],lon:P[k][1]});
+  let b=n.i?trkNear(P,Math.max(1,n.i-1),n.i+3,true):null;if(!b||b.m>300)b=trkNear(P);n.i=b.i;
+  const nm=(b.m+mTo(b.q,V(b.i))+n.L[e]-n.L[b.i])/1852;
+  /* وصلنا: على آخر حتة وقريبين من آخرها. وبعد كده مانقولش ارجع وهو مروّح */
+  if(b.i===e&&mTo(mePos,V(e))<80)n.done=true;if(n.done)return{route:true,done:true,nm:0};
+  /* اللفة: مانعديهاش غير لما نقرب منها 60 متر، عشان مانقصّش من فوق شعب. وقبلها بنبص 200 متر قدام على نفس الحتة */
+  let i=b.i,q=b.q;while(i<e&&mTo(mePos,V(i))<60){i++;q=mePos}
+  const v=V(i),d=mTo(q,v),f=d>200?200/d:1;return{route:true,nm,aim:{lat:q.lat+f*(v.lat-q.lat),lon:q.lon+f*(v.lon-q.lon)}}}
+/* {c: '' | ok | bad، t الكلام، a زاوية السهم} */
+let stOk=false;
+function steer(){
+  if(!mePos||!gpsOn())return null;const g=navNow();if(!g)return null;if(g.done)return{c:'ok',t:'وصلت',a:null};
+  if(!meMoving()){stOk=false;return null}const d=((distBrg(mePos,g.aim).br-meHead+540)%360)-180,n=Math.abs(d);
+  /* «ماشي صح» بتدخل عند 12 درجة وبتخرج عند 18، عشان الكلام مايفضلش يتبدّل */
+  stOk=n<=(stOk?18:12);if(stOk)return{c:'ok',t:'ماشي صح',a:0};if(n>=150)return{c:'bad',t:'عكس الاتجاه، لف وارجع',a:180};
+  return{c:n>60?'bad':'',t:(d>0?'لف على يمينك':'لف على شمالك')+' <bdi dir="ltr">'+Math.max(5,Math.round(n/5)*5)+'°</bdi>',a:d}}
+function steerUi(){
+  const el=$('#mSteer');if(!el)return;const x=steer(),h=x?(x.a===null?'':'<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate('+Math.round(x.a)+'deg)"><path d="M12 2l7 9h-4.4v11H9.4V11H5z" fill="#fff"/></svg>')+'<span>'+x.t+'</span>':'';
+  el.hidden=!x;if(x&&el._h!==h){el._h=h;el.innerHTML=h;el.className=x.c}
+  const w=$('#mapWrap');if(w)w.classList.toggle('fol',meFollow&&gpsOn())}
+const ME_ICON=()=>L.divIcon({className:'',html:'<span class="medot"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M23 3L37 40 23 32 9 40z" fill="#1E88E5" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></span>',iconSize:[18,18],iconAnchor:[9,9]});
+/* cp: السهم واخد اتجاهه من بوصلة الموبايل (المركب واقفة)، فشكله مفرّغ عشان مايتقريش إنه اتجاه المركب */
+function meArrow(){const el=meMk&&meMk.getElement()&&meMk.getElement().querySelector('.medot'),h=curHead();if(el&&h!==null&&gpsOn()){el.classList.add('h');el.classList.toggle('cp',!meMoving()&&cmpFresh());meRot+=((h-meRot)%360+540)%360-180;el.style.transform='rotate('+meRot.toFixed(1)+'deg)'}}
+function meTurn(){cmpUi();const el=meMk&&meMk.getElement()&&meMk.getElement().querySelector('.medot');if(!el)return;const hd=curHead(),on=hd!==null&&gpsOn();
+  el.classList.toggle('h',on);el.classList.toggle('st',!gpsOn()||gps.weak||Date.now()-gps.any>30e3);
+  if(on)meArrow();meLine();steerUi()}
+/* زرار "مكاني" بيشغّل مكانك لايف (من غير تسجيل)، وزرار التراك لوحده للتسجيل. */
 function locSync(){const b=$('#mbLoc'),on=labs();
   if(b){b.setAttribute('aria-label',on?'هات مكاني دلوقتي':'تابع موقعي على الخريطة');b.title=on?'مكاني':'تابع موقعي'}}
 function meDot(){if(!map||!mePos)return;if(meMk)meMk.setLatLng([mePos.lat,mePos.lon]);else meMk=L.marker([mePos.lat,mePos.lon],{icon:ME_ICON(),interactive:false,zIndexOffset:500}).addTo(map);meTurn()}
 function meOnce(){
   if(!navigator.geolocation){mapSel=null;mapNote='الجهاز ده مش بيدّي الموقع.';mapBar();return}
-  if(meWatch!==null){meFollow=true;setLocBtn();if(mePos&&map)map.setView([mePos.lat,mePos.lon],Math.max(map.getZoom(),13));return}
-  rt=null;drawRoute();mapSel=null;mapPin(null);mapNote='بنجيب مكانك...';mapBar();
+  liveNo=false;if(lsGet('fishbook-cmp','')==='1')cmpStart(true,true);
+  const see=()=>{if(mePos&&map)map.setView([mePos.lat,mePos.lon],Math.max(map.getZoom(),13))};
+  if(meWatch!==null){meFollow=true;setLocBtn();steerUi();see();return}
+  /* شغال أصلًا والخريطة بعدت عنه: نرجع لمكانك بس. دوسة تانية تفتح الكارت (الإحداثيات والعمق وزرار الوقف) */
+  if(liveW!==null&&mePos&&!meFollow){meFollow=true;setLocBtn();steerUi();see();return}
+  const card=()=>{mapNote='';mapSel={t:'me',lat:mePos.lat,lon:mePos.lon,acc:Math.max(1,Math.round(mePos.acc||0))};mapBar();fetchDepth(mapSel)};
+  rt=null;drawRoute();mapSel=null;mapPin(null);lsSet('fishbook-gpslive','1');meFollow=true;
+  if(liveW!==null&&mePos){see();card();return}
+  mapNote='بنجيب مكانك...';mapBar();
   navigator.geolocation.getCurrentPosition(p=>{
-    mePos=posFrom(p);mapNote='';meDot();
-    if(map)map.setView([mePos.lat,mePos.lon],Math.max(map.getZoom(),13));
-    mapSel={t:'me',lat:mePos.lat,lon:mePos.lon,acc:Math.max(1,Math.round(p.coords.accuracy||0))};mapBar();fetchDepth(mapSel)},
-    e=>{mapNote=e.code===1?'محتاجين إذن الموقع عشان نوريك مكانك على الخريطة. اسمح بيه من إعدادات المتصفح.':'معرفناش نحدد مكانك دلوقتي. جرّب تاني وانت في مكان مفتوح.';mapBar()},
+    mePos=posFrom(p);mePos.acc=p.coords.accuracy;gps.any=Date.now();meDot();see();card()},
+    e=>{mapNote=e.code===1?'محتاجين إذن الموقع عشان نوريك مكانك على الخريطة. اسمح بيه من إعدادات المتصفح.':'لسه مفيش إشارة GPS. بنحاول، خليك في مكان مفتوح.';mapBar()},
     {enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  liveStart();
 }
 /* التراكات المحفوظة: كل رحلة باسمها، على الموبايل ده بس، من غير حد للعدد. النقط بتتقري من المخزن لما التراك يتفتح. */
 let trks=[],trkLy=null,trkOn=null,trkIn=false;
@@ -5568,16 +5750,16 @@ function drawTrk(){
   L.circleMarker(LL(t.p[0]),{radius:7,color:'#fff',weight:2,fillColor:'#2E7D32',fillOpacity:1,interactive:false}).addTo(trkLy);
   L.circleMarker(LL(t.p[t.p.length-1]),{radius:7,color:'#fff',weight:2,fillColor:'#C62828',fillOpacity:1,interactive:false}).addTo(trkLy);
 }
-/* بُعدك عن التراك المفتوح: أقرب نقطة فيه (النقط كل 15 متر تقريبًا، فده كفاية) */
+/* بُعدك عن التراك المفتوح */
 function trkOffLine(){
-  const t=trks.find(x=>x.id===trkOn);if(!t||!t.p||!mePos||meWatch===null)return '';
-  let b=1e9;t.p.forEach(q=>{const d=distBrg(mePos,{lat:q[0],lon:q[1]}).nm*1852;if(d<b)b=d});
+  const t=trks.find(x=>x.id===trkOn);if(!t||!t.p||!mePos||!gpsOn())return '';
+  const b=trkNear(t.p).m;
   return b<40?'ماشي على التراك المحفوظ':'بعيد عن التراك المحفوظ حوالي '+(b<1000?Math.round(b/10)*10+' متر':fmtTrkNm(b/1852)+' ميل بحري');
 }
 async function trkShow(id){
   const t=trks.find(x=>x.id===id);if(!t)return;closeSheet();
   try{await trkPts(t)}catch(e){seaSay('معرفناش نقرا نقط التراك ده من الموبايل. اقفل التطبيق وافتحه وجرّب تاني.',{bad:1});return}
-  trkOn=id;rt=null;mapPin(null);mapSel={t:'trk',id};mapNote='';
+  trkOn=id;nav=null;navFlip=false;rt=null;mapPin(null);mapSel={t:'trk',id};mapNote='';
   if(view!=='map'){mapGo={trk:true};go('map');return}
   if(map){drawRoute();drawTrk();map.fitBounds(L.latLngBounds(t.p.map(LL)).pad(.2),{animate:false});mapBar()}
 }
@@ -5743,7 +5925,7 @@ function render(){syncAreas();slackLoad();
   if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1')setTimeout(()=>{if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1'&&$('#ovl').hidden)startTour()},900);
   {const pk=plansLab()?testPlan:'free';if(document.documentElement.dataset.plan!==pk)document.documentElement.dataset.plan=pk;const hp=$('#hPlan');if(hp)hp.hidden=pk!=='max'}
   $('#hAcct').innerHTML=acctChip();const nc=$('#navCom');if(nc)nc.textContent=COM();enSync();
-  const isMap=view==='map';$('#main').hidden=isMap;$('#mapWrap').hidden=!isMap;if(!isMap&&mfs)mapFs(false);$('#app').classList.toggle('m2',isMap&&labs());
+  const isMap=view==='map';$('#main').hidden=isMap;$('#mapWrap').hidden=!isMap;if(!isMap&&mfs)mapFs(false);$('#app').classList.toggle('m2',isMap&&labs());liveSync();if(isMap&&!cmpOn)cmpStart(false);cmpSync();
   recUi();
   if(isMap){$('#main').innerHTML='';document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});showMap();return}
   if(view==='plans'&&!plansLab())view='home';
@@ -5858,13 +6040,16 @@ document.addEventListener('click',e=>{
   else if(act==='mapbase')setMapBase(mapBase==='chart'?'sat':'chart');
   else if(act==='mapsea'){mapSea=!mapSea;setMapBase(mapBase)}
   else if(act==="maploc")meOnce();
+  else if(act==='cmptap')cmpTap();
+  else if(act==='trkrev'){if(nav)navMake(nav.id,nav.P.slice().reverse());else navFlip=!navFlip;steerUi();mapBar();seaSay('اتعكس. هتمشي المسار من الطرف التاني.')}
+  else if(act==='liveoff'){lsSet('fishbook-gpslive','0');liveStop();mapSel=null;mapNote='';mapBar()}
   else if(act==='msgx'){$('#seaMsg').hidden=true}
   else if(act==='trackgo'||act==='trklist')trkPanel();
   else if(act==='trkstart'){closeSheet();trackToggle()}
   else if(act==='trkstop')trkStop();
   else if(act==='trkname')openTrkName(Number(a.dataset.id));
   else if(act==='trkshow'){if(labs())trkShow(Number(a.dataset.id))}
-  else if(act==='trkhide'){closeSheet();trkOn=null;if(mapSel&&mapSel.t==='trk')mapSel=null;drawTrk();mapBar()}
+  else if(act==='trkhide'){closeSheet();trkOn=null;if(mapSel&&mapSel.t==='trk')mapSel=null;drawTrk();mapBar();steerUi()}
   else if(act==='trkdel'){const t=trks.find(x=>x.id===Number(a.dataset.id));if(t)askSheet('تمسح التراك ده؟','<b translate="no">'+esc(t.name)+'</b> · هيتمسح من الموبايل ومش هيرجع.','امسحه','trkdelok',t.id)}
   else if(act==='trkdelok'){const id=Number(a.dataset.id);trkDel(id).then(()=>{if(trkOn===id){trkOn=null;if(mapSel&&mapSel.t==='trk')mapSel=null;drawTrk()}mapBar();openTrks()})}
   else if(act==='trackclear'){if(rec)askSheet('تمسح الرحلة دي من غير حفظ؟',fmtTrkNm(rec.nm)+' ميل هيتمسحوا ومش هيرجعوا.','امسحها','trackclearok')}
@@ -6223,6 +6408,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v72</div>
+<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v73</div>
 </body>
 </html>
