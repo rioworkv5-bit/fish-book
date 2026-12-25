@@ -398,6 +398,11 @@ main[hidden]{display:none}
 .mbar .rowbtns .btn{min-height:44px;padding:0 12px;font-size:14px}
 .mk{display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#E0553B;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .mk.pin{background:var(--brand)}
+/* من بعيد: كل طرحة نقطة صغيرة على مكانها بالظبط، عشان الخريطة تبان. من قريب بترجع علامة كاملة */
+#map.far .mk:not(.pin),#map.far .cstm{position:absolute;box-sizing:border-box;width:9px;height:9px;min-width:0;padding:0;border:1.5px solid #fff;border-radius:50%;transform:none;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+#map.far .mk:not(.pin){left:6.5px;top:21.5px}
+#map.far .cstm{left:5px;top:19.5px}
+#map.far .cstm svg,#map.far .cstm::before,#map.far .cstm::after{display:none}
 .ak{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;background:rgba(14,42,68,.88);color:#fff;font:600 10.5px var(--font);border-radius:999px;padding:0 7px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .ak.on{background:var(--accent)}
 .cl{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;font:400 10.5px var(--font);color:#FFE066;text-rendering:geometricPrecision;text-shadow:.7px .7px 0 #03111c,-.7px .7px 0 #03111c,.7px -.7px 0 #03111c,-.7px -.7px 0 #03111c;-webkit-font-smoothing:antialiased}
@@ -4477,6 +4482,7 @@ async function showMap(){
     if(rt&&rt.edit){if(rt.pts.length<60){rt.pts.push([e.latlng.lat,e.latlng.lng]);rt.msg='';drawRoute()}mapBar();return}
     mapSel={t:"pin",lat:e.latlng.lat,lon:e.latlng.lng};mapPin(mapSel);mapBar();fetchDepth(mapSel)});
   map.on('move',mapCross);map.on('dragstart',()=>{if(meFollow){meFollow=false;setLocBtn();steerUi()}});map.on('zoomend',meLine);map.on('zoomstart',()=>{mapZm=true});map.on('zoomend',()=>{mapZm=false});
+  {const far=()=>map.getContainer().classList.toggle('far',map.getZoom()<12);map.on('zoomend',far);far()}
   setMapBase(mapBase);map.on('moveend',baseSync);drawMarks();mapBar();loadDetail();bmStart();
   setTimeout(()=>{map.invalidateSize();mapApplyGo();mapCross()},0);
 }
