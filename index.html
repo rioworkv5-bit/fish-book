@@ -386,7 +386,7 @@ main[hidden]{display:none}
 .cck{display:flex;flex-direction:row!important;align-items:center;gap:12px;flex:1;min-width:0;min-height:52px;font-weight:400;cursor:pointer}.cck input{width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:var(--teal)}.cck span{display:flex;flex-direction:column;min-width:0}.cck strong{font-size:16px}
 .cstb{position:sticky;bottom:-28px;background:#fff;padding:10px 0 28px;margin-bottom:-28px}
 .sndl{margin:0;padding:10px 14px;list-style:none;background:#EEF4F7;border-radius:14px;max-height:34vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
-@media (max-height:600px){#mapWrap.l2 .mx b{display:none}}
+@media (max-height:600px) and (orientation:portrait){#mapWrap.l2 .mx b{display:none}}
 #map{position:absolute;inset:0;font-family:var(--font);background:#CFE6EE}
 .mtools{position:absolute;top:10px;right:10px;z-index:1000;display:flex;flex-direction:column;gap:8px}
 .mbtn{width:46px;height:46px;border-radius:14px;border:0;background:#fff;color:var(--ink);box-shadow:0 4px 12px rgba(14,42,68,.25);display:flex;align-items:center;justify-content:center}
@@ -442,16 +442,24 @@ main[hidden]{display:none}
 #mSteer svg{flex:none;width:24px;height:24px}
 #mapWrap.tp #mSteer{top:128px}#app:has(#recBar.warn) #mSteer,#app:has(#recBar.bad) #mSteer{top:96px}#app:has(#recBar.warn) #mapWrap.tp #mSteer,#app:has(#recBar.bad) #mapWrap.tp #mSteer{top:170px}
 #mapWrap.fol .mx i{opacity:0}
+/* سيبت الخريطة شوية: الصليبة والكلام والزرارين اللي عليها بيختفوا عشان مايغطوش على سهم المركب، وأول لمسة بترجّعهم. والخريطة ماشية مع المركب: رقم العمق لوحده بيفضل */
+.mx i,.mx b,.mx em,.mx span,.mxb{transition:opacity .35s}
+#mapWrap.idle .mx i,#mapWrap.idle .mx b,#mapWrap.idle .mx em,#mapWrap.idle:not(.fol) .mx span,#mapWrap.idle .mxb{opacity:0}
+#mapWrap.idle .mxb{pointer-events:none}
+/* الموبايل اتقلب بالعرض والخريطة مفتوحة: بنلف الصفحة عكسه فتفضل بالطول (شوف turnSync) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.turn body{position:fixed;left:0;top:0;width:var(--tw);height:var(--th);transform-origin:0 0;transform:var(--tt)}
 /* البوصلة: القرص بيلف والعلامة اللي فوق ثابتة، زي بوصلة المركب */
 #mCmp{position:absolute;left:12px;top:118px;z-index:1000;width:78px;padding:4px 0 5px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:rgba(12,23,34,.62);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 8px 24px rgba(4,12,20,.35);color:#fff;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font:700 13px/1.2 var(--font)}
 #mapWrap.tp #mCmp{top:190px}
 #mCmp[hidden]{display:none}
-#mCmp::before{content:'';width:0;height:0;border:6px solid transparent;border-bottom:0;border-top:8px solid #FFB020;margin-bottom:-3px;position:relative;z-index:1}
+#mCmp::before{content:'';width:0;height:0;border:6px solid transparent;border-bottom:0;border-top:8px solid #fff;margin-bottom:-3px;position:relative;z-index:1}
 #mCmp .cface{position:relative;display:block;width:62px;height:62px}
 #mCmp svg.dl{width:62px;height:62px;display:block;transform:rotate(var(--r,0deg));transition:transform .25s linear}
 #mCmp svg.dl line{stroke:rgba(255,255,255,.55);stroke-width:1.2}
-/* الحروف بتلف عكس القرص فبتفضل معدولة */
-#mCmp svg.dl text{fill:#fff;font:800 12px var(--font);text-anchor:middle;transform-box:fill-box;transform-origin:center;transform:rotate(calc(-1*var(--r,0deg)));transition:transform .25s linear}
+/* الحروف بتلف عكس القرص فبتفضل معدولة. لفّها من الكود (transform في الـSVG نفسه) مش من CSS: على الآيفون كانت بتختفي */
+#mCmp svg.dl text{fill:#fff;font:800 12px var(--font);text-anchor:middle}
+#mCmp em{font:700 11px/1.2 var(--font);color:#FFD54A}#mCmp em:empty{display:none}
 #mCmp svg.dl text.n{fill:#FF6B5E}
 #mCmp svg.bt{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px}
 #mCmp b{font:800 16px/1.15 var(--font);font-variant-numeric:tabular-nums;direction:ltr}
@@ -876,7 +884,7 @@ html[dir=ltr] .tbl .row.h>span{font-size:10.4px;letter-spacing:-.1px}html[dir=lt
   <div class="mx" aria-hidden="true"><i></i><em id="mapXn"></em><span id="mapXd"></span><b id="mapXf"></b></div>
   <div id="mTop" hidden aria-live="off"></div>
   <div id="mSteer" hidden></div>
-  <button id="mCmp" class="off" type="button" data-act="cmptap" aria-label="البوصلة: اتجاه المركب" hidden><span class="cface" aria-hidden="true"><svg class="dl" viewBox="0 0 64 64" translate="no"></svg><svg class="bt" viewBox="0 0 46 46"><path d="M23 3L37 40 23 32 9 40z" fill="#1E88E5" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></span><b translate="no">--</b><small></small></button>
+  <button id="mCmp" class="off" type="button" data-act="cmptap" aria-label="البوصلة" hidden><span class="cface" aria-hidden="true"><svg class="dl" viewBox="0 0 64 64" translate="no"></svg><svg class="bt" viewBox="0 0 46 46"><path d="M23 3L37 40 23 32 9 40z" fill="#1E88E5" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></span><b translate="no">--</b><small></small><em></em></button>
   <div id="mLeg" hidden></div>
   <button class="mxb" id="mxW" data-act="mxwx" aria-label="الجو عند نص الخريطة" title="الجو هنا"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="3"/><path d="M8 3v1M3 9h1M4.5 5.5l.7.7M11.5 5.5l-.7.7"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A3 3 0 0 0 8 20z" fill="#fff"/></svg></button>
   <button class="mxb" id="mxI" data-act="mxinfo" aria-label="معلومات عن نص الخريطة" title="إيه هنا؟">؟</button>
@@ -3206,7 +3214,7 @@ function enStart(){
 }
 function enSync(){
   const want=lang==='en'&&labs();
-  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=20';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
+  if(want&&!enOn){if(EN)enStart();else if(!enLoading){enLoading=true;const s=document.createElement('script');s.src='i18n-en.js?v=21';s.onload=()=>{EN=window.I18N_EN||{};Object.keys(EN).forEach(k=>{const b=k.replace(/^[،\s]+|[،\s]+$/g,'');if(b&&b!==k&&EN[b]==null)EN[b]=EN[k].replace(/^[,\s]+|[,\s]+$/g,'')});enLoading=false;enSync()};s.onerror=()=>{enLoading=false};document.head.appendChild(s)}}
   else if(!want&&enOn)location.reload();
 }
 /* نوع الحساب: في الفري التغيير مفتوح. في باقة مدفوعة، النوع اللي باقتك مش بتغطيه محتاج ترقية الأول */
@@ -4472,7 +4480,7 @@ async function showMap(){
   try{await loadLeaflet()}catch(e){crossSet('');mapNote='معرفناش نفتح الخريطة: مش متحمّلة على الموبايل ده ومفيش نت. وصّل النت وافتح التبويب تاني، وبعدها دوس «للبحر» عشان تتحفظ.';mapBar();return}
   if(map)return;
   mapNote=keep;
-  map=L.map('map',{center:[area.lat,area.slon||area.lon],zoom:10,minZoom:5,maxZoom:17,maxBounds:[[9,29],[32.5,46]],maxBoundsViscosity:.7});
+  turnLeaf();map=L.map('map',{center:[area.lat,area.slon||area.lon],zoom:10,minZoom:5,maxZoom:17,maxBounds:[[9,29],[32.5,46]],maxBoundsViscosity:.7});
   const esriAt='Esri, GEBCO, NOAA, Garmin';
   mapLy.chart=L.layerGroup([
     L.tileLayer(ESRI+'Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:13,maxZoom:17,attribution:'أعماق: '+esriAt}),
@@ -4980,7 +4988,7 @@ function openMapHelp(){
     <li><b>زرار للبحر</b>: يحمّل الخريطة على الموبايل عشان تشتغل من غير نت. اعملها وإنت على البر.</li>
     <li><b>زرار مكاني</b>: يوريك مكانك لايف وبيتحرك معاك طول ما الخريطة مفتوحة، ويرجّعك ليه لو حرّكت الخريطة. و<b>زرار التراك</b> اللي تحته: تبدأ منه التسجيل أو توقفه، وتفتح تراك محفوظ أو تقفله. لونه أحمر طول ما بيسجّل.</li>
     <li><b>السهم الأحمر</b>: مركبك واتجاهها، والشعاع اللي طالع منه ناحية ما هي ماشية. وهي واقفة السهم بيبقى أبيض بحدود حمرا. ولو فاتح مسار أو مختار نقطة، بيتكتب فوق تلف على يمينك ولا على شمالك.</li>
-    <li><b>البوصلة</b> (على الشمال فوق): القرص بيلف مع المركب، والرقم هو اتجاهك بالدرجات. وإنت ماشي بتاخد الاتجاه من الـGPS، وإنت واقف من بوصلة الموبايل. دوس عليها مرة عشان تشغّل بوصلة الموبايل.</li>
+    <li><b>البوصلة</b> (على الشمال فوق): القرص بيلف مع الموبايل، والرقم هو اتجاه راسه بالدرجات. وإنت ماشي، العلامة الصفرا والرقم الأصفر هما اتجاه حركة المركب من الـGPS. دوس عليها مرة عشان تشغّل بوصلة الموبايل.</li>
     <li>الشريط اللي تحت بيتصغّر بالسهم، ويرجع لما تدوس عليه.</li>
     <li>الخريطة للاستدلال بس، مش بديل لخرائط الملاحة الرسمية.</li></ul>
   ${exMarks()}<div>${explainBtn('map')}</div><div class="rowbtns"><button class="btn" data-act="close">تمام</button></div>`;
@@ -5340,6 +5348,32 @@ function mapTarget(){
   let tg=null;if(mapSel){if(typeof mapSel.lat==='number'&&mapSel.t!=='me')tg=mapSel;else if(mapSel.t==='mark')tg=marks.find(x=>x.id===mapSel.id);else if(mapSel.t==='catch')tg=logs.find(x=>x.id===mapSel.id);
     else if(mapSel.t==='known')tg=known.find(x=>x.id===mapSel.id);else if(mapSel.t==='area'){const a=AREAS.find(x=>x.id===mapSel.id);if(a)tg={lat:a.lat,lon:a.slon||a.lon}}}
   return tg&&typeof tg.lat==='number'?tg:null}
+/* الصليبة بتختفي بعد 4 ثواني من غير لمس (شوف #mapWrap.idle) */
+let idleT=0,idleDn=false;
+function crossWake(){const w=$('#mapWrap');if(!w)return;w.classList.remove('idle');clearTimeout(idleT);if(!idleDn)idleT=setTimeout(()=>{if(view==='map')w.classList.add('idle')},4000)}
+{const w=$('#mapWrap'),o={capture:true,passive:true},up=()=>{if(idleDn){idleDn=false;crossWake()}};
+  w.addEventListener('pointerdown',()=>{idleDn=true;crossWake()},o);['mousemove','wheel','touchmove'].forEach(k=>w.addEventListener(k,crossWake,o));
+  ['pointerup','pointercancel'].forEach(k=>window.addEventListener(k,up,o))}
+/* ----- الخريطة تفضل بالطول -----
+   الآيفون مابيسمحش لتطبيق ويب يقفل لفّ الشاشة، فلما الموبايل يتقلب بالعرض والخريطة مفتوحة بنلف الصفحة نفسها عكسه.
+   turn: 0، أو -90 / 90 لفّة الصفحة. وأحداث اللمس بنحوّل إحداثياتها للصفحة الملفوفة، عشان السحب والدوس يفضلوا مظبوطين. */
+let turn=0;
+function turnSync(){
+  const a=scrAng(),ph=Math.min(screen.width,screen.height)<=500&&navigator.maxTouchPoints>0,to=view==='map'&&ph&&innerWidth>innerHeight&&Math.abs(a)%180===90?(a===90?-90:90):0,h=document.documentElement;
+  if(to){const S=h.style;S.setProperty('--tw',innerHeight+'px');S.setProperty('--th',innerWidth+'px');S.setProperty('--tt',to<0?'translateY('+innerHeight+'px) rotate(-90deg)':'translateX('+innerWidth+'px) rotate(90deg)')}
+  if(!to&&!turn)return;turn=to;h.classList.toggle('turn',!!to);if(map&&view==='map')map.invalidateSize({animate:false});cmpUi()}
+['resize','orientationchange'].forEach(k=>window.addEventListener(k,()=>{turnSync();setTimeout(turnSync,250)}));
+{const xy=(x,y)=>turn<0?[innerHeight-y,x]:[y,innerWidth-x],def=(o,k,v)=>Object.defineProperty(o,k,{configurable:true,value:v});
+  const fix=e=>{if(!turn||e._simulated||e._turned)return;e._turned=true;
+    const L=l=>Array.from(l,t=>{const p=xy(t.clientX,t.clientY);return{identifier:t.identifier,target:t.target,clientX:p[0],clientY:p[1],pageX:p[0],pageY:p[1],screenX:t.screenX,screenY:t.screenY}});
+    if(e.touches){def(e,'touches',L(e.touches));def(e,'changedTouches',L(e.changedTouches));return}
+    const p=xy(e.clientX,e.clientY);def(e,'clientX',p[0]);def(e,'clientY',p[1])};
+  ['touchstart','touchmove','touchend','touchcancel','mousedown','mousemove','mouseup','click','dblclick','contextmenu','wheel'].forEach(k=>window.addEventListener(k,fix,{capture:true,passive:true}))}
+/* Leaflet بيحسب مكان الدوسة من مستطيل الخريطة على الشاشة، وده غلط والصفحة ملفوفة */
+function turnLeaf(){
+  const M=L.Map.prototype,D=L.Draggable.prototype;if(M._turn)return;M._turn=1;const m0=M.mouseEventToContainerPoint,d0=D._onDown;
+  M.mouseEventToContainerPoint=function(e){if(!turn)return m0.call(this,e);let x=0,y=0;for(let o=this._container;o&&o!==document.body;o=o.offsetParent){x+=o.offsetLeft;y+=o.offsetTop}return L.point(e.clientX-x,e.clientY-y)};
+  D._onDown=function(e){const v=d0.call(this,e);if(turn&&this._parentScale)this._parentScale={x:1,y:1};return v}}
 function bmTop(){
   const el=$('#mTop');if(!el||!bmOn())return;const tg=mapTarget(),N=gpsOn()?navNow():null,rte=!!(N&&N.route),kts=gpsOn()?meSpd:null;
   const nv=rte?{nm:N.nm,kts:typeof kts==='number'?kts:null,eta:kts>=.5&&N.nm/kts<=24?Date.now()+N.nm/kts*3600e3:null}:BM.navInfo(mePos,tg,kts,Date.now());
@@ -5623,23 +5657,24 @@ let meRot=0;
 /* ----- البوصلة -----
    وإنت ماشي: اتجاه حركة المركب من الـGPS (ده اللي بيتوثق فيه). وإنت واقف: بوصلة الموبايل نفسه لو متاحة.
    بوصلة أندرويد مغناطيسية، والانحراف في البحر الأحمر المصري حوالي 5 درجات شرق. الآيفون بيدّي الاتجاه جاهز. */
-const CMP_DECL=5;let cmpOn=false,cmpLs=false,cmpH=null,cmpT=0,cmpRot=0,cmpRaf=0,cmpAt=0;
-const cmpFresh=()=>cmpOn&&cmpH!==null&&Date.now()-cmpT<3000;
+const CMP_DECL=5;let cmpOn=false,cmpLs=false,cmpH=null,cmpT=0,cmpRot=0,cmpRaf=0,cmpAt=0,cmpBad=0,cmpNo=false;
+const cmpFresh=()=>cmpOn&&cmpH!==null&&Date.now()-cmpT<12000;
 const curHead=()=>meMoving()?meHead:cmpFresh()?cmpH:meHead;
 function cmpEv(e){
   const pn=performance.now();if(pn-cmpAt<90)return; /* 10 مرات في الثانية كفاية */
   let h=null;const k=Math.PI/180;
-  if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0&&!(e.webkitCompassAccuracy<0))h=e.webkitCompassHeading;
+  if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0){if(e.webkitCompassAccuracy<0){cmpBad=Date.now();if(!cmpFresh())cmpUi();cmpAt=pn;return}h=e.webkitCompassHeading}
   else if(e.absolute&&typeof e.alpha==='number'&&!isNaN(e.alpha)){const be=e.beta||0,ga=e.gamma||0;
     /* الموبايل نايم: اتجاه راسه. واقف في حامل: اتجاه ضهره (معادلة مواصفة W3C) */
     if(Math.abs(be)<50&&Math.abs(ga)<50)h=360-e.alpha;
     else{const cX=Math.cos(be*k),cY=Math.cos(ga*k),cZ=Math.cos(e.alpha*k),sX=Math.sin(be*k),sY=Math.sin(ga*k),sZ=Math.sin(e.alpha*k),vx=-cZ*sY-sZ*sX*cY,vy=-sZ*sY+cZ*sX*cY;h=Math.atan2(vx,vy)/k}}
   if(h===null||isNaN(h))return;cmpAt=pn;
-  const so=screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:+window.orientation||0;
-  h=(h+CMP_DECL+so+720)%360;
+  h=(h+CMP_DECL+(turn?0:scrAng())+720)%360;cmpBad=0;
   /* تنعيم: بوصلة الموبايل بتترعش */
   cmpH=cmpH===null||Date.now()-cmpT>3000?h:(cmpH+(((h-cmpH)%360+540)%360-180)*.3+360)%360;cmpT=Date.now();
   if(!cmpRaf)cmpRaf=requestAnimationFrame(()=>{cmpRaf=0;cmpUi();if(!meMoving())meArrow()})}
+/* الشاشة ملفوفة كام درجة */
+const scrAng=()=>typeof window.orientation==='number'?window.orientation:screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:0;
 function cmpSync(){
   const el=$('#mCmp');if(el)el.hidden=!(view==='map'&&labs());
   const want=cmpOn&&view==='map'&&document.visibilityState!=='hidden';
@@ -5649,27 +5684,36 @@ function cmpSync(){
 async function cmpStart(ask,quiet){
   const D=window.DeviceOrientationEvent;if(cmpOn)return true;
   if(!D){if(ask&&!quiet)seaSay('الموبايل ده مافيهوش بوصلة. وإنت ماشي الاتجاه هييجي من الـGPS.');return false}
-  if(typeof D.requestPermission==='function'){if(!ask)return false;let r='denied';try{r=await D.requestPermission()}catch(e){}
-    if(r!=='granted'){if(!quiet)seaSay('بوصلة الموبايل محتاجة إذن «الحركة والاتجاه». وإنت ماشي الاتجاه هييجي من الـGPS من غيرها.',{ms:12000});return false}}
-  cmpOn=true;lsSet('fishbook-cmp','1');cmpSync();return true}
+  if(typeof D.requestPermission==='function'){if(!ask)return false;let r='denied';
+    /* غلط مش رفض: الآيفون ماعتبرهاش دوسة، فنسأل تاني مع الدوسة الجاية */
+    try{r=await D.requestPermission()}catch(e){cmpAsked=false;return false}
+    if(r!=='granted'){cmpNo=true;cmpUi();if(!quiet)seaSay('البوصلة مقفولة عشان إذن «الحركة والاتجاه» مرفوض. اقفل التطبيق خالص وافتحه تاني، وادخل الخريطة، ولما يسألك دوس «سماح».',{ms:14000});return false}}
+  cmpNo=false;cmpOn=true;lsSet('fishbook-cmp','1');cmpSync();return true}
 let cmpAsked=false;
-document.addEventListener('click',e=>{if(cmpAsked||cmpOn||view!=='map'||!e.target.closest||!e.target.closest('#mapWrap')||e.target.closest('#mCmp'))return;
-  const D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=='function')return;cmpAsked=true;cmpStart(true,true)},true);
+/* الآيفون عايز الإذن من دوسة كل مرة التطبيق يتفتح: بنطلبه مع دوسة تبويب الخريطة نفسه، أو أول لمسة على الخريطة. ولو اتوافق عليه قبل كده بيرجع لوحده من غير سؤال */
+['click','touchend'].forEach(k=>document.addEventListener(k,e=>{const T=e.target;if(cmpAsked||cmpOn||!T.closest||T.closest('#mCmp'))return;
+  if(k==='click'?!(T.closest('nav [data-view="map"]')||view==='map'&&T.closest('#mapWrap')):!(view==='map'&&T.closest('#map')))return;
+  const D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=='function')return;cmpAsked=true;cmpStart(true,true)},true));
 function cmpTap(){
-  if(!cmpOn){cmpStart(true).then(ok=>{if(ok)seaSay('البوصلة اشتغلت. وإنت واقف بتاخد اتجاه الموبايل، فخلّي راسه ناحية مقدمة المركب.',{ms:9000})});return}
-  seaSay(cmpT?'وإنت ماشي البوصلة بتاخد اتجاه المركب من الـGPS. وإنت واقف بتاخد اتجاه الموبايل نفسه، والمعدن والموتور بيلخبطوه.':'الموبايل ده مابيبعتش اتجاه بوصلة. الاتجاه هييجي من الـGPS أول ما المركب تتحرك.',{ms:12000})}
+  if(!cmpOn){cmpStart(true).then(ok=>{if(ok)seaSay('البوصلة اشتغلت، وبتلف مع الموبايل.',{ms:6000})});return}
+  seaSay(cmpT||cmpBad?'البوصلة بتلف مع الموبايل. والعلامة الصفرا اتجاه حركة المركب من الـGPS. لو البوصلة مش مظبوطة، لف الموبايل في الهوا على شكل رقم 8، وابعده عن الحديد والموتور.':'الموبايل ده مابيبعتش اتجاه بوصلة. الاتجاه هييجي من الـGPS أول ما المركب تتحرك.',{ms:12000})}
 function cmpUi(){
   const el=$('#mCmp');if(!el||el.hidden)return;const sv=el.querySelector('svg.dl');
   if(sv._en!==enOn){sv._en=enOn;const L=enOn?['N','E','S','W']:['ش','ق','ج','غ'];let t='<circle cx="32" cy="32" r="30.5" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.35)"/><path d="M32 1.5l4 7h-8z" fill="#FF6B5E"/>';
     for(let a=15;a<360;a+=15)t+='<line x1="32" y1="3" x2="32" y2="'+(a%90?a%45?6:8:9)+'" transform="rotate('+a+' 32 32)"/>';
-    L.forEach((c,i)=>{const a=i*Math.PI/2;t+='<text'+(i?'':' class="n"')+' x="'+(32+17.5*Math.sin(a)).toFixed(1)+'" y="'+(36.2-17.5*Math.cos(a)).toFixed(1)+'">'+c+'</text>'});sv.innerHTML=t}
-  const mv=meMoving(),ph=!mv&&cmpFresh(),h=mv?meHead:ph?cmpH:null;
-  cmpRot+=(((h===null?0:-h)-cmpRot)%360+540)%360-180;const tr=cmpRot.toFixed(1)+'deg';if(sv._r!==tr){sv._r=tr;sv.style.setProperty('--r',tr)}
+    L.forEach((c,i)=>{const a=i*Math.PI/2;t+='<text'+(i?'':' class="n"')+' x="'+(32+17.5*Math.sin(a)).toFixed(1)+'" y="'+(36.2-17.5*Math.cos(a)).toFixed(1)+'">'+c+'</text>'});sv.innerHTML=t+'<path class="bh" d="M32 12L27 .8Q32-1 37 .8z" fill="#FFD54A" stroke="#0E2A44" stroke-width="1" hidden/>';sv._r=null}
+  /* القرص مع الموبايل نفسه لو بوصلته شغالة، حتى والمركب ماشية. من غيرها: اتجاه المركب من الـGPS */
+  const mv=meMoving(),ph=cmpFresh(),h=ph?cmpH:mv?meHead:null;
+  cmpRot+=(((h===null?0:-h)-cmpRot)%360+540)%360-180;const tr=cmpRot.toFixed(1)+'deg';if(sv._r!==tr){sv._r=tr;sv.style.setProperty('--r',tr);sv.querySelectorAll('text').forEach(x=>{const y=+x.getAttribute('y')-4.2;x.setAttribute('transform','rotate('+(-cmpRot).toFixed(1)+' '+x.getAttribute('x')+' '+y.toFixed(1)+')')})}
+  {const b=sv.querySelector('.bh'),k=ph&&mv?Math.round(meHead)+'':'';if(b&&b._k!==k){b._k=k;b.toggleAttribute('hidden',!k);b.style.display=k?'':'none';if(k)b.setAttribute('transform','rotate('+k+' 32 32)')}}
   const d=['ش','ش.ق','ق','ج.ق','ج','ج.غ','غ','ش.غ'],r=h===null?0:Math.round(h)%360;
   setTx(el.children[1],h===null?'--':r+'°');
-  const sm=h===null?(!cmpOn?'دوس تشغّلها':cmpT?'واقف':'من غير بوصلة'):d[Math.round(r/45)%8]+' · '+(mv?'المركب':'الموبايل');
+  const sm=h===null?(!cmpOn?'دوس تشغّلها':cmpBad?'لفّه زي 8':cmpT?'واقف':'من غير بوصلة'):d[Math.round(r/45)%8]+' · '+(ph?'الموبايل':'المركب');
+  /* السطر الأصفر: اتجاه المركب جنب اتجاه الموبايل، أو إن بوصلة الموبايل لسه مش شغالة */
+  const b2=ph&&mv?'المركب '+Math.round(meHead)%360+'°':h!==null&&!ph&&!cmpOn?'دوس تشغّلها':h!==null&&!ph&&cmpBad?'لفّه زي 8':'';
+  const k2=el.children[3];if(k2._t!==b2){k2._t=b2;k2.textContent=b2}
   const k=el.children[2];if(k._t!==sm){k._t=sm;k.textContent=sm}
-  const c=h===null?'off':mv?'gps':'ph';if(el.className!==c)el.className=c}
+  const c=h===null?'off':ph?'ph':'gps';if(el.className!==c)el.className=c}
 function trkNear(p,from,to,late){
   if(!mePos||!p||p.length<2)return null;const ky=111320,kx=ky*Math.cos(mePos.lat*Math.PI/180);let b=null;
   for(let i=from||1,e=Math.min(to||p.length-1,p.length-1);i<=e;i++){const ax=(p[i-1][1]-mePos.lon)*kx,ay=(p[i-1][0]-mePos.lat)*ky,dx=(p[i][1]-p[i-1][1])*kx,dy=(p[i][0]-p[i-1][0])*ky,l=dx*dx+dy*dy;
@@ -5940,7 +5984,7 @@ function render(){syncAreas();slackLoad();
   if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1')setTimeout(()=>{if(labs()&&view==='home'&&!tourOn&&lsGet('fishbook-tour','')!=='1'&&$('#ovl').hidden)startTour()},900);
   {const pk=plansLab()?testPlan:'free';if(document.documentElement.dataset.plan!==pk)document.documentElement.dataset.plan=pk;const hp=$('#hPlan');if(hp)hp.hidden=pk!=='max'}
   $('#hAcct').innerHTML=acctChip();const nc=$('#navCom');if(nc)nc.textContent=COM();enSync();
-  const isMap=view==='map';$('#main').hidden=isMap;if(isMap){const d=$('#dayBar');if(d)d.hidden=true}$('#mapWrap').hidden=!isMap;if(!isMap&&mfs)mapFs(false);$('#app').classList.toggle('m2',isMap&&labs());liveSync();if(isMap&&!cmpOn)cmpStart(false);cmpSync();
+  const isMap=view==='map';$('#main').hidden=isMap;if(isMap){const d=$('#dayBar');if(d)d.hidden=true}if(isMap&&$('#mapWrap').hidden)crossWake();$('#mapWrap').hidden=!isMap;if(!isMap&&mfs)mapFs(false);$('#app').classList.toggle('m2',isMap&&labs());liveSync();if(isMap&&!cmpOn)cmpStart(false);cmpSync();turnSync();
   recUi();
   if(isMap){$('#main').innerHTML='';document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});showMap();return}
   if(view==='plans'&&!plansLab())view='home';
@@ -6423,6 +6467,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v75</div>
+<div id="appVer" aria-hidden="true" style="position:fixed;left:6px;bottom:70px;z-index:99999;font:800 12px/1 system-ui,sans-serif;color:#fff;background:rgba(14,42,68,.9);padding:3px 7px;border-radius:6px;pointer-events:none">v76</div>
 </body>
 </html>
